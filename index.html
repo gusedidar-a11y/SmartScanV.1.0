@@ -1,0 +1,3720 @@
+<!DOCTYPE html>
+<html lang="id" class="antialiased">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SmartScan v1.0 — Pemindai Dokumen Web</title>
+  <meta name="description" content="SmartScan v1.0: Aplikasi web pemindai dokumen mirip CamScanner. Deteksi sudut otomatis, koreksi perspektif 4 titik, filter dokumen real-time, multi-halaman, dan ekspor PDF/JPG langsung di browser.">
+  <meta name="theme-color" content="#2563eb" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SmartScan v1.0">
+  <meta property="og:title" content="SmartScan v1.0 — Pemindai Dokumen Web">
+  <meta property="og:description" content="Pindai dokumen menjadi PDF & JPG jernih dengan deteksi 4 sudut otomatis dan filter cerdas 100% di browser.">
+  <meta property="og:type" content="website">
+
+  <!-- Favicon SVG Inline (Anti-404) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M20 13h18l10 10v26a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V17a4 4 0 0 1 4-4z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M38 13v10h10' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3Cline x1='12' y1='34' x2='52' y2='34' stroke='%2393c5fd' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+
+  <!-- Google Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script>
+    if (window.tailwind) {
+      window.tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <!-- jsPDF 2.5.1 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    html.dark {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overscroll-behavior-y: contain;
+    }
+    .safe-top {
+      padding-top: max(0.65rem, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+    .safe-x {
+      padding-left: max(0.85rem, env(safe-area-inset-left));
+      padding-right: max(0.85rem, env(safe-area-inset-right));
+    }
+    .crop-canvas-touch {
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-fast {
+      animation: spinSlow 0.8s linear infinite;
+    }
+    input[type="range"] {
+      accent-color: #2563eb;
+    }
+  </style>
+
+  <script>
+    (function initEarlyTheme() {
+      try {
+        var savedTheme = localStorage.getItem('smartscan_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+          document.documentElement.classList.add('dark');
+          var meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', '#0f172a');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
+
+  <noscript>
+    <div style="position:fixed;inset:0;z-index:9999;background:#0f172a;color:#f8fafc;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:sans-serif;">
+      <div style="max-width:420px;background:#1e293b;padding:28px;border-radius:16px;border:1px solid #334155;">
+        <h1 style="font-size:20px;font-weight:700;margin-bottom:10px;">JavaScript Diperlukan</h1>
+        <p style="font-size:14px;color:#cbd5e1;line-height:1.6;">SmartScan v1.0 memproses pemindaian dokumen sepenuhnya di browser Anda menggunakan HTML5 Canvas. Aktifkan JavaScript pada browser untuk melanjutkan.</p>
+      </div>
+    </div>
+  </noscript>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 safe-top">
+    <div class="max-w-5xl mx-auto safe-x pb-2.5 flex items-center justify-between gap-3">
+      <button id="btn-brand-home" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shadow-blue-600/30 group-hover:bg-blue-700 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="4" y1="13" x2="20" y2="13"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-base sm:text-lg tracking-tight leading-none">SmartScan</span>
+            <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800">v1.0</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block mt-0.5">Pemindai Dokumen Cerdas 100% Client-Side</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-header-pages" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/70 dark:text-blue-300 dark:hover:bg-blue-900/70 border border-blue-200 dark:border-blue-800 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="2" width="12" height="16" rx="2"></rect>
+            <path d="M4 6v14a2 2 0 0 0 2 2h10"></path>
+          </svg>
+          <span id="header-pages-count">0 Halaman</span>
+        </button>
+
+        <button id="btn-theme-toggle" type="button" aria-label="Ganti Mode Gelap/Terang" title="Ganti Tema" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center transition">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path><path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path><path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4-STAGE WORKFLOW STEPPER -->
+    <nav aria-label="Tahapan Pemindaian" class="border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/60">
+      <div class="max-w-5xl mx-auto safe-x py-2 grid grid-cols-4 gap-1.5 sm:gap-3">
+        <button type="button" data-step-nav="1" class="step-pill flex items-center justify-center sm:justify-start gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold transition">
+          <span class="step-num w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0">1</span>
+          <span class="truncate hidden xs:inline sm:inline">Input</span>
+        </button>
+        <button type="button" data-step-nav="2" class="step-pill flex items-center justify-center sm:justify-start gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold transition">
+          <span class="step-num w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0">2</span>
+          <span class="truncate hidden xs:inline sm:inline">Crop</span>
+        </button>
+        <button type="button" data-step-nav="3" class="step-pill flex items-center justify-center sm:justify-start gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold transition">
+          <span class="step-num w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0">3</span>
+          <span class="truncate hidden xs:inline sm:inline">Filter</span>
+        </button>
+        <button type="button" data-step-nav="4" class="step-pill flex items-center justify-center sm:justify-start gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold transition">
+          <span class="step-num w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0">4</span>
+          <span class="truncate hidden xs:inline sm:inline">Ekspor</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-5xl w-full mx-auto safe-x py-5 sm:py-7 safe-bottom flex flex-col">
+
+    <!-- ==================== STAGE 1: INPUT GAMBAR ==================== -->
+    <section id="stage-input" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Pindai Dokumen Baru</h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Pilih foto dari galeri atau gunakan Live Kamera dengan deteksi sudut otomatis.</p>
+        </div>
+        <button id="btn-goto-pages-from-input" type="button" class="hidden items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold hover:opacity-90 transition shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="2" width="12" height="16" rx="2"></rect>
+            <path d="M4 6v14a2 2 0 0 0 2 2h10"></path>
+          </svg>
+          <span>Lihat Halaman Tersimpan (<span id="input-saved-count">0</span>)</span>
+        </button>
+      </div>
+
+      <!-- TEPAT 2 MODE INPUT DALAM GRID 2 KOLOM SEIMBANG -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Mode 1: Unggah Galeri -->
+        <button id="btn-input-gallery" type="button" class="group relative text-left p-6 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-105 transition">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300">Multi-Foto</span>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">Unggah Galeri</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Pilih 1 atau banyak foto sekaligus dari galeri/folder untuk antrean pindai otomatis.</p>
+          </div>
+        </button>
+
+        <!-- Mode 2: Live Kamera -->
+        <button id="btn-input-camera" type="button" class="group relative text-left p-6 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-500 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-105 transition">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                <circle cx="12" cy="13" r="3"></circle>
+              </svg>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">Auto-Detect</span>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">Live Kamera</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Buka kamera belakang langsung dengan pelacak kotak dokumen real-time sebelum memotret.</p>
+          </div>
+        </button>
+      </div>
+
+      <input id="file-input-gallery" type="file" accept="image/*" multiple class="hidden">
+
+      <!-- AREA DRAG-AND-DROP PENUH -->
+      <div id="drop-zone" class="rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white/70 dark:bg-slate-900/50 p-6 sm:p-8 text-center transition cursor-pointer hover:border-blue-400 dark:hover:border-blue-500">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Tarik &amp; lepas foto dokumen ke sini</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Mendukung JPG, PNG, WebP (satu atau banyak file sekaligus)</p>
+      </div>
+
+      <!-- DEMO DOCUMENT & PRIVACY NOTE -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-semibold">Ingin mencoba langsung tanpa foto?</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Buat faktur miring sintetis di Canvas untuk menguji auto-crop &amp; filter.</p>
+          </div>
+        </div>
+        <button id="btn-demo-doc" type="button" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 text-sm font-semibold shadow-sm transition shrink-0 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>Coba Dokumen Contoh (Demo)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 2: CROP PERSPEKTIF 4 SUDUT ==================== -->
+    <section id="stage-crop" class="hidden flex-col gap-4 flex-1">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">Sesuaikan 4 Sudut Dokumen</h1>
+            <span id="crop-queue-badge" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300"></span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Seret 4 titik sudut biru. Kaca pembesar muncul otomatis saat titik digeser.</p>
+        </div>
+        <button id="btn-skip-queue" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition">Lewati Foto Ini</button>
+      </div>
+
+      <!-- Canvas Area + Magnifier Loupe -->
+      <div id="crop-stage-wrap" class="relative w-full rounded-2xl bg-slate-900 dark:bg-black border border-slate-300 dark:border-slate-800 overflow-hidden flex items-center justify-center min-h-[300px] h-[52vh] sm:h-[56vh]">
+        <canvas id="crop-canvas" class="crop-canvas-touch max-w-full max-h-full block"></canvas>
+        <!-- Magnifier Loupe -->
+        <div id="crop-loupe-wrap" class="hidden pointer-events-none absolute top-3 right-3 w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-blue-500 shadow-2xl overflow-hidden bg-slate-950 z-10">
+          <canvas id="crop-loupe-canvas" width="140" height="140" class="w-full h-full block"></canvas>
+        </div>
+      </div>
+
+      <!-- Crop Controls Toolbar -->
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+        <div class="flex flex-wrap items-center gap-2 col-span-2 sm:col-span-1">
+          <button id="btn-crop-autodetect" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/70 text-xs font-semibold transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path>
+            </svg>
+            <span>Deteksi Otomatis</span>
+          </button>
+
+          <button id="btn-crop-rot-left" type="button" title="Putar 90° Kiri" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span>90° Kiri</span>
+          </button>
+
+          <button id="btn-crop-rot-right" type="button" title="Putar 90° Kanan" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+              <path d="M21 3v5h-5"></path>
+            </svg>
+            <span>90° Kanan</span>
+          </button>
+
+          <button id="btn-crop-reset" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+              <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+              <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+              <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+            </svg>
+            <span>Reset Penuh</span>
+          </button>
+        </div>
+
+        <!-- Output Aspect Ratio -->
+        <div class="col-span-2 sm:col-span-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0 mr-1">Rasio:</span>
+          <button type="button" data-aspect="auto" class="aspect-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition">Otomatis</button>
+          <button type="button" data-aspect="a4" class="aspect-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition">A4</button>
+          <button type="button" data-aspect="f4" class="aspect-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition">F4/Folio</button>
+          <button type="button" data-aspect="id" class="aspect-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition">KTP/Kartu</button>
+        </div>
+      </div>
+
+      <!-- Footer Action Buttons -->
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <button id="btn-crop-back" type="button" class="px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition inline-flex items-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Kembali</span>
+        </button>
+
+        <button id="btn-crop-apply" type="button" class="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-md shadow-blue-600/20 transition inline-flex items-center justify-center gap-2">
+          <span>Luruskan &amp; Filter</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 3: FILTER & PENYESUAIAN ==================== -->
+    <section id="stage-filter" class="hidden flex-col gap-4 flex-1">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">Filter &amp; Penyesuaian Dokumen</h1>
+            <span id="filter-queue-badge" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300"></span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Pilih preset pemindai dan atur kecerahan/kontras secara real-time.</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-filter-compare" type="button" class="crop-canvas-touch inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold transition select-none">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span>Tahan: Bandingkan Asli</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Preview Canvas -->
+      <div class="relative w-full rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 overflow-hidden flex items-center justify-center min-h-[260px] h-[44vh] sm:h-[48vh] p-3">
+        <canvas id="filter-preview-canvas" class="max-w-full max-h-full rounded-lg shadow-lg block bg-white"></canvas>
+        <div id="compare-badge" class="hidden absolute top-3 left-3 px-3 py-1 rounded-full bg-amber-500 text-white text-xs font-bold shadow">Mode Asli (Tanpa Filter)</div>
+      </div>
+
+      <!-- 5 Filter Presets Strip -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 space-y-4">
+        <div id="filter-presets-list" class="grid grid-cols-5 gap-2 sm:gap-3">
+          <button type="button" data-filter="original" class="filter-preset-btn flex flex-col items-center gap-1.5 p-1.5 rounded-xl border-2 transition">
+            <canvas data-thumb="original" width="72" height="72" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg object-cover bg-slate-200 dark:bg-slate-800"></canvas>
+            <span class="text-[11px] font-semibold leading-tight text-center">Original</span>
+          </button>
+          <button type="button" data-filter="magic" class="filter-preset-btn flex flex-col items-center gap-1.5 p-1.5 rounded-xl border-2 transition">
+            <canvas data-thumb="magic" width="72" height="72" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg object-cover bg-slate-200 dark:bg-slate-800"></canvas>
+            <span class="text-[11px] font-semibold leading-tight text-center">Magic Color</span>
+          </button>
+          <button type="button" data-filter="clear" class="filter-preset-btn flex flex-col items-center gap-1.5 p-1.5 rounded-xl border-2 transition">
+            <canvas data-thumb="clear" width="72" height="72" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg object-cover bg-slate-200 dark:bg-slate-800"></canvas>
+            <span class="text-[11px] font-semibold leading-tight text-center">Dokumen Jelas</span>
+          </button>
+          <button type="button" data-filter="gray" class="filter-preset-btn flex flex-col items-center gap-1.5 p-1.5 rounded-xl border-2 transition">
+            <canvas data-thumb="gray" width="72" height="72" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg object-cover bg-slate-200 dark:bg-slate-800"></canvas>
+            <span class="text-[11px] font-semibold leading-tight text-center">Grayscale</span>
+          </button>
+          <button type="button" data-filter="bw" class="filter-preset-btn flex flex-col items-center gap-1.5 p-1.5 rounded-xl border-2 transition">
+            <canvas data-thumb="bw" width="72" height="72" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg object-cover bg-slate-200 dark:bg-slate-800"></canvas>
+            <span class="text-[11px] font-semibold leading-tight text-center">Hitam-Putih</span>
+          </button>
+        </div>
+
+        <!-- Brightness & Contrast Sliders + Quick Actions -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+              <span>Kecerahan (Brightness)</span>
+              <span id="val-brightness" class="text-blue-600 dark:text-blue-400 tabular-nums">0</span>
+            </div>
+            <input id="slider-brightness" type="range" min="-100" max="100" value="0" class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-lg cursor-pointer">
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+              <span>Kontras (Contrast)</span>
+              <span id="val-contrast" class="text-blue-600 dark:text-blue-400 tabular-nums">0</span>
+            </div>
+            <input id="slider-contrast" type="range" min="-100" max="100" value="0" class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-lg cursor-pointer">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-2">
+            <button id="btn-filter-rotate" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+              </svg>
+              <span>Putar 90°</span>
+            </button>
+            <button id="btn-filter-reset" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              <span>Reset Filter</span>
+            </button>
+          </div>
+          <span id="filter-dim-info" class="text-xs text-slate-500 dark:text-slate-400 tabular-nums"></span>
+        </div>
+      </div>
+
+      <!-- Footer CTA -->
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <button id="btn-filter-back" type="button" class="px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition inline-flex items-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Ubah Crop</span>
+        </button>
+
+        <button id="btn-filter-save" type="button" class="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md shadow-emerald-600/20 transition inline-flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span id="btn-save-page-label">Simpan Halaman</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 4: DAFTAR HALAMAN & EKSPOR ==================== -->
+    <section id="stage-pages" class="hidden flex-col gap-5 flex-1">
+      <!-- Top Document Name & Add Page Controls -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="flex-1">
+          <label for="input-doc-name" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Nama Dokumen</label>
+          <div class="relative">
+            <input id="input-doc-name" type="text" maxlength="80" placeholder="Scan_20261225_0548" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-semibold">
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-pages-add-camera" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+              <circle cx="12" cy="13" r="3"></circle>
+            </svg>
+            <span>+ Live Kamera</span>
+          </button>
+          <button id="btn-pages-add-gallery" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>+ Galeri</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty Pages Placeholder -->
+      <div id="pages-empty-state" class="hidden rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-10 text-center">
+        <p class="text-base font-bold">Belum ada halaman tersimpan</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-4">Pindai dokumen terlebih dahulu menggunakan Galeri atau Live Kamera.</p>
+        <button id="btn-empty-to-input" type="button" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">Mulai Pindai</button>
+      </div>
+
+      <!-- Pages Grid + Export Panel -->
+      <div id="pages-workspace" class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+        <!-- Pages List (2 cols on lg) -->
+        <div class="lg:col-span-2 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Daftar Halaman (<span id="pages-total-label">0</span>)</h2>
+            <button id="btn-clear-all-pages" type="button" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">Hapus Semua</button>
+          </div>
+          <div id="pages-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <!-- Export Options Panel -->
+        <aside class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-5 lg:sticky lg:top-28">
+          <div>
+            <h2 class="text-base font-bold flex items-center gap-2">
+              <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Ekspor Dokumen</span>
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Unduh sebagai PDF multi-halaman atau file gambar JPG.</p>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div>
+              <label for="select-pdf-size" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Ukuran Kertas PDF</label>
+              <select id="select-pdf-size" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="a4">A4 (210 × 297 mm)</option>
+                <option value="f4">F4 / Folio (215 × 330 mm)</option>
+                <option value="fit">Sesuai Ukuran Gambar</option>
+              </select>
+            </div>
+
+            <div>
+              <span class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Kualitas Kompresi</span>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-quality="light" class="quality-btn px-2 py-2 rounded-xl text-xs font-semibold border transition">Ringan</button>
+                <button type="button" data-quality="standard" class="quality-btn px-2 py-2 rounded-xl text-xs font-semibold border transition">Standar</button>
+                <button type="button" data-quality="hd" class="quality-btn px-2 py-2 rounded-xl text-xs font-semibold border transition">HD</button>
+              </div>
+            </div>
+
+            <button id="btn-export-pdf" type="button" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <path d="M12 18v-6"></path>
+                <path d="m9 15 3 3 3-3"></path>
+              </svg>
+              <span>Ekspor PDF</span>
+            </button>
+          </div>
+
+          <div class="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">Unduh Gambar JPG</p>
+            <button id="btn-export-jpg-active" type="button" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <span>JPG Halaman Aktif (<span id="active-page-badge">Hal 1</span>)</span>
+            </button>
+            <button id="btn-export-jpg-all" type="button" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="8" y="2" width="12" height="16" rx="2"></rect>
+                <path d="M4 6v14a2 2 0 0 0 2 2h10"></path>
+              </svg>
+              <span>Unduh Semua JPG</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== LIVE CAMERA MODAL ==================== -->
+  <div id="modal-camera" class="hidden fixed inset-0 z-50 bg-black flex flex-col safe-top safe-bottom">
+    <div class="flex items-center justify-between px-4 py-3 text-white bg-black/70 backdrop-blur-sm z-10">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="text-sm font-bold">Live Kamera Pemindai</span>
+      </div>
+      <button id="btn-camera-close" type="button" aria-label="Tutup Kamera" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="relative flex-1 flex items-center justify-center overflow-hidden bg-black">
+      <video id="camera-video" playsinline autoplay muted class="w-full h-full object-contain"></video>
+      <canvas id="camera-overlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+      <div id="camera-status-pill" class="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/65 text-white text-xs font-medium backdrop-blur-sm pointer-events-none">
+        Mencari batas dokumen...
+      </div>
+
+      <!-- Camera Fallback Screen -->
+      <div id="camera-fallback" class="hidden absolute inset-0 bg-slate-950/95 text-white flex items-center justify-center p-6 text-center z-20">
+        <div class="max-w-sm space-y-4">
+          <div class="w-16 h-16 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold">Kamera Tidak Dapat Diakses</h3>
+          <p id="camera-fallback-reason" class="text-sm text-slate-300 leading-relaxed">Izin kamera ditolak atau halaman tidak berjalan melalui HTTPS yang aman.</p>
+          <div class="flex flex-col gap-2 pt-2">
+            <button id="btn-fallback-gallery" type="button" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">Unggah dari Galeri</button>
+            <button id="btn-fallback-close" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">Tutup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="camera-controls" class="px-6 py-4 bg-black/80 backdrop-blur-sm flex items-center justify-center gap-6">
+      <button id="btn-camera-shutter" type="button" aria-label="Jepret Dokumen" class="w-16 h-16 rounded-full border-4 border-white bg-white/20 hover:bg-white/30 active:scale-95 transition flex items-center justify-center">
+        <span class="w-12 h-12 rounded-full bg-white block"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== LIGHTBOX PREVIEW MODAL ==================== -->
+  <div id="modal-lightbox" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex flex-col p-4 safe-top safe-bottom">
+    <div class="flex items-center justify-between text-white pb-3">
+      <span id="lightbox-title" class="text-sm font-bold">Pratinjau Halaman</span>
+      <button id="btn-lightbox-close" type="button" aria-label="Tutup Pratinjau" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="flex-1 flex items-center justify-center overflow-hidden">
+      <img id="lightbox-img" src="" alt="Pratinjau Dokumen" class="max-w-full max-h-full object-contain rounded-lg shadow-2xl">
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRM MODAL ==================== -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-base font-bold">Konfirmasi</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-400 mt-1">Apakah Anda yakin?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold transition">Batal</button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EXPORT READY MODAL (RAMAH HP & IFRAME) ==================== -->
+  <div id="modal-export-ready" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden safe-bottom">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold">File Siap Disimpan</h3>
+            <p id="export-ready-subtitle" class="text-xs text-slate-500 dark:text-slate-400"></p>
+          </div>
+        </div>
+        <button id="btn-export-modal-close" type="button" aria-label="Tutup Modal Ekspor" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div id="export-ready-body" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== LOADING OVERLAY ==================== -->
+  <div id="loading-overlay" class="hidden fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-5 shadow-2xl flex items-center gap-4 max-w-xs w-full">
+      <div class="w-8 h-8 rounded-full border-4 border-blue-200 dark:border-blue-900 border-t-blue-600 animate-spin-fast shrink-0"></div>
+      <div>
+        <p id="loading-title" class="text-sm font-bold">Memproses Dokumen...</p>
+        <p id="loading-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Mohon tunggu sebentar</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-80 z-[70] flex flex-col gap-2 pointer-events-none safe-bottom"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==================== STATE & ELEMENTS ==================== */
+      const MAX_OUTPUT_DIM = 1800;
+      const MAX_SOURCE_DIM = 2200;
+
+      const state = {
+        step: 1,
+        pages: [],
+        selectedPageIndex: 0,
+        editingPageId: null,
+        queue: [],
+        queueTotal: 0,
+        queueIndex: 0,
+        crop: {
+          sourceCanvas: null,
+          sourceBlob: null,
+          corners: [
+            { x: 0.06, y: 0.06 },
+            { x: 0.94, y: 0.06 },
+            { x: 0.94, y: 0.94 },
+            { x: 0.06, y: 0.94 }
+          ],
+          rotation: 0,
+          aspectMode: 'auto',
+          draggingIndex: -1,
+          pointerId: null
+        },
+        filter: {
+          croppedCanvas: null,
+          previewBaseCanvas: null,
+          preset: 'magic',
+          brightness: 0,
+          contrast: 0,
+          comparing: false,
+          rafPending: false
+        },
+        exportOpts: {
+          paperSize: 'a4',
+          quality: 'standard'
+        },
+        camera: {
+          stream: null,
+          active: false,
+          trackTimer: null,
+          smoothedCorners: null,
+          workCanvas: document.createElement('canvas')
+        },
+        activeExportUrls: [],
+        confirmCallback: null
+      };
+
+      const el = {
+        stageInput: document.getElementById('stage-input'),
+        stageCrop: document.getElementById('stage-crop'),
+        stageFilter: document.getElementById('stage-filter'),
+        stagePages: document.getElementById('stage-pages'),
+        stepPills: document.querySelectorAll('[data-step-nav]'),
+
+        btnBrandHome: document.getElementById('btn-brand-home'),
+        btnHeaderPages: document.getElementById('btn-header-pages'),
+        headerPagesCount: document.getElementById('header-pages-count'),
+        btnThemeToggle: document.getElementById('btn-theme-toggle'),
+        metaThemeColor: document.getElementById('meta-theme-color'),
+
+        btnGotoPagesFromInput: document.getElementById('btn-goto-pages-from-input'),
+        inputSavedCount: document.getElementById('input-saved-count'),
+        btnInputGallery: document.getElementById('btn-input-gallery'),
+        btnInputCamera: document.getElementById('btn-input-camera'),
+        fileInputGallery: document.getElementById('file-input-gallery'),
+        dropZone: document.getElementById('drop-zone'),
+        btnDemoDoc: document.getElementById('btn-demo-doc'),
+
+        cropQueueBadge: document.getElementById('crop-queue-badge'),
+        btnSkipQueue: document.getElementById('btn-skip-queue'),
+        cropStageWrap: document.getElementById('crop-stage-wrap'),
+        cropCanvas: document.getElementById('crop-canvas'),
+        cropLoupeWrap: document.getElementById('crop-loupe-wrap'),
+        cropLoupeCanvas: document.getElementById('crop-loupe-canvas'),
+        btnCropAutoDetect: document.getElementById('btn-crop-autodetect'),
+        btnCropRotLeft: document.getElementById('btn-crop-rot-left'),
+        btnCropRotRight: document.getElementById('btn-crop-rot-right'),
+        btnCropReset: document.getElementById('btn-crop-reset'),
+        aspectBtns: document.querySelectorAll('.aspect-btn'),
+        btnCropBack: document.getElementById('btn-crop-back'),
+        btnCropApply: document.getElementById('btn-crop-apply'),
+
+        filterQueueBadge: document.getElementById('filter-queue-badge'),
+        filterPreviewCanvas: document.getElementById('filter-preview-canvas'),
+        btnFilterCompare: document.getElementById('btn-filter-compare'),
+        compareBadge: document.getElementById('compare-badge'),
+        filterPresetBtns: document.querySelectorAll('.filter-preset-btn'),
+        sliderBrightness: document.getElementById('slider-brightness'),
+        sliderContrast: document.getElementById('slider-contrast'),
+        valBrightness: document.getElementById('val-brightness'),
+        valContrast: document.getElementById('val-contrast'),
+        btnFilterRotate: document.getElementById('btn-filter-rotate'),
+        btnFilterReset: document.getElementById('btn-filter-reset'),
+        filterDimInfo: document.getElementById('filter-dim-info'),
+        btnFilterBack: document.getElementById('btn-filter-back'),
+        btnFilterSave: document.getElementById('btn-filter-save'),
+        btnSavePageLabel: document.getElementById('btn-save-page-label'),
+
+        inputDocName: document.getElementById('input-doc-name'),
+        btnPagesAddCamera: document.getElementById('btn-pages-add-camera'),
+        btnPagesAddGallery: document.getElementById('btn-pages-add-gallery'),
+        pagesEmptyState: document.getElementById('pages-empty-state'),
+        btnEmptyToInput: document.getElementById('btn-empty-to-input'),
+        pagesWorkspace: document.getElementById('pages-workspace'),
+        pagesTotalLabel: document.getElementById('pages-total-label'),
+        btnClearAllPages: document.getElementById('btn-clear-all-pages'),
+        pagesGrid: document.getElementById('pages-grid'),
+        selectPdfSize: document.getElementById('select-pdf-size'),
+        qualityBtns: document.querySelectorAll('.quality-btn'),
+        btnExportPdf: document.getElementById('btn-export-pdf'),
+        btnExportJpgActive: document.getElementById('btn-export-jpg-active'),
+        activePageBadge: document.getElementById('active-page-badge'),
+        btnExportJpgAll: document.getElementById('btn-export-jpg-all'),
+
+        modalCamera: document.getElementById('modal-camera'),
+        btnCameraClose: document.getElementById('btn-camera-close'),
+        cameraVideo: document.getElementById('camera-video'),
+        cameraOverlay: document.getElementById('camera-overlay'),
+        cameraStatusPill: document.getElementById('camera-status-pill'),
+        cameraFallback: document.getElementById('camera-fallback'),
+        cameraFallbackReason: document.getElementById('camera-fallback-reason'),
+        btnFallbackGallery: document.getElementById('btn-fallback-gallery'),
+        btnFallbackClose: document.getElementById('btn-fallback-close'),
+        cameraControls: document.getElementById('camera-controls'),
+        btnCameraShutter: document.getElementById('btn-camera-shutter'),
+
+        modalLightbox: document.getElementById('modal-lightbox'),
+        lightboxTitle: document.getElementById('lightbox-title'),
+        lightboxImg: document.getElementById('lightbox-img'),
+        btnLightboxClose: document.getElementById('btn-lightbox-close'),
+
+        modalConfirm: document.getElementById('modal-confirm'),
+        confirmTitle: document.getElementById('confirm-title'),
+        confirmMessage: document.getElementById('confirm-message'),
+        btnConfirmCancel: document.getElementById('btn-confirm-cancel'),
+        btnConfirmOk: document.getElementById('btn-confirm-ok'),
+
+        modalExportReady: document.getElementById('modal-export-ready'),
+        exportReadySubtitle: document.getElementById('export-ready-subtitle'),
+        exportReadyBody: document.getElementById('export-ready-body'),
+        btnExportModalClose: document.getElementById('btn-export-modal-close'),
+
+        loadingOverlay: document.getElementById('loading-overlay'),
+        loadingTitle: document.getElementById('loading-title'),
+        loadingSub: document.getElementById('loading-sub'),
+        toastContainer: document.getElementById('toast-container')
+      };
+
+      /* ==================== UTILITIES ==================== */
+      function showToast(message, type = 'info') {
+        const colors = {
+          info: 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-700 dark:border-slate-300',
+          success: 'bg-emerald-600 text-white border-emerald-500',
+          warning: 'bg-amber-500 text-white border-amber-400',
+          error: 'bg-rose-600 text-white border-rose-500'
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all duration-200 opacity-0 translate-y-2 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        el.toastContainer.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('opacity-0', 'translate-y-2');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 220);
+        }, 3200);
+      }
+
+      function showLoading(title = 'Memproses Dokumen...', sub = 'Mohon tunggu sebentar') {
+        el.loadingTitle.textContent = title;
+        el.loadingSub.textContent = sub;
+        el.loadingOverlay.classList.remove('hidden');
+      }
+
+      function hideLoading() {
+        el.loadingOverlay.classList.add('hidden');
+      }
+
+      function nextFrame() {
+        return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 16)));
+      }
+
+      function openConfirm(title, message, okLabel, onConfirm) {
+        el.confirmTitle.textContent = title;
+        el.confirmMessage.textContent = message;
+        el.btnConfirmOk.textContent = okLabel || 'Ya, Lanjutkan';
+        state.confirmCallback = onConfirm;
+        el.modalConfirm.classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        el.modalConfirm.classList.add('hidden');
+        state.confirmCallback = null;
+      }
+
+      function formatDefaultDocName() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `Scan_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+      }
+
+      function sanitizeFilename(name) {
+        const cleaned = (name || '').trim().replace(/[\\/:*?"<>|]+/g, '_');
+        return cleaned || formatDefaultDocName();
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function isMobileOrIframe() {
+        let inIframe = false;
+        try {
+          inIframe = window.self !== window.top;
+        } catch (e) {
+          inIframe = true;
+        }
+        const ua = navigator.userAgent || '';
+        const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+        const isCoarseSmall = window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 1024;
+        return inIframe || isMobileUA || isCoarseSmall;
+      }
+
+      function canvasToBlob(canvas, type = 'image/jpeg', quality = 0.92) {
+        return new Promise((resolve, reject) => {
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('Gagal membuat Blob dari Canvas'));
+          }, type, quality);
+        });
+      }
+
+      function loadImageFromUrl(url) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('Gagal memuat gambar'));
+          img.src = url;
+        });
+      }
+
+      async function blobToCanvas(blob, maxDim = MAX_SOURCE_DIM) {
+        const url = URL.createObjectURL(blob);
+        try {
+          const img = await loadImageFromUrl(url);
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (Math.max(w, h) > maxDim) {
+            const scale = maxDim / Math.max(w, h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+          }
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, w, h);
+          return c;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      function releaseCanvas(canvas) {
+        if (!canvas) return;
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+
+      function revokeExportUrls() {
+        while (state.activeExportUrls.length > 0) {
+          const u = state.activeExportUrls.pop();
+          try { URL.revokeObjectURL(u); } catch (e) {}
+        }
+      }
+
+      /* ==================== THEME & LIFECYCLE ==================== */
+      function toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        if (el.metaThemeColor) {
+          el.metaThemeColor.setAttribute('content', isDark ? '#0f172a' : '#2563eb');
+        }
+        try {
+          localStorage.setItem('smartscan_theme', isDark ? 'dark' : 'light');
+        } catch (e) {}
+      }
+
+      function updateUIState() {
+        const count = state.pages.length;
+        el.headerPagesCount.textContent = `${count} Halaman`;
+        el.inputSavedCount.textContent = String(count);
+        if (count > 0) {
+          el.btnHeaderPages.classList.remove('hidden');
+          el.btnHeaderPages.classList.add('inline-flex');
+          el.btnGotoPagesFromInput.classList.remove('hidden');
+          el.btnGotoPagesFromInput.classList.add('inline-flex');
+        } else {
+          el.btnHeaderPages.classList.add('hidden');
+          el.btnHeaderPages.classList.remove('inline-flex');
+          el.btnGotoPagesFromInput.classList.add('hidden');
+          el.btnGotoPagesFromInput.classList.remove('inline-flex');
+        }
+
+        el.stageInput.classList.toggle('hidden', state.step !== 1);
+        el.stageCrop.classList.toggle('hidden', state.step !== 2);
+        el.stageCrop.classList.toggle('flex', state.step === 2);
+        el.stageFilter.classList.toggle('hidden', state.step !== 3);
+        el.stageFilter.classList.toggle('flex', state.step === 3);
+        el.stagePages.classList.toggle('hidden', state.step !== 4);
+        el.stagePages.classList.toggle('flex', state.step === 4);
+
+        el.stepPills.forEach((btn) => {
+          const s = Number(btn.getAttribute('data-step-nav'));
+          const numSpan = btn.querySelector('.step-num');
+          const active = s === state.step;
+          const completed = s < state.step;
+          btn.classList.remove(
+            'bg-blue-600', 'text-white', 'shadow-sm',
+            'bg-blue-50', 'dark:bg-blue-950/60', 'text-blue-700', 'dark:text-blue-300',
+            'text-slate-500', 'dark:text-slate-400', 'hover:bg-slate-200/70', 'dark:hover:bg-slate-800'
+          );
+          numSpan.classList.remove(
+            'bg-white', 'text-blue-600',
+            'bg-blue-600', 'text-white',
+            'bg-slate-200', 'dark:bg-slate-700', 'text-slate-600', 'dark:text-slate-300'
+          );
+          if (active) {
+            btn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+            numSpan.classList.add('bg-white', 'text-blue-600');
+          } else if (completed) {
+            btn.classList.add('bg-blue-50', 'dark:bg-blue-950/60', 'text-blue-700', 'dark:text-blue-300');
+            numSpan.classList.add('bg-blue-600', 'text-white');
+          } else {
+            btn.classList.add('text-slate-500', 'dark:text-slate-400', 'hover:bg-slate-200/70', 'dark:hover:bg-slate-800');
+            numSpan.classList.add('bg-slate-200', 'dark:bg-slate-700', 'text-slate-600', 'dark:text-slate-300');
+          }
+        });
+
+        updateQueueBadges();
+        if (state.step === 2) {
+          requestAnimationFrame(renderCropEditor);
+        }
+        if (state.step === 4) {
+          renderPagesList();
+        }
+      }
+
+      function updateQueueBadges() {
+        const hasQueue = state.queueTotal > 1;
+        if (hasQueue && !state.editingPageId) {
+          const text = `Antrean: Foto ${state.queueIndex + 1} dari ${state.queueTotal}`;
+          el.cropQueueBadge.textContent = text;
+          el.cropQueueBadge.classList.remove('hidden');
+          el.filterQueueBadge.textContent = text;
+          el.filterQueueBadge.classList.remove('hidden');
+          el.btnSkipQueue.classList.remove('hidden');
+        } else {
+          el.cropQueueBadge.classList.add('hidden');
+          el.filterQueueBadge.classList.add('hidden');
+          el.btnSkipQueue.classList.add('hidden');
+        }
+
+        if (state.editingPageId) {
+          el.btnSavePageLabel.textContent = 'Perbarui Halaman';
+        } else if (state.queue.length > 0) {
+          el.btnSavePageLabel.textContent = 'Simpan & Foto Berikutnya';
+        } else {
+          el.btnSavePageLabel.textContent = 'Simpan Halaman';
+        }
+      }
+
+      function goToStep(stepNum) {
+        if (stepNum === 2 && !state.crop.sourceCanvas) {
+          showToast('Pilih atau ambil gambar terlebih dahulu', 'warning');
+          return;
+        }
+        if (stepNum === 3 && !state.filter.croppedCanvas) {
+          showToast('Selesaikan langkah crop terlebih dahulu', 'warning');
+          return;
+        }
+        if (stepNum === 4 && state.pages.length === 0) {
+          showToast('Belum ada halaman tersimpan', 'info');
+        }
+        state.step = stepNum;
+        updateUIState();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* ==================== AUTO DOCUMENT CORNER DETECTION (3 STRATEGI) ==================== */
+      function otsuThreshold(hist, total) {
+        let sum = 0;
+        for (let i = 0; i < 256; i++) sum += i * hist[i];
+        let sumB = 0;
+        let wB = 0;
+        let maxVar = -1;
+        let threshold = 128;
+        for (let t = 0; t < 256; t++) {
+          wB += hist[t];
+          if (wB === 0) continue;
+          const wF = total - wB;
+          if (wF === 0) break;
+          sumB += t * hist[t];
+          const mB = sumB / wB;
+          const mF = (sum - sumB) / wF;
+          const varBetween = wB * wF * (mB - mF) * (mB - mF);
+          if (varBetween > maxVar) {
+            maxVar = varBetween;
+            threshold = t;
+          }
+        }
+        return threshold;
+      }
+
+      function convexHull(points) {
+        if (points.length <= 3) return points.slice();
+        const pts = points.slice().sort((a, b) => (a.x === b.x ? a.y - b.y : a.x - b.x));
+        const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+        const lower = [];
+        for (let i = 0; i < pts.length; i++) {
+          while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], pts[i]) <= 0) {
+            lower.pop();
+          }
+          lower.push(pts[i]);
+        }
+        const upper = [];
+        for (let i = pts.length - 1; i >= 0; i--) {
+          while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], pts[i]) <= 0) {
+            upper.pop();
+          }
+          upper.push(pts[i]);
+        }
+        lower.pop();
+        upper.pop();
+        return lower.concat(upper);
+      }
+
+      function reduceHullToQuad(hull) {
+        if (hull.length < 4) return null;
+        const pts = hull.slice();
+        while (pts.length > 4) {
+          let minArea = Infinity;
+          let minIdx = 0;
+          const n = pts.length;
+          for (let i = 0; i < n; i++) {
+            const p0 = pts[(i - 1 + n) % n];
+            const p1 = pts[i];
+            const p2 = pts[(i + 1) % n];
+            const area = Math.abs((p1.x - p0.x) * (p2.y - p0.y) - (p2.x - p0.x) * (p1.y - p0.y));
+            if (area < minArea) {
+              minArea = area;
+              minIdx = i;
+            }
+          }
+          pts.splice(minIdx, 1);
+        }
+        return pts;
+      }
+
+      function orderCornersClockwise(pts) {
+        let cx = 0, cy = 0;
+        for (let i = 0; i < 4; i++) {
+          cx += pts[i].x;
+          cy += pts[i].y;
+        }
+        cx /= 4;
+        cy /= 4;
+        const sorted = pts.slice().sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+        let tlIdx = 0;
+        let minSum = Infinity;
+        for (let i = 0; i < 4; i++) {
+          const s = sorted[i].x + sorted[i].y;
+          if (s < minSum) {
+            minSum = s;
+            tlIdx = i;
+          }
+        }
+        return [
+          sorted[tlIdx],
+          sorted[(tlIdx + 1) % 4],
+          sorted[(tlIdx + 2) % 4],
+          sorted[(tlIdx + 3) % 4]
+        ];
+      }
+
+      function validateAndScoreQuad(quad, w, h, sobel) {
+        if (!quad || quad.length !== 4) return null;
+        const ordered = orderCornersClockwise(quad);
+
+        // Check strict convexity
+        let sign = 0;
+        for (let i = 0; i < 4; i++) {
+          const a = ordered[i];
+          const b = ordered[(i + 1) % 4];
+          const c = ordered[(i + 2) % 4];
+          const cp = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+          if (Math.abs(cp) < 1e-3) return null;
+          const s = cp > 0 ? 1 : -1;
+          if (sign === 0) sign = s;
+          else if (sign !== s) return null;
+        }
+
+        // Check internal angles (35..145 deg)
+        let angleDeviation = 0;
+        for (let i = 0; i < 4; i++) {
+          const prev = ordered[(i + 3) % 4];
+          const curr = ordered[i];
+          const next = ordered[(i + 1) % 4];
+          const v1x = prev.x - curr.x;
+          const v1y = prev.y - curr.y;
+          const v2x = next.x - curr.x;
+          const v2y = next.y - curr.y;
+          const len1 = Math.hypot(v1x, v1y);
+          const len2 = Math.hypot(v2x, v2y);
+          if (len1 < w * 0.1 || len2 < h * 0.1) return null;
+          const cosA = Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (len1 * len2)));
+          const deg = Math.acos(cosA) * (180 / Math.PI);
+          if (deg < 35 || deg > 145) return null;
+          angleDeviation += Math.abs(90 - deg);
+        }
+
+        // Area check
+        let area = 0;
+        for (let i = 0; i < 4; i++) {
+          const p1 = ordered[i];
+          const p2 = ordered[(i + 1) % 4];
+          area += p1.x * p2.y - p2.x * p1.y;
+        }
+        area = Math.abs(area) * 0.5;
+        const areaRatio = area / (w * h);
+        if (areaRatio < 0.08 || areaRatio > 0.985) return null;
+
+        // Edge alignment score against Sobel map
+        let edgeSum = 0;
+        const samplesPerEdge = 14;
+        for (let i = 0; i < 4; i++) {
+          const a = ordered[i];
+          const b = ordered[(i + 1) % 4];
+          for (let s = 1; s < samplesPerEdge; s++) {
+            const t = s / samplesPerEdge;
+            const px = Math.round(a.x + (b.x - a.x) * t);
+            const py = Math.round(a.y + (b.y - a.y) * t);
+            let localMax = 0;
+            for (let dy = -2; dy <= 2; dy++) {
+              const yy = py + dy;
+              if (yy < 0 || yy >= h) continue;
+              for (let dx = -2; dx <= 2; dx++) {
+                const xx = px + dx;
+                if (xx < 0 || xx >= w) continue;
+                const val = sobel[yy * w + xx];
+                if (val > localMax) localMax = val;
+              }
+            }
+            edgeSum += Math.min(255, localMax) / 255;
+          }
+        }
+        const edgeScore = edgeSum / (4 * (samplesPerEdge - 1));
+        const areaScore = areaRatio >= 0.15 && areaRatio <= 0.92 ? 0.35 : 0.12;
+        const rectScore = Math.max(0, 0.3 - (angleDeviation / 4) * 0.006);
+        const totalScore = edgeScore * 2.2 + areaScore + rectScore;
+
+        return { quad: ordered, score: totalScore };
+      }
+
+      function extractLargestComponentQuad(mask, w, h, sobel) {
+        const total = w * h;
+        const visited = new Uint8Array(total);
+        const queue = new Int32Array(total);
+        let bestPixels = null;
+        let bestCount = 0;
+        const minCompSize = Math.floor(total * 0.06);
+
+        for (let i = 0; i < total; i++) {
+          if (mask[i] === 0 || visited[i] === 1) continue;
+          let head = 0;
+          let tail = 0;
+          queue[tail++] = i;
+          visited[i] = 1;
+          const boundary = [];
+
+          while (head < tail) {
+            const idx = queue[head++];
+            const x = idx % w;
+            const y = (idx - x) / w;
+            let isBoundary = (x === 0 || x === w - 1 || y === 0 || y === h - 1);
+
+            if (x > 0) {
+              const n = idx - 1;
+              if (mask[n] === 0) isBoundary = true;
+              else if (!visited[n]) { visited[n] = 1; queue[tail++] = n; }
+            }
+            if (x < w - 1) {
+              const n = idx + 1;
+              if (mask[n] === 0) isBoundary = true;
+              else if (!visited[n]) { visited[n] = 1; queue[tail++] = n; }
+            }
+            if (y > 0) {
+              const n = idx - w;
+              if (mask[n] === 0) isBoundary = true;
+              else if (!visited[n]) { visited[n] = 1; queue[tail++] = n; }
+            }
+            if (y < h - 1) {
+              const n = idx + w;
+              if (mask[n] === 0) isBoundary = true;
+              else if (!visited[n]) { visited[n] = 1; queue[tail++] = n; }
+            }
+
+            if (isBoundary) {
+              boundary.push({ x, y });
+            }
+          }
+
+          if (tail > bestCount && tail >= minCompSize && tail <= total * 0.96) {
+            bestCount = tail;
+            bestPixels = boundary;
+          }
+        }
+
+        if (!bestPixels || bestPixels.length < 4) return null;
+        const hull = convexHull(bestPixels);
+        const quad = reduceHullToQuad(hull);
+        return validateAndScoreQuad(quad, w, h, sobel);
+      }
+
+      function morphClose3x3(mask, w, h) {
+        const total = w * h;
+        const temp = new Uint8Array(total);
+        const out = new Uint8Array(total);
+        for (let y = 1; y < h - 1; y++) {
+          const row = y * w;
+          for (let x = 1; x < w - 1; x++) {
+            const idx = row + x;
+            if (
+              mask[idx] || mask[idx - 1] || mask[idx + 1] ||
+              mask[idx - w] || mask[idx + w] ||
+              mask[idx - w - 1] || mask[idx - w + 1] ||
+              mask[idx + w - 1] || mask[idx + w + 1]
+            ) {
+              temp[idx] = 1;
+            }
+          }
+        }
+        for (let y = 1; y < h - 1; y++) {
+          const row = y * w;
+          for (let x = 1; x < w - 1; x++) {
+            const idx = row + x;
+            if (
+              temp[idx] && temp[idx - 1] && temp[idx + 1] &&
+              temp[idx - w] && temp[idx + w]
+            ) {
+              out[idx] = 1;
+            }
+          }
+        }
+        return out;
+      }
+
+      function detectDocumentCorners(sourceEl, workMaxDim = 256, workCanvasOpt = null) {
+        const srcW = sourceEl.videoWidth || sourceEl.naturalWidth || sourceEl.width;
+        const srcH = sourceEl.videoHeight || sourceEl.naturalHeight || sourceEl.height;
+        const defaultNorm = [
+          { x: 0.06, y: 0.06 },
+          { x: 0.94, y: 0.06 },
+          { x: 0.94, y: 0.94 },
+          { x: 0.06, y: 0.94 }
+        ];
+        if (!srcW || !srcH) return defaultNorm;
+
+        const scale = Math.min(1, workMaxDim / Math.max(srcW, srcH));
+        const w = Math.max(32, Math.round(srcW * scale));
+        const h = Math.max(32, Math.round(srcH * scale));
+
+        const wc = workCanvasOpt || document.createElement('canvas');
+        wc.width = w;
+        wc.height = h;
+        const ctx = wc.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(sourceEl, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        const total = w * h;
+
+        const gray = new Uint8Array(total);
+        const blurred = new Uint8Array(total);
+        const sobel = new Uint16Array(total);
+
+        for (let i = 0, p = 0; i < total; i++, p += 4) {
+          gray[i] = (data[p] * 77 + data[p + 1] * 150 + data[p + 2] * 29) >> 8;
+        }
+
+        // 3x3 Box blur
+        for (let y = 0; y < h; y++) {
+          const y0 = Math.max(0, y - 1);
+          const y2 = Math.min(h - 1, y + 1);
+          for (let x = 0; x < w; x++) {
+            const x0 = Math.max(0, x - 1);
+            const x2 = Math.min(w - 1, x + 1);
+            let sum = 0;
+            sum += gray[y0 * w + x0] + gray[y0 * w + x] + gray[y0 * w + x2];
+            sum += gray[y * w + x0] + gray[y * w + x] + gray[y * w + x2];
+            sum += gray[y2 * w + x0] + gray[y2 * w + x] + gray[y2 * w + x2];
+            blurred[y * w + x] = (sum / 9) | 0;
+          }
+        }
+
+        // Sobel gradient
+        const sobelHist = new Int32Array(256);
+        for (let y = 1; y < h - 1; y++) {
+          const row = y * w;
+          for (let x = 1; x < w - 1; x++) {
+            const tl = blurred[row - w + x - 1], t = blurred[row - w + x], tr = blurred[row - w + x + 1];
+            const l = blurred[row + x - 1], r = blurred[row + x + 1];
+            const bl = blurred[row + w + x - 1], b = blurred[row + w + x], br = blurred[row + w + x + 1];
+            const gx = -tl + tr - 2 * l + 2 * r - bl + br;
+            const gy = -tl - 2 * t - tr + bl + 2 * b + br;
+            const mag = Math.min(255, (Math.abs(gx) + Math.abs(gy)) >> 1);
+            sobel[row + x] = mag;
+            sobelHist[mag]++;
+          }
+        }
+
+        const candidates = [];
+
+        // STRATEGI 1: Otsu Jarak Warna Tepi (Border Color Distance)
+        const borderR = [], borderG = [], borderB = [];
+        const bPad = 3;
+        for (let x = 0; x < w; x += 2) {
+          for (const y of [1, Math.min(h - 2, bPad), Math.max(1, h - 1 - bPad), h - 2]) {
+            const p = (y * w + x) * 4;
+            borderR.push(data[p]);
+            borderG.push(data[p + 1]);
+            borderB.push(data[p + 2]);
+          }
+        }
+        for (let y = 0; y < h; y += 2) {
+          for (const x of [1, Math.min(w - 2, bPad), Math.max(1, w - 1 - bPad), w - 2]) {
+            const p = (y * w + x) * 4;
+            borderR.push(data[p]);
+            borderG.push(data[p + 1]);
+            borderB.push(data[p + 2]);
+          }
+        }
+        borderR.sort((a, b) => a - b);
+        borderG.sort((a, b) => a - b);
+        borderB.sort((a, b) => a - b);
+        const mid = borderR.length >> 1;
+        const bgR = borderR[mid], bgG = borderG[mid], bgB = borderB[mid];
+
+        const distArr = new Uint8Array(total);
+        const distHist = new Int32Array(256);
+        for (let i = 0, p = 0; i < total; i++, p += 4) {
+          const dr = data[p] - bgR;
+          const dg = data[p + 1] - bgG;
+          const db = data[p + 2] - bgB;
+          const dist = Math.min(255, Math.round(Math.sqrt(dr * dr + dg * dg + db * db) * 0.57735));
+          distArr[i] = dist;
+          distHist[dist]++;
+        }
+        const distThresh = Math.max(14, otsuThreshold(distHist, total));
+        const mask1 = new Uint8Array(total);
+        for (let i = 0; i < total; i++) {
+          mask1[i] = distArr[i] > distThresh ? 1 : 0;
+        }
+        const cand1 = extractLargestComponentQuad(morphClose3x3(mask1, w, h), w, h, sobel);
+        if (cand1) candidates.push(cand1);
+
+        // STRATEGI 2: Otsu Luminance
+        const lumHist = new Int32Array(256);
+        for (let i = 0; i < total; i++) lumHist[blurred[i]]++;
+        const lumThresh = otsuThreshold(lumHist, total);
+        const mask2 = new Uint8Array(total);
+        for (let i = 0; i < total; i++) {
+          mask2[i] = blurred[i] > lumThresh ? 1 : 0;
+        }
+        const cand2 = extractLargestComponentQuad(morphClose3x3(mask2, w, h), w, h, sobel);
+        if (cand2) candidates.push(cand2);
+
+        // STRATEGI 3: Border Flood-Fill Berbasis Gradien Sobel
+        const sobelThresh = Math.max(20, Math.round(otsuThreshold(sobelHist, total) * 0.72));
+        const dilatedEdge = new Uint8Array(total);
+        for (let y = 1; y < h - 1; y++) {
+          const row = y * w;
+          for (let x = 1; x < w - 1; x++) {
+            const idx = row + x;
+            if (sobel[idx] > sobelThresh) {
+              dilatedEdge[idx] = 1;
+              dilatedEdge[idx - 1] = 1;
+              dilatedEdge[idx + 1] = 1;
+              dilatedEdge[idx - w] = 1;
+              dilatedEdge[idx + w] = 1;
+            }
+          }
+        }
+        const bgFlood = new Uint8Array(total);
+        const fQueue = new Int32Array(total);
+        let fHead = 0, fTail = 0;
+        for (let x = 0; x < w; x++) {
+          if (!dilatedEdge[x] && !bgFlood[x]) { bgFlood[x] = 1; fQueue[fTail++] = x; }
+          const bIdx = (h - 1) * w + x;
+          if (!dilatedEdge[bIdx] && !bgFlood[bIdx]) { bgFlood[bIdx] = 1; fQueue[fTail++] = bIdx; }
+        }
+        for (let y = 1; y < h - 1; y++) {
+          const lIdx = y * w;
+          if (!dilatedEdge[lIdx] && !bgFlood[lIdx]) { bgFlood[lIdx] = 1; fQueue[fTail++] = lIdx; }
+          const rIdx = y * w + w - 1;
+          if (!dilatedEdge[rIdx] && !bgFlood[rIdx]) { bgFlood[rIdx] = 1; fQueue[fTail++] = rIdx; }
+        }
+        while (fHead < fTail) {
+          const idx = fQueue[fHead++];
+          const x = idx % w;
+          const y = (idx - x) / w;
+          if (x > 0 && !dilatedEdge[idx - 1] && !bgFlood[idx - 1]) { bgFlood[idx - 1] = 1; fQueue[fTail++] = idx - 1; }
+          if (x < w - 1 && !dilatedEdge[idx + 1] && !bgFlood[idx + 1]) { bgFlood[idx + 1] = 1; fQueue[fTail++] = idx + 1; }
+          if (y > 0 && !dilatedEdge[idx - w] && !bgFlood[idx - w]) { bgFlood[idx - w] = 1; fQueue[fTail++] = idx - w; }
+          if (y < h - 1 && !dilatedEdge[idx + w] && !bgFlood[idx + w]) { bgFlood[idx + w] = 1; fQueue[fTail++] = idx + w; }
+        }
+        const mask3 = new Uint8Array(total);
+        for (let i = 0; i < total; i++) {
+          mask3[i] = bgFlood[i] === 0 ? 1 : 0;
+        }
+        const cand3 = extractLargestComponentQuad(mask3, w, h, sobel);
+        if (cand3) candidates.push(cand3);
+
+        if (!workCanvasOpt) releaseCanvas(wc);
+
+        if (candidates.length === 0) {
+          return defaultNorm;
+        }
+
+        candidates.sort((a, b) => b.score - a.score);
+        const best = candidates[0];
+        if (best.score < 0.35) {
+          return defaultNorm;
+        }
+
+        return best.quad.map((pt) => ({
+          x: Math.max(0.01, Math.min(0.99, pt.x / w)),
+          y: Math.max(0.01, Math.min(0.99, pt.y / h))
+        }));
+      }
+
+      /* ==================== HOMOGRAPHY & BILINEAR PERSPECTIVE WARP ==================== */
+      function solveLinearSystem(A, b) {
+        const n = b.length;
+        const M = A.map((row, i) => row.concat([b[i]]));
+        for (let col = 0; col < n; col++) {
+          let maxRow = col;
+          let maxVal = Math.abs(M[col][col]);
+          for (let r = col + 1; r < n; r++) {
+            const v = Math.abs(M[r][col]);
+            if (v > maxVal) {
+              maxVal = v;
+              maxRow = r;
+            }
+          }
+          if (maxVal < 1e-10) return null;
+          if (maxRow !== col) {
+            const tmp = M[col];
+            M[col] = M[maxRow];
+            M[maxRow] = tmp;
+          }
+          const pivot = M[col][col];
+          for (let j = col; j <= n; j++) M[col][j] /= pivot;
+          for (let r = 0; r < n; r++) {
+            if (r === col) continue;
+            const factor = M[r][col];
+            if (factor === 0) continue;
+            for (let j = col; j <= n; j++) {
+              M[r][j] -= factor * M[col][j];
+            }
+          }
+        }
+        return M.map((row) => row[n]);
+      }
+
+      function computeHomography(dstPts, srcPts) {
+        // Maps (u, v) in dstPts -> (x, y) in srcPts
+        const A = [];
+        const b = [];
+        for (let i = 0; i < 4; i++) {
+          const u = dstPts[i].x;
+          const v = dstPts[i].y;
+          const x = srcPts[i].x;
+          const y = srcPts[i].y;
+          A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]);
+          b.push(x);
+          A.push([0, 0, 0, u, v, 1, -u * y, -v * y]);
+          b.push(y);
+        }
+        const h = solveLinearSystem(A, b);
+        if (!h) return null;
+        return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
+      }
+
+      function warpPerspective(sourceCanvas, normCorners, aspectMode) {
+        const srcW = sourceCanvas.width;
+        const srcH = sourceCanvas.height;
+        const srcPts = normCorners.map((c) => ({ x: c.x * srcW, y: c.y * srcH }));
+
+        const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+        const topW = dist(srcPts[0], srcPts[1]);
+        const botW = dist(srcPts[3], srcPts[2]);
+        const leftH = dist(srcPts[0], srcPts[3]);
+        const rightH = dist(srcPts[1], srcPts[2]);
+
+        let outW = Math.max(16, Math.round(Math.max(topW, botW)));
+        let outH = Math.max(16, Math.round(Math.max(leftH, rightH)));
+
+        const isPortrait = outH >= outW;
+        if (aspectMode === 'a4') {
+          const ratio = 297 / 210;
+          if (isPortrait) outW = Math.round(outH / ratio);
+          else outH = Math.round(outW / ratio);
+        } else if (aspectMode === 'f4') {
+          const ratio = 330 / 215;
+          if (isPortrait) outW = Math.round(outH / ratio);
+          else outH = Math.round(outW / ratio);
+        } else if (aspectMode === 'id') {
+          const ratio = 85.6 / 53.98;
+          if (isPortrait) outW = Math.round(outH / ratio);
+          else outH = Math.round(outW / ratio);
+        }
+
+        const maxSide = Math.max(outW, outH);
+        if (maxSide > MAX_OUTPUT_DIM) {
+          const s = MAX_OUTPUT_DIM / maxSide;
+          outW = Math.max(16, Math.round(outW * s));
+          outH = Math.max(16, Math.round(outH * s));
+        }
+
+        const dstPts = [
+          { x: 0, y: 0 },
+          { x: outW - 1, y: 0 },
+          { x: outW - 1, y: outH - 1 },
+          { x: 0, y: outH - 1 }
+        ];
+
+        const H = computeHomography(dstPts, srcPts);
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = outW;
+        outCanvas.height = outH;
+        const outCtx = outCanvas.getContext('2d', { willReadFrequently: true });
+
+        if (!H) {
+          outCtx.drawImage(sourceCanvas, 0, 0, outW, outH);
+          return outCanvas;
+        }
+
+        const srcCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+        const srcData = srcCtx.getImageData(0, 0, srcW, srcH).data;
+        const outImg = outCtx.createImageData(outW, outH);
+        const outData = outImg.data;
+
+        const h0 = H[0], h1 = H[1], h2 = H[2];
+        const h3 = H[3], h4 = H[4], h5 = H[5];
+        const h6 = H[6], h7 = H[7];
+        const maxX = srcW - 1;
+        const maxY = srcH - 1;
+
+        for (let y = 0; y < outH; y++) {
+          const yNumX = h1 * y + h2;
+          const yNumY = h4 * y + h5;
+          const yDen = h7 * y + 1;
+          let dstIdx = y * outW * 4;
+
+          for (let x = 0; x < outW; x++) {
+            const den = h6 * x + yDen;
+            const invDen = den !== 0 ? 1 / den : 1;
+            let sx = (h0 * x + yNumX) * invDen;
+            let sy = (h3 * x + yNumY) * invDen;
+
+            if (sx < 0) sx = 0;
+            else if (sx > maxX) sx = maxX;
+            if (sy < 0) sy = 0;
+            else if (sy > maxY) sy = maxY;
+
+            const x0 = sx | 0;
+            const y0 = sy | 0;
+            const x1 = x0 < maxX ? x0 + 1 : maxX;
+            const y1 = y0 < maxY ? y0 + 1 : maxY;
+            const fx = sx - x0;
+            const fy = sy - y0;
+            const ifx = 1 - fx;
+            const ify = 1 - fy;
+
+            const w00 = ifx * ify;
+            const w10 = fx * ify;
+            const w01 = ifx * fy;
+            const w11 = fx * fy;
+
+            const i00 = (y0 * srcW + x0) * 4;
+            const i10 = (y0 * srcW + x1) * 4;
+            const i01 = (y1 * srcW + x0) * 4;
+            const i11 = (y1 * srcW + x1) * 4;
+
+            outData[dstIdx] = (srcData[i00] * w00 + srcData[i10] * w10 + srcData[i01] * w01 + srcData[i11] * w11 + 0.5) | 0;
+            outData[dstIdx + 1] = (srcData[i00 + 1] * w00 + srcData[i10 + 1] * w10 + srcData[i01 + 1] * w01 + srcData[i11 + 1] * w11 + 0.5) | 0;
+            outData[dstIdx + 2] = (srcData[i00 + 2] * w00 + srcData[i10 + 2] * w10 + srcData[i01 + 2] * w01 + srcData[i11 + 2] * w11 + 0.5) | 0;
+            outData[dstIdx + 3] = 255;
+            dstIdx += 4;
+          }
+        }
+
+        outCtx.putImageData(outImg, 0, 0);
+        return outCanvas;
+      }
+
+      /* ==================== DOCUMENT FILTERS (5 PRESETS + BRIGHTNESS/CONTRAST) ==================== */
+      function buildIntegralLuminance(data, w, h) {
+        const stride = w + 1;
+        const gray = new Uint8Array(w * h);
+        const integral = new Float64Array(stride * (h + 1));
+        const hist = new Int32Array(256);
+
+        for (let y = 0; y < h; y++) {
+          let rowSum = 0;
+          const yOff = y * w;
+          const intRow = (y + 1) * stride;
+          const prevRow = y * stride;
+          for (let x = 0; x < w; x++) {
+            const p = (yOff + x) * 4;
+            const lum = (data[p] * 77 + data[p + 1] * 150 + data[p + 2] * 29) >> 8;
+            gray[yOff + x] = lum;
+            hist[lum]++;
+            rowSum += lum;
+            integral[intRow + x + 1] = integral[prevRow + x + 1] + rowSum;
+          }
+        }
+        return { gray, integral, hist, stride };
+      }
+
+      function getBoxMean(integral, stride, x, y, r, w, h) {
+        const x1 = Math.max(0, x - r);
+        const y1 = Math.max(0, y - r);
+        const x2 = Math.min(w - 1, x + r);
+        const y2 = Math.min(h - 1, y + r);
+        const count = (x2 - x1 + 1) * (y2 - y1 + 1);
+        const sum = integral[(y2 + 1) * stride + (x2 + 1)]
+                  - integral[y1 * stride + (x2 + 1)]
+                  - integral[(y2 + 1) * stride + x1]
+                  + integral[y1 * stride + x1];
+        return sum / count;
+      }
+
+      function percentileFromHist(hist, total, pct) {
+        const target = total * pct;
+        let acc = 0;
+        for (let i = 0; i < 256; i++) {
+          acc += hist[i];
+          if (acc >= target) return i;
+        }
+        return 255;
+      }
+
+      function applyDocumentFilter(sourceCanvas, preset, brightness, contrast) {
+        const w = sourceCanvas.width;
+        const h = sourceCanvas.height;
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = w;
+        outCanvas.height = h;
+        const srcCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+        const outCtx = outCanvas.getContext('2d', { willReadFrequently: true });
+        const imgData = srcCtx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        const total = w * h;
+
+        if (preset === 'magic') {
+          const { integral, hist, stride } = buildIntegralLuminance(data, w, h);
+          const p95 = Math.max(140, percentileFromHist(hist, total, 0.95));
+          const rad = Math.max(10, Math.round(Math.min(w, h) / 10));
+          const minRef = p95 * 0.52;
+
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const p = (y * w + x) * 4;
+              const locMean = getBoxMean(integral, stride, x, y, rad, w, h);
+              const ref = Math.max(45, Math.max(locMean, minRef));
+              const gain = Math.min(2.35, Math.max(0.95, 246 / ref));
+
+              let r = data[p] * gain;
+              let g = data[p + 1] * gain;
+              let b = data[p + 2] * gain;
+
+              // Boost saturation gently & add crisp contrast
+              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+              const sat = 1.24;
+              r = lum + (r - lum) * sat;
+              g = lum + (g - lum) * sat;
+              b = lum + (b - lum) * sat;
+
+              // Subtle highlight pull to clean paper
+              r = r > 215 ? 215 + (r - 215) * 1.4 : (r - 128) * 1.12 + 128;
+              g = g > 215 ? 215 + (g - 215) * 1.4 : (g - 128) * 1.12 + 128;
+              b = b > 215 ? 215 + (b - 215) * 1.4 : (b - 128) * 1.12 + 128;
+
+              data[p] = r < 0 ? 0 : r > 255 ? 255 : r | 0;
+              data[p + 1] = g < 0 ? 0 : g > 255 ? 255 : g | 0;
+              data[p + 2] = b < 0 ? 0 : b > 255 ? 255 : b | 0;
+            }
+          }
+        } else if (preset === 'clear') {
+          const { integral, hist, stride } = buildIntegralLuminance(data, w, h);
+          const p94 = Math.max(130, percentileFromHist(hist, total, 0.94));
+          const rad = Math.max(10, Math.round(Math.min(w, h) / 12));
+          const minRef = p94 * 0.55;
+
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const p = (y * w + x) * 4;
+              const locMean = getBoxMean(integral, stride, x, y, rad, w, h);
+              const ref = Math.max(50, Math.max(locMean, minRef));
+              const gain = Math.min(2.6, Math.max(1.0, 254 / ref));
+
+              let r = data[p] * gain;
+              let g = data[p + 1] * gain;
+              let b = data[p + 2] * gain;
+
+              // Strong white-point & dark-text stretch
+              const stretch = (v) => {
+                if (v >= 198) return 255;
+                if (v <= 40) return v * 0.45;
+                return ((v - 40) / 158) * 255;
+              };
+              r = stretch(r);
+              g = stretch(g);
+              b = stretch(b);
+
+              data[p] = r < 0 ? 0 : r > 255 ? 255 : r | 0;
+              data[p + 1] = g < 0 ? 0 : g > 255 ? 255 : g | 0;
+              data[p + 2] = b < 0 ? 0 : b > 255 ? 255 : b | 0;
+            }
+          }
+        } else if (preset === 'gray') {
+          const { gray, hist } = buildIntegralLuminance(data, w, h);
+          const pLow = percentileFromHist(hist, total, 0.02);
+          const pHigh = Math.max(pLow + 30, percentileFromHist(hist, total, 0.96));
+          const span = 255 / (pHigh - pLow);
+
+          for (let i = 0, p = 0; i < total; i++, p += 4) {
+            let v = (gray[i] - pLow) * span;
+            v = v < 0 ? 0 : v > 255 ? 255 : v | 0;
+            data[p] = data[p + 1] = data[p + 2] = v;
+          }
+        } else if (preset === 'bw') {
+          // Adaptive Thresholding berbasis Integral Image (Bradley-Roth)
+          const { gray, integral, stride } = buildIntegralLuminance(data, w, h);
+          const rad = Math.max(8, Math.round(Math.min(w, h) / 22));
+          const tFactor = 0.87;
+
+          for (let y = 0; y < h; y++) {
+            const yOff = y * w;
+            for (let x = 0; x < w; x++) {
+              const lum = gray[yOff + x];
+              const mean = getBoxMean(integral, stride, x, y, rad, w, h);
+              const val = (lum < mean * tFactor || lum < 36) ? 0 : 255;
+              const p = (yOff + x) * 4;
+              data[p] = data[p + 1] = data[p + 2] = val;
+            }
+          }
+        }
+
+        // Manual Brightness & Contrast
+        if (brightness !== 0 || contrast !== 0) {
+          const bOffset = brightness * 1.15;
+          const c = Math.max(-99, Math.min(99, contrast)) * 1.5;
+          const factor = (259 * (c + 255)) / (255 * (259 - c));
+
+          for (let p = 0; p < data.length; p += 4) {
+            let r = factor * (data[p] + bOffset - 128) + 128;
+            let g = factor * (data[p + 1] + bOffset - 128) + 128;
+            let b = factor * (data[p + 2] + bOffset - 128) + 128;
+            data[p] = r < 0 ? 0 : r > 255 ? 255 : r | 0;
+            data[p + 1] = g < 0 ? 0 : g > 255 ? 255 : g | 0;
+            data[p + 2] = b < 0 ? 0 : b > 255 ? 255 : b | 0;
+          }
+        }
+
+        outCtx.putImageData(imgData, 0, 0);
+        return outCanvas;
+      }
+
+      /* ==================== IMAGE INPUT & MULTI-PHOTO QUEUE ==================== */
+      function rotateCanvas90(src, clockwise = true) {
+        const dst = document.createElement('canvas');
+        dst.width = src.height;
+        dst.height = src.width;
+        const ctx = dst.getContext('2d', { willReadFrequently: true });
+        ctx.save();
+        if (clockwise) {
+          ctx.translate(dst.width, 0);
+          ctx.rotate(Math.PI / 2);
+        } else {
+          ctx.translate(0, dst.height);
+          ctx.rotate(-Math.PI / 2);
+        }
+        ctx.drawImage(src, 0, 0);
+        ctx.restore();
+        return dst;
+      }
+
+      async function loadSourceBlobIntoCrop(blob, presetCorners = null, aspectMode = 'auto') {
+        showLoading('Mendeteksi Sudut Dokumen...', 'Menganalisis tepi kertas otomatis');
+        await nextFrame();
+        try {
+          const canvas = await blobToCanvas(blob, MAX_SOURCE_DIM);
+          const storedBlob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
+          releaseCanvas(state.crop.sourceCanvas);
+
+          state.crop.sourceCanvas = canvas;
+          state.crop.sourceBlob = storedBlob;
+          state.crop.rotation = 0;
+          state.crop.aspectMode = aspectMode || 'auto';
+          state.crop.corners = presetCorners
+            ? presetCorners.map((c) => ({ x: c.x, y: c.y }))
+            : detectDocumentCorners(canvas, 256);
+
+          state.step = 2;
+          updateAspectButtons();
+          updateUIState();
+        } catch (err) {
+          showToast('Gagal memuat gambar: ' + err.message, 'error');
+        } finally {
+          hideLoading();
+        }
+      }
+
+      async function handleIncomingFiles(fileList) {
+        const files = Array.from(fileList || []).filter((f) => f && f.type && f.type.startsWith('image/'));
+        if (files.length === 0) {
+          showToast('Tidak ada file gambar yang valid dipilih', 'warning');
+          return;
+        }
+        state.editingPageId = null;
+        state.queue = files.slice(1);
+        state.queueTotal = files.length;
+        state.queueIndex = 0;
+        if (files.length > 1) {
+          showToast(`${files.length} foto masuk antrean pindai`, 'info');
+        }
+        await loadSourceBlobIntoCrop(files[0]);
+      }
+
+      async function advanceQueueOrFinish() {
+        if (state.queue.length > 0) {
+          const nextFile = state.queue.shift();
+          state.queueIndex++;
+          await loadSourceBlobIntoCrop(nextFile);
+        } else {
+          state.queueTotal = 0;
+          state.queueIndex = 0;
+          state.step = 4;
+          updateUIState();
+        }
+      }
+
+      /* ==================== SYNTHETIC DEMO DOCUMENT ==================== */
+      async function generateDemoDocument() {
+        showLoading('Membuat Dokumen Contoh...', 'Menyiapkan faktur miring sintetis');
+        await nextFrame();
+        try {
+          // 1. Flat crisp invoice (820 x 1080)
+          const flat = document.createElement('canvas');
+          flat.width = 820;
+          flat.height = 1080;
+          const fctx = flat.getContext('2d');
+
+          // Slightly warm cream paper
+          fctx.fillStyle = '#fcfbf7';
+          fctx.fillRect(0, 0, flat.width, flat.height);
+
+          // Subtle paper gradient shadow
+          const paperGrad = fctx.createLinearGradient(0, 0, flat.width, flat.height);
+          paperGrad.addColorStop(0, 'rgba(255,255,255,0.2)');
+          paperGrad.addColorStop(1, 'rgba(210,205,190,0.32)');
+          fctx.fillStyle = paperGrad;
+          fctx.fillRect(0, 0, flat.width, flat.height);
+
+          // Header Band
+          fctx.fillStyle = '#1e3a8a';
+          fctx.fillRect(48, 52, 724, 90);
+          fctx.fillStyle = '#ffffff';
+          fctx.font = 'bold 34px Inter, sans-serif';
+          fctx.fillText('FAKTUR / INVOICE', 74, 102);
+          fctx.font = '600 16px Inter, sans-serif';
+          fctx.fillStyle = '#bfdbfe';
+          fctx.fillText('PT SmartScan Digital Indonesia • No: INV-2026-089', 74, 128);
+
+          // Metadata
+          fctx.fillStyle = '#1e293b';
+          fctx.font = 'bold 18px Inter, sans-serif';
+          fctx.fillText('Kepada Yth:', 52, 195);
+          fctx.font = '500 17px Inter, sans-serif';
+          fctx.fillStyle = '#334155';
+          fctx.fillText('Budi Santoso — Divisi Operasional Nusantara', 52, 222);
+          fctx.fillText('Jl. Jenderal Sudirman Kav. 52, Jakarta Selatan', 52, 248);
+
+          fctx.fillStyle = '#1e293b';
+          fctx.font = 'bold 17px Inter, sans-serif';
+          fctx.fillText('Tanggal: 25 Desember 2026', 510, 195);
+          fctx.font = '500 16px Inter, sans-serif';
+          fctx.fillStyle = '#475569';
+          fctx.fillText('Jatuh Tempo: 08 Januari 2027', 510, 222);
+
+          // Table Header
+          fctx.fillStyle = '#e2e8f0';
+          fctx.fillRect(52, 295, 716, 44);
+          fctx.strokeStyle = '#94a3b8';
+          fctx.lineWidth = 1.5;
+          fctx.strokeRect(52, 295, 716, 420);
+
+          fctx.fillStyle = '#0f172a';
+          fctx.font = 'bold 16px Inter, sans-serif';
+          fctx.fillText('DESKRIPSI LAYANAN / BARANG', 68, 323);
+          fctx.fillText('QTY', 475, 323);
+          fctx.fillText('HARGA', 565, 323);
+          fctx.fillText('TOTAL', 670, 323);
+
+          const items = [
+            ['Lisensi Pemindai Dokumen Enterprise', '2', 'Rp 750.000', 'Rp 1.500.000'],
+            ['Layanan Arsip Digital PDF/A', '1', 'Rp 450.000', 'Rp 450.000'],
+            ['Modul OCR Multi-Bahasa Pro', '1', 'Rp 600.000', 'Rp 600.000'],
+            ['Kertas Dokumen Premium A4 (Rim)', '10', 'Rp 55.000', 'Rp 550.000'],
+            ['Dukungan Teknis Prioritas 1 Tahun', '1', 'Rp 400.000', 'Rp 400.000']
+          ];
+          fctx.font = '500 16px Inter, sans-serif';
+          items.forEach((row, idx) => {
+            const ry = 375 + idx * 62;
+            fctx.strokeStyle = '#cbd5e1';
+            fctx.beginPath();
+            fctx.moveTo(52, ry + 22);
+            fctx.lineTo(768, ry + 22);
+            fctx.stroke();
+
+            fctx.fillStyle = '#1e293b';
+            fctx.fillText(row[0], 68, ry);
+            fctx.fillText(row[1], 482, ry);
+            fctx.fillText(row[2], 555, ry);
+            fctx.fillText(row[3], 658, ry);
+          });
+
+          // Total Box
+          fctx.fillStyle = '#f1f5f9';
+          fctx.fillRect(450, 745, 318, 86);
+          fctx.strokeStyle = '#64748b';
+          fctx.strokeRect(450, 745, 318, 86);
+          fctx.fillStyle = '#334155';
+          fctx.font = '600 16px Inter, sans-serif';
+          fctx.fillText('Subtotal:', 470, 777);
+          fctx.fillText('Rp 3.500.000', 640, 777);
+          fctx.fillStyle = '#0f172a';
+          fctx.font = 'bold 20px Inter, sans-serif';
+          fctx.fillText('TOTAL:', 470, 813);
+          fctx.fillStyle = '#1d4ed8';
+          fctx.fillText('Rp 3.500.000', 618, 813);
+
+          // Red Stamp LUNAS
+          fctx.save();
+          fctx.translate(220, 830);
+          fctx.rotate(-0.22);
+          fctx.strokeStyle = '#dc2626';
+          fctx.lineWidth = 4;
+          fctx.strokeRect(-95, -34, 190, 68);
+          fctx.fillStyle = '#dc2626';
+          fctx.font = '800 32px Inter, sans-serif';
+          fctx.textAlign = 'center';
+          fctx.fillText('LUNAS', 0, 11);
+          fctx.restore();
+
+          // Footer Signature
+          fctx.fillStyle = '#475569';
+          fctx.font = '500 15px Inter, sans-serif';
+          fctx.fillText('Hormat Kami,', 570, 910);
+          fctx.strokeStyle = '#1e293b';
+          fctx.lineWidth = 2;
+          fctx.beginPath();
+          fctx.moveTo(540, 985);
+          fctx.bezierCurveTo(575, 935, 610, 1005, 670, 955);
+          fctx.stroke();
+          fctx.fillStyle = '#0f172a';
+          fctx.font = 'bold 15px Inter, sans-serif';
+          fctx.fillText('Manajer Keuangan', 555, 1015);
+
+          // 2. Render onto Dark Desk Canvas with Perspective Tilt
+          const scene = document.createElement('canvas');
+          scene.width = 1120;
+          scene.height = 1360;
+          const sctx = scene.getContext('2d');
+
+          const deskGrad = sctx.createLinearGradient(0, 0, scene.width, scene.height);
+          deskGrad.addColorStop(0, '#3e2723');
+          deskGrad.addColorStop(0.5, '#4e342e');
+          deskGrad.addColorStop(1, '#261815');
+          sctx.fillStyle = deskGrad;
+          sctx.fillRect(0, 0, scene.width, scene.height);
+
+          // Subtle desk wood stripes
+          sctx.fillStyle = 'rgba(0,0,0,0.08)';
+          for (let y = 0; y < scene.height; y += 28) {
+            sctx.fillRect(0, y, scene.width, 6);
+          }
+
+          // Skewed paper destination corners
+          const dstCorners = [
+            { x: 235, y: 145 },
+            { x: 910, y: 195 },
+            { x: 965, y: 1185 },
+            { x: 135, y: 1120 }
+          ];
+
+          // Soft shadow polygon
+          sctx.save();
+          sctx.fillStyle = 'rgba(0,0,0,0.45)';
+          sctx.beginPath();
+          sctx.moveTo(dstCorners[0].x + 16, dstCorners[0].y + 20);
+          sctx.lineTo(dstCorners[1].x + 16, dstCorners[1].y + 20);
+          sctx.lineTo(dstCorners[2].x + 16, dstCorners[2].y + 20);
+          sctx.lineTo(dstCorners[3].x + 16, dstCorners[3].y + 20);
+          sctx.closePath();
+          sctx.fill();
+          sctx.restore();
+
+          // Perspective-warp flat invoice into scene
+          const flatCorners = [
+            { x: 0, y: 0 },
+            { x: flat.width - 1, y: 0 },
+            { x: flat.width - 1, y: flat.height - 1 },
+            { x: 0, y: flat.height - 1 }
+          ];
+          const Hinv = computeHomography(dstCorners, flatCorners);
+          if (Hinv) {
+            const fData = fctx.getImageData(0, 0, flat.width, flat.height).data;
+            const sImg = sctx.getImageData(0, 0, scene.width, scene.height);
+            const sData = sImg.data;
+            const minX = 130, maxX = 970, minY = 140, maxY = 1190;
+            for (let y = minY; y <= maxY; y++) {
+              for (let x = minX; x <= maxX; x++) {
+                const den = Hinv[6] * x + Hinv[7] * y + 1;
+                const fx = (Hinv[0] * x + Hinv[1] * y + Hinv[2]) / den;
+                const fy = (Hinv[3] * x + Hinv[4] * y + Hinv[5]) / den;
+                if (fx >= 0 && fx < flat.width - 1 && fy >= 0 && fy < flat.height - 1) {
+                  const ix = fx | 0;
+                  const iy = fy | 0;
+                  const fi = (iy * flat.width + ix) * 4;
+                  const si = (y * scene.width + x) * 4;
+                  sData[si] = fData[fi];
+                  sData[si + 1] = fData[fi + 1];
+                  sData[si + 2] = fData[fi + 2];
+                  sData[si + 3] = 255;
+                }
+              }
+            }
+            sctx.putImageData(sImg, 0, 0);
+          }
+
+          releaseCanvas(flat);
+          const demoBlob = await canvasToBlob(scene, 'image/jpeg', 0.92);
+          releaseCanvas(scene);
+
+          state.editingPageId = null;
+          state.queue = [];
+          state.queueTotal = 1;
+          state.queueIndex = 0;
+          await loadSourceBlobIntoCrop(demoBlob);
+          showToast('Dokumen contoh dimuat dengan deteksi sudut otomatis', 'success');
+        } catch (err) {
+          showToast('Gagal membuat dokumen demo: ' + err.message, 'error');
+          hideLoading();
+        }
+      }
+
+      /* ==================== LIVE KAMERA & REAL-TIME TRACKER ==================== */
+      function stopCameraStream() {
+        state.camera.active = false;
+        if (state.camera.trackTimer) {
+          clearTimeout(state.camera.trackTimer);
+          state.camera.trackTimer = null;
+        }
+        if (state.camera.stream) {
+          state.camera.stream.getTracks().forEach((t) => {
+            try { t.stop(); } catch (e) {}
+          });
+          state.camera.stream = null;
+        }
+        if (el.cameraVideo) {
+          el.cameraVideo.srcObject = null;
+        }
+        state.camera.smoothedCorners = null;
+      }
+
+      function closeCameraModal() {
+        stopCameraStream();
+        el.modalCamera.classList.add('hidden');
+      }
+
+      function drawCameraOverlay() {
+        const video = el.cameraVideo;
+        const overlay = el.cameraOverlay;
+        if (!state.camera.active || !video.videoWidth || !video.videoHeight) return;
+
+        const rect = overlay.getBoundingClientRect();
+        const cw = Math.max(1, Math.round(rect.width));
+        const ch = Math.max(1, Math.round(rect.height));
+        if (overlay.width !== cw || overlay.height !== ch) {
+          overlay.width = cw;
+          overlay.height = ch;
+        }
+
+        const ctx = overlay.getContext('2d');
+        ctx.clearRect(0, 0, cw, ch);
+
+        const corners = state.camera.smoothedCorners;
+        if (!corners) return;
+
+        // Compute object-contain video rectangle inside overlay
+        const vRatio = video.videoWidth / video.videoHeight;
+        const cRatio = cw / ch;
+        let drawW, drawH, offX, offY;
+        if (vRatio > cRatio) {
+          drawW = cw;
+          drawH = cw / vRatio;
+          offX = 0;
+          offY = (ch - drawH) / 2;
+        } else {
+          drawH = ch;
+          drawW = ch * vRatio;
+          offX = (cw - drawW) / 2;
+          offY = 0;
+        }
+
+        const pts = corners.map((c) => ({
+          x: offX + c.x * drawW,
+          y: offY + c.y * drawH
+        }));
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 2.5;
+        pts.forEach((p) => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function runCameraTrackerLoop() {
+        if (!state.camera.active) return;
+        const video = el.cameraVideo;
+        if (video.readyState >= 2 && video.videoWidth > 0) {
+          const detected = detectDocumentCorners(video, 160, state.camera.workCanvas);
+          if (!state.camera.smoothedCorners) {
+            state.camera.smoothedCorners = detected;
+          } else {
+            const alpha = 0.35;
+            state.camera.smoothedCorners = state.camera.smoothedCorners.map((prev, i) => ({
+              x: prev.x * (1 - alpha) + detected[i].x * alpha,
+              y: prev.y * (1 - alpha) + detected[i].y * alpha
+            }));
+          }
+
+          const isDefault = detected.every((c, i) => {
+            const def = [
+              { x: 0.06, y: 0.06 }, { x: 0.94, y: 0.06 },
+              { x: 0.94, y: 0.94 }, { x: 0.06, y: 0.94 }
+            ][i];
+            return Math.abs(c.x - def.x) < 0.005 && Math.abs(c.y - def.y) < 0.005;
+          });
+          el.cameraStatusPill.textContent = isDefault
+            ? 'Arahkan kamera ke dokumen berlatar kontras'
+            : 'Dokumen terdeteksi! Tekan tombol jepret';
+
+          drawCameraOverlay();
+        }
+        state.camera.trackTimer = setTimeout(runCameraTrackerLoop, 170);
+      }
+
+      async function openLiveCamera() {
+        el.cameraFallback.classList.add('hidden');
+        el.cameraControls.classList.remove('hidden');
+        el.cameraStatusPill.classList.remove('hidden');
+        el.cameraStatusPill.textContent = 'Membuka kamera belakang...';
+        el.modalCamera.classList.remove('hidden');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          el.cameraFallbackReason.textContent = 'Browser ini tidak mendukung akses kamera langsung (atau halaman tidak berjalan di HTTPS/localhost). Silakan unggah foto dari Galeri.';
+          el.cameraFallback.classList.remove('hidden');
+          el.cameraControls.classList.add('hidden');
+          el.cameraStatusPill.classList.add('hidden');
+          return;
+        }
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 }
+            },
+            audio: false
+          });
+          state.camera.stream = stream;
+          state.camera.active = true;
+          el.cameraVideo.srcObject = stream;
+          await el.cameraVideo.play();
+          runCameraTrackerLoop();
+        } catch (err) {
+          let msg = 'Izin kamera ditolak atau tidak ada perangkat kamera yang tersedia.';
+          if (err && err.name === 'NotAllowedError') {
+            msg = 'Izin kamera ditolak. Berikan izin kamera di pengaturan browser atau gunakan Unggah dari Galeri.';
+          } else if (err && err.name === 'NotFoundError') {
+            msg = 'Kamera tidak ditemukan pada perangkat ini. Anda dapat mengunggah foto dari Galeri.';
+          } else if (err && err.name === 'SecurityError') {
+            msg = 'Akses Live Kamera hanya diizinkan pada koneksi HTTPS aman. Gunakan Unggah dari Galeri.';
+          }
+          el.cameraFallbackReason.textContent = msg;
+          el.cameraFallback.classList.remove('hidden');
+          el.cameraControls.classList.add('hidden');
+          el.cameraStatusPill.classList.add('hidden');
+        }
+      }
+
+      async function captureCameraFrame() {
+        const video = el.cameraVideo;
+        if (!video || !video.videoWidth || !video.videoHeight) {
+          showToast('Kamera belum siap memotret', 'warning');
+          return;
+        }
+        const capCanvas = document.createElement('canvas');
+        capCanvas.width = video.videoWidth;
+        capCanvas.height = video.videoHeight;
+        const ctx = capCanvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, capCanvas.width, capCanvas.height);
+        closeCameraModal();
+
+        const blob = await canvasToBlob(capCanvas, 'image/jpeg', 0.94);
+        releaseCanvas(capCanvas);
+
+        state.editingPageId = null;
+        state.queue = [];
+        state.queueTotal = 1;
+        state.queueIndex = 0;
+        await loadSourceBlobIntoCrop(blob);
+      }
+
+      /* ==================== STAGE 2: INTERACTIVE CROP EDITOR & MAGNIFIER ==================== */
+      function getCropCanvasTransform() {
+        const canvas = el.cropCanvas;
+        const src = state.crop.sourceCanvas;
+        if (!src || !canvas.width || !canvas.height) return null;
+        return {
+          cw: canvas.width,
+          ch: canvas.height,
+          sw: src.width,
+          sh: src.height
+        };
+      }
+
+      function renderCropEditor() {
+        const src = state.crop.sourceCanvas;
+        const canvas = el.cropCanvas;
+        const wrap = el.cropStageWrap;
+        if (!src || !canvas || !wrap) return;
+
+        const maxW = Math.max(200, wrap.clientWidth - 24);
+        const maxH = Math.max(200, wrap.clientHeight - 24);
+        const scale = Math.min(maxW / src.width, maxH / src.height);
+        const drawW = Math.max(80, Math.round(src.width * scale));
+        const drawH = Math.max(80, Math.round(src.height * scale));
+
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.style.width = drawW + 'px';
+        canvas.style.height = drawH + 'px';
+        canvas.width = Math.round(drawW * dpr);
+        canvas.height = Math.round(drawH * dpr);
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.drawImage(src, 0, 0, drawW, drawH);
+
+        const pts = state.crop.corners.map((c) => ({ x: c.x * drawW, y: c.y * drawH }));
+
+        // Darken outer region using even-odd fill rule
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.58)';
+        ctx.beginPath();
+        ctx.rect(0, 0, drawW, drawH);
+        ctx.moveTo(pts[0].x, pts[0].y);
+        ctx.lineTo(pts[3].x, pts[3].y);
+        ctx.lineTo(pts[2].x, pts[2].y);
+        ctx.lineTo(pts[1].x, pts[1].y);
+        ctx.closePath();
+        ctx.fill('evenodd');
+
+        // Polygon border
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+        ctx.stroke();
+
+        // Midpoint handles (visual guide)
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.85)';
+        for (let i = 0; i < 4; i++) {
+          const a = pts[i];
+          const b = pts[(i + 1) % 4];
+          ctx.beginPath();
+          ctx.arc((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 4 Corner Handles
+        pts.forEach((p, idx) => {
+          const isDragging = idx === state.crop.draggingIndex;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, isDragging ? 14 : 11, 0, Math.PI * 2);
+          ctx.fillStyle = isDragging ? 'rgba(37, 99, 235, 0.35)' : 'rgba(59, 130, 246, 0.25)';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, isDragging ? 8 : 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#2563eb';
+          ctx.stroke();
+        });
+
+        ctx.restore();
+      }
+
+      function renderMagnifierLoupe(normPt) {
+        const src = state.crop.sourceCanvas;
+        if (!src || !normPt) {
+          el.cropLoupeWrap.classList.add('hidden');
+          return;
+        }
+        el.cropLoupeWrap.classList.remove('hidden');
+
+        // Auto switch left/right side so user's finger doesn't cover the loupe
+        if (normPt.x < 0.5) {
+          el.cropLoupeWrap.classList.remove('left-3');
+          el.cropLoupeWrap.classList.add('right-3');
+        } else {
+          el.cropLoupeWrap.classList.remove('right-3');
+          el.cropLoupeWrap.classList.add('left-3');
+        }
+
+        const lc = el.cropLoupeCanvas;
+        const lctx = lc.getContext('2d');
+        const lw = lc.width;
+        const lh = lc.height;
+
+        lctx.clearRect(0, 0, lw, lh);
+        lctx.fillStyle = '#0f172a';
+        lctx.fillRect(0, 0, lw, lh);
+
+        const patchSize = Math.max(60, Math.min(src.width, src.height) * 0.14);
+        const sx = normPt.x * src.width - patchSize / 2;
+        const sy = normPt.y * src.height - patchSize / 2;
+
+        lctx.drawImage(src, sx, sy, patchSize, patchSize, 0, 0, lw, lh);
+
+        // Crosshair
+        lctx.strokeStyle = '#3b82f6';
+        lctx.lineWidth = 2;
+        lctx.beginPath();
+        lctx.moveTo(lw / 2, 0);
+        lctx.lineTo(lw / 2, lh);
+        lctx.moveTo(0, lh / 2);
+        lctx.lineTo(lw, lh / 2);
+        lctx.stroke();
+
+        lctx.beginPath();
+        lctx.arc(lw / 2, lh / 2, 5, 0, Math.PI * 2);
+        lctx.strokeStyle = '#ffffff';
+        lctx.lineWidth = 2;
+        lctx.stroke();
+      }
+
+      function getPointerNormPos(e) {
+        const rect = el.cropCanvas.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+        const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+        return { x, y, rect };
+      }
+
+      function onCropPointerDown(e) {
+        if (!state.crop.sourceCanvas) return;
+        const { x, y, rect } = getPointerNormPos(e);
+        const px = x * rect.width;
+        const py = y * rect.height;
+
+        let nearest = -1;
+        let minDist = 42;
+        state.crop.corners.forEach((c, idx) => {
+          const d = Math.hypot(c.x * rect.width - px, c.y * rect.height - py);
+          if (d < minDist) {
+            minDist = d;
+            nearest = idx;
+          }
+        });
+
+        if (nearest !== -1) {
+          state.crop.draggingIndex = nearest;
+          state.crop.pointerId = e.pointerId;
+          try { el.cropCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+          renderCropEditor();
+          renderMagnifierLoupe(state.crop.corners[nearest]);
+        }
+      }
+
+      function onCropPointerMove(e) {
+        if (state.crop.draggingIndex === -1 || state.crop.pointerId !== e.pointerId) return;
+        const { x, y } = getPointerNormPos(e);
+        state.crop.corners[state.crop.draggingIndex] = { x, y };
+        renderCropEditor();
+        renderMagnifierLoupe({ x, y });
+      }
+
+      function onCropPointerUp(e) {
+        if (state.crop.pointerId !== e.pointerId && state.crop.draggingIndex === -1) return;
+        try {
+          if (el.cropCanvas.hasPointerCapture(e.pointerId)) {
+            el.cropCanvas.releasePointerCapture(e.pointerId);
+          }
+        } catch (err) {}
+        state.crop.draggingIndex = -1;
+        state.crop.pointerId = null;
+        el.cropLoupeWrap.classList.add('hidden');
+        renderCropEditor();
+      }
+
+      function rotateCropSource(clockwise) {
+        if (!state.crop.sourceCanvas) return;
+        const rotated = rotateCanvas90(state.crop.sourceCanvas, clockwise);
+        releaseCanvas(state.crop.sourceCanvas);
+        state.crop.sourceCanvas = rotated;
+        state.crop.rotation = (state.crop.rotation + (clockwise ? 90 : 270)) % 360;
+
+        const c = state.crop.corners;
+        if (clockwise) {
+          // (x, y) -> (1 - y, x), order [BL, TL, TR, BR]
+          const mapped = c.map((p) => ({ x: 1 - p.y, y: p.x }));
+          state.crop.corners = [mapped[3], mapped[0], mapped[1], mapped[2]];
+        } else {
+          // (x, y) -> (y, 1 - x), order [TR, BR, BL, TL]
+          const mapped = c.map((p) => ({ x: p.y, y: 1 - p.x }));
+          state.crop.corners = [mapped[1], mapped[2], mapped[3], mapped[0]];
+        }
+        renderCropEditor();
+      }
+
+      function updateAspectButtons() {
+        el.aspectBtns.forEach((btn) => {
+          const mode = btn.getAttribute('data-aspect');
+          const active = mode === state.crop.aspectMode;
+          btn.classList.remove(
+            'bg-blue-600', 'text-white',
+            'bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300', 'hover:bg-slate-200', 'dark:hover:bg-slate-700'
+          );
+          if (active) {
+            btn.classList.add('bg-blue-600', 'text-white');
+          } else {
+            btn.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300', 'hover:bg-slate-200', 'dark:hover:bg-slate-700');
+          }
+        });
+      }
+
+      async function applyCropAndProceed() {
+        if (!state.crop.sourceCanvas) return;
+        showLoading('Meluruskan Perspektif...', 'Transformasi Homography & Bilinear');
+        await nextFrame();
+        try {
+          const ordered = orderCornersClockwise(state.crop.corners);
+          state.crop.corners = ordered;
+          const warped = warpPerspective(state.crop.sourceCanvas, ordered, state.crop.aspectMode);
+
+          releaseCanvas(state.filter.croppedCanvas);
+          releaseCanvas(state.filter.previewBaseCanvas);
+          state.filter.croppedCanvas = warped;
+          state.filter.previewBaseCanvas = createPreviewBaseCanvas(warped, 960);
+
+          if (!state.editingPageId) {
+            state.filter.preset = 'magic';
+            state.filter.brightness = 0;
+            state.filter.contrast = 0;
+          }
+
+          syncFilterControlsUI();
+          generateFilterThumbnails();
+          renderFilterPreview();
+
+          state.step = 3;
+          updateUIState();
+        } catch (err) {
+          showToast('Gagal meluruskan dokumen: ' + err.message, 'error');
+        } finally {
+          hideLoading();
+        }
+      }
+
+      /* ==================== STAGE 3: FILTER & ADJUSTMENTS ==================== */
+      function createPreviewBaseCanvas(src, maxDim = 960) {
+        const scale = Math.min(1, maxDim / Math.max(src.width, src.height));
+        const w = Math.max(16, Math.round(src.width * scale));
+        const h = Math.max(16, Math.round(src.height * scale));
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        c.getContext('2d').drawImage(src, 0, 0, w, h);
+        return c;
+      }
+
+      function syncFilterControlsUI() {
+        el.sliderBrightness.value = String(state.filter.brightness);
+        el.sliderContrast.value = String(state.filter.contrast);
+        el.valBrightness.textContent = (state.filter.brightness > 0 ? '+' : '') + state.filter.brightness;
+        el.valContrast.textContent = (state.filter.contrast > 0 ? '+' : '') + state.filter.contrast;
+
+        el.filterPresetBtns.forEach((btn) => {
+          const p = btn.getAttribute('data-filter');
+          const active = p === state.filter.preset;
+          btn.classList.remove('border-blue-600', 'bg-blue-50', 'dark:bg-blue-950/60', 'border-slate-200', 'dark:border-slate-800');
+          if (active) {
+            btn.classList.add('border-blue-600', 'bg-blue-50', 'dark:bg-blue-950/60');
+          } else {
+            btn.classList.add('border-slate-200', 'dark:border-slate-800');
+          }
+        });
+
+        if (state.filter.croppedCanvas) {
+          el.filterDimInfo.textContent = `${state.filter.croppedCanvas.width} × ${state.filter.croppedCanvas.height} px`;
+        }
+      }
+
+      function generateFilterThumbnails() {
+        const base = state.filter.previewBaseCanvas;
+        if (!base) return;
+        const thumbSrc = createPreviewBaseCanvas(base, 90);
+        const presets = ['original', 'magic', 'clear', 'gray', 'bw'];
+        presets.forEach((p) => {
+          const target = document.querySelector(`canvas[data-thumb="${p}"]`);
+          if (!target) return;
+          const filtered = applyDocumentFilter(thumbSrc, p, 0, 0);
+          const ctx = target.getContext('2d');
+          ctx.clearRect(0, 0, target.width, target.height);
+          const scale = Math.max(target.width / filtered.width, target.height / filtered.height);
+          const dw = filtered.width * scale;
+          const dh = filtered.height * scale;
+          ctx.drawImage(filtered, (target.width - dw) / 2, (target.height - dh) / 2, dw, dh);
+          releaseCanvas(filtered);
+        });
+        releaseCanvas(thumbSrc);
+      }
+
+      function renderFilterPreview() {
+        const base = state.filter.previewBaseCanvas;
+        if (!base) return;
+        const outCanvas = el.filterPreviewCanvas;
+        const sourceToShow = state.filter.comparing
+          ? base
+          : applyDocumentFilter(base, state.filter.preset, state.filter.brightness, state.filter.contrast);
+
+        outCanvas.width = sourceToShow.width;
+        outCanvas.height = sourceToShow.height;
+        outCanvas.getContext('2d').drawImage(sourceToShow, 0, 0);
+        if (!state.filter.comparing) {
+          releaseCanvas(sourceToShow);
+        }
+        el.compareBadge.classList.toggle('hidden', !state.filter.comparing);
+      }
+
+      function scheduleFilterPreview() {
+        if (state.filter.rafPending) return;
+        state.filter.rafPending = true;
+        requestAnimationFrame(() => {
+          state.filter.rafPending = false;
+          renderFilterPreview();
+        });
+      }
+
+      async function saveCurrentScannedPage() {
+        if (!state.filter.croppedCanvas) return;
+        showLoading('Menyimpan Halaman...', 'Menerapkan filter resolusi penuh');
+        await nextFrame();
+        try {
+          const fullFiltered = applyDocumentFilter(
+            state.filter.croppedCanvas,
+            state.filter.preset,
+            state.filter.brightness,
+            state.filter.contrast
+          );
+          const resultBlob = await canvasToBlob(fullFiltered, 'image/jpeg', 0.92);
+          const croppedBlob = await canvasToBlob(state.filter.croppedCanvas, 'image/jpeg', 0.94);
+
+          const thumbCanvas = createPreviewBaseCanvas(fullFiltered, 360);
+          const thumbBlob = await canvasToBlob(thumbCanvas, 'image/jpeg', 0.85);
+          const thumbUrl = URL.createObjectURL(thumbBlob);
+
+          const pageObj = {
+            id: state.editingPageId || ('pg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+            sourceBlob: state.crop.sourceBlob,
+            croppedBlob,
+            resultBlob,
+            thumbUrl,
+            width: fullFiltered.width,
+            height: fullFiltered.height,
+            corners: state.crop.corners.map((c) => ({ x: c.x, y: c.y })),
+            aspectMode: state.crop.aspectMode,
+            filterPreset: state.filter.preset,
+            brightness: state.filter.brightness,
+            contrast: state.filter.contrast
+          };
+
+          releaseCanvas(fullFiltered);
+          releaseCanvas(thumbCanvas);
+
+          if (state.editingPageId) {
+            const idx = state.pages.findIndex((p) => p.id === state.editingPageId);
+            if (idx !== -1) {
+              try { URL.revokeObjectURL(state.pages[idx].thumbUrl); } catch (e) {}
+              state.pages[idx] = pageObj;
+              state.selectedPageIndex = idx;
+            }
+            state.editingPageId = null;
+            state.step = 4;
+            updateUIState();
+            showToast('Halaman berhasil diperbarui', 'success');
+          } else {
+            state.pages.push(pageObj);
+            state.selectedPageIndex = state.pages.length - 1;
+            showToast(`Halaman ${state.pages.length} disimpan`, 'success');
+            await advanceQueueOrFinish();
+          }
+        } catch (err) {
+          showToast('Gagal menyimpan halaman: ' + err.message, 'error');
+        } finally {
+          hideLoading();
+        }
+      }
+
+      /* ==================== STAGE 4: MULTI-PAGE MANAGEMENT ==================== */
+      function renderPagesList() {
+        const count = state.pages.length;
+        el.pagesTotalLabel.textContent = String(count);
+
+        if (count === 0) {
+          el.pagesEmptyState.classList.remove('hidden');
+          el.pagesWorkspace.classList.add('hidden');
+          return;
+        }
+        el.pagesEmptyState.classList.add('hidden');
+        el.pagesWorkspace.classList.remove('hidden');
+
+        if (state.selectedPageIndex >= count) state.selectedPageIndex = count - 1;
+        if (state.selectedPageIndex < 0) state.selectedPageIndex = 0;
+        el.activePageBadge.textContent = `Hal ${state.selectedPageIndex + 1}`;
+
+        el.pagesGrid.innerHTML = '';
+        state.pages.forEach((page, idx) => {
+          const isSelected = idx === state.selectedPageIndex;
+          const card = document.createElement('div');
+          card.className = `rounded-2xl bg-white dark:bg-slate-900 border-2 p-3 flex flex-col gap-3 transition ${
+            isSelected ? 'border-blue-600 shadow-md shadow-blue-600/10' : 'border-slate-200 dark:border-slate-800'
+          }`;
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" data-action="select" class="inline-flex items-center gap-1.5 text-left">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}">Hal ${idx + 1}</span>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">${page.width}×${page.height}</span>
+              </button>
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="up" title="Geser Naik" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 transition">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                </button>
+                <button type="button" data-action="down" title="Geser Turun" ${idx === count - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 transition">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <button type="button" data-action="delete" title="Hapus Halaman" class="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+              </div>
+            </div>
+
+            <div data-action="preview" class="relative h-48 rounded-xl bg-slate-100 dark:bg-slate-800 overflow-hidden cursor-pointer group flex items-center justify-center">
+              <img src="${page.thumbUrl}" alt="Halaman ${idx + 1}" class="max-w-full max-h-full object-contain group-hover:scale-[1.02] transition">
+              <div class="absolute bottom-2 right-2 p-1.5 rounded-lg bg-black/60 text-white opacity-80 group-hover:opacity-100 transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-action="rotate" class="py-1.5 px-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold flex items-center justify-center gap-1 transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+                <span>Putar</span>
+              </button>
+              <button type="button" data-action="edit-crop" class="py-1.5 px-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold flex items-center justify-center gap-1 transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"></path><path d="M18 22V8a2 2 0 0 0-2-2H2"></path></svg>
+                <span>Crop</span>
+              </button>
+              <button type="button" data-action="edit-filter" class="py-1.5 px-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold flex items-center justify-center gap-1 transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line></svg>
+                <span>Filter</span>
+              </button>
+            </div>
+          `;
+
+          card.addEventListener('click', async (ev) => {
+            const targetBtn = ev.target.closest('[data-action]');
+            if (!targetBtn) {
+              state.selectedPageIndex = idx;
+              renderPagesList();
+              return;
+            }
+            const action = targetBtn.getAttribute('data-action');
+            if (action === 'select') {
+              state.selectedPageIndex = idx;
+              renderPagesList();
+            } else if (action === 'up' && idx > 0) {
+              const tmp = state.pages[idx - 1];
+              state.pages[idx - 1] = state.pages[idx];
+              state.pages[idx] = tmp;
+              state.selectedPageIndex = idx - 1;
+              renderPagesList();
+            } else if (action === 'down' && idx < state.pages.length - 1) {
+              const tmp = state.pages[idx + 1];
+              state.pages[idx + 1] = state.pages[idx];
+              state.pages[idx] = tmp;
+              state.selectedPageIndex = idx + 1;
+              renderPagesList();
+            } else if (action === 'preview') {
+              state.selectedPageIndex = idx;
+              const fullUrl = URL.createObjectURL(page.resultBlob);
+              el.lightboxTitle.textContent = `Pratinjau Halaman ${idx + 1} (${page.width} × ${page.height} px)`;
+              el.lightboxImg.onload = () => URL.revokeObjectURL(fullUrl);
+              el.lightboxImg.src = fullUrl;
+              el.modalLightbox.classList.remove('hidden');
+            } else if (action === 'rotate') {
+              await rotateSavedPage(idx);
+            } else if (action === 'edit-crop') {
+              await editSavedPageCrop(idx);
+            } else if (action === 'edit-filter') {
+              await editSavedPageFilter(idx);
+            } else if (action === 'delete') {
+              openConfirm(
+                `Hapus Halaman ${idx + 1}?`,
+                'Halaman ini akan dihapus permanen dari daftar dokumen.',
+                'Hapus Halaman',
+                () => {
+                  try { URL.revokeObjectURL(state.pages[idx].thumbUrl); } catch (e) {}
+                  state.pages.splice(idx, 1);
+                  if (state.selectedPageIndex >= state.pages.length) {
+                    state.selectedPageIndex = Math.max(0, state.pages.length - 1);
+                  }
+                  updateUIState();
+                  showToast('Halaman dihapus', 'info');
+                }
+              );
+            }
+          });
+
+          el.pagesGrid.appendChild(card);
+        });
+      }
+
+      async function rotateSavedPage(idx) {
+        const page = state.pages[idx];
+        if (!page) return;
+        showLoading('Memutar Halaman...', 'Menyesuaikan orientasi gambar');
+        await nextFrame();
+        try {
+          const resCanvas = await blobToCanvas(page.resultBlob, MAX_OUTPUT_DIM);
+          const rotRes = rotateCanvas90(resCanvas, true);
+          releaseCanvas(resCanvas);
+
+          const cropCanvas = await blobToCanvas(page.croppedBlob, MAX_OUTPUT_DIM);
+          const rotCrop = rotateCanvas90(cropCanvas, true);
+          releaseCanvas(cropCanvas);
+
+          page.resultBlob = await canvasToBlob(rotRes, 'image/jpeg', 0.92);
+          page.croppedBlob = await canvasToBlob(rotCrop, 'image/jpeg', 0.94);
+          page.width = rotRes.width;
+          page.height = rotRes.height;
+
+          const thumbC = createPreviewBaseCanvas(rotRes, 360);
+          const thumbB = await canvasToBlob(thumbC, 'image/jpeg', 0.85);
+          try { URL.revokeObjectURL(page.thumbUrl); } catch (e) {}
+          page.thumbUrl = URL.createObjectURL(thumbB);
+
+          releaseCanvas(rotRes);
+          releaseCanvas(rotCrop);
+          releaseCanvas(thumbC);
+          renderPagesList();
+          showToast('Halaman diputar 90°', 'success');
+        } catch (err) {
+          showToast('Gagal memutar halaman: ' + err.message, 'error');
+        } finally {
+          hideLoading();
+        }
+      }
+
+      async function editSavedPageCrop(idx) {
+        const page = state.pages[idx];
+        if (!page || !page.sourceBlob) return;
+        state.editingPageId = page.id;
+        state.queue = [];
+        state.queueTotal = 0;
+        state.filter.preset = page.filterPreset || 'magic';
+        state.filter.brightness = page.brightness || 0;
+        state.filter.contrast = page.contrast || 0;
+        await loadSourceBlobIntoCrop(page.sourceBlob, page.corners, page.aspectMode || 'auto');
+      }
+
+      async function editSavedPageFilter(idx) {
+        const page = state.pages[idx];
+        if (!page || !page.croppedBlob) return;
+        showLoading('Membuka Editor Filter...');
+        await nextFrame();
+        try {
+          const croppedC = await blobToCanvas(page.croppedBlob, MAX_OUTPUT_DIM);
+          releaseCanvas(state.filter.croppedCanvas);
+          releaseCanvas(state.filter.previewBaseCanvas);
+          state.filter.croppedCanvas = croppedC;
+          state.filter.previewBaseCanvas = createPreviewBaseCanvas(croppedC, 960);
+
+          state.editingPageId = page.id;
+          state.queue = [];
+          state.queueTotal = 0;
+          state.filter.preset = page.filterPreset || 'magic';
+          state.filter.brightness = page.brightness || 0;
+          state.filter.contrast = page.contrast || 0;
+
+          if (page.sourceBlob) {
+            const srcC = await blobToCanvas(page.sourceBlob, MAX_SOURCE_DIM);
+            releaseCanvas(state.crop.sourceCanvas);
+            state.crop.sourceCanvas = srcC;
+            state.crop.sourceBlob = page.sourceBlob;
+            state.crop.corners = page.corners.map((c) => ({ x: c.x, y: c.y }));
+            state.crop.aspectMode = page.aspectMode || 'auto';
+          }
+
+          syncFilterControlsUI();
+          generateFilterThumbnails();
+          renderFilterPreview();
+          state.step = 3;
+          updateUIState();
+        } catch (err) {
+          showToast('Gagal memuat halaman untuk filter: ' + err.message, 'error');
+        } finally {
+          hideLoading();
+        }
+      }
+
+      /* ==================== EXPORT PDF & JPG (MOBILE + IFRAME SAFE) ==================== */
+      function updateQualityButtons() {
+        el.qualityBtns.forEach((btn) => {
+          const q = btn.getAttribute('data-quality');
+          const active = q === state.exportOpts.quality;
+          btn.classList.remove(
+            'bg-blue-600', 'text-white', 'border-blue-600',
+            'bg-slate-50', 'dark:bg-slate-800', 'border-slate-300', 'dark:border-slate-700', 'text-slate-700', 'dark:text-slate-300'
+          );
+          if (active) {
+            btn.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
+          } else {
+            btn.classList.add('bg-slate-50', 'dark:bg-slate-800', 'border-slate-300', 'dark:border-slate-700', 'text-slate-700', 'dark:text-slate-300');
+          }
+        });
+      }
+
+      async function prepareCompressedJpegForPdf(blob, qualityMode) {
+        const cfg = {
+          light: { maxDim: 1100, q: 0.55 },
+          standard: { maxDim: 1500, q: 0.78 },
+          hd: { maxDim: 1800, q: 0.93 }
+        }[qualityMode] || { maxDim: 1500, q: 0.78 };
+
+        const c = await blobToCanvas(blob, cfg.maxDim);
+        const dataUrl = c.toDataURL('image/jpeg', cfg.q);
+        const w = c.width;
+        const h = c.height;
+        releaseCanvas(c);
+        return { dataUrl, w, h };
+      }
+
+      function triggerDirectBlobDownload(blobUrl, filename) {
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          if (a.parentNode) a.parentNode.removeChild(a);
+        }, 250);
+      }
+
+      function canShareFiles(files) {
+        try {
+          return Boolean(navigator.share && navigator.canShare && navigator.canShare({ files }));
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function openExportReadyModal({ subtitle, items, isPdf = false }) {
+        el.exportReadySubtitle.textContent = subtitle;
+        el.exportReadyBody.innerHTML = '';
+
+        if (items.length === 1) {
+          const item = items[0];
+          const fileObj = new File([item.blob], item.filename, { type: item.mime });
+          const shareSupported = canShareFiles([fileObj]);
+
+          const box = document.createElement('div');
+          box.className = 'space-y-3';
+
+          if (!isPdf) {
+            box.innerHTML += `
+              <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-2 text-center">
+                <img src="${item.url}" alt="${item.filename}" class="max-h-56 mx-auto rounded-lg object-contain">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Tips HP: Tekan &amp; tahan gambar di atas untuk simpan langsung ke galeri.</p>
+              </div>
+            `;
+          } else {
+            box.innerHTML += `
+              <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                <div class="min-w-0 pr-3">
+                  <p class="text-sm font-bold truncate">${item.filename}</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">${formatBytes(item.blob.size)} • ${state.pages.length} Halaman</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-xs font-bold shrink-0">PDF</span>
+              </div>
+            `;
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'flex flex-col gap-2.5';
+
+          const dlLink = document.createElement('a');
+          dlLink.href = item.url;
+          dlLink.download = item.filename;
+          dlLink.className = 'w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold text-center flex items-center justify-center gap-2 transition';
+          dlLink.innerHTML = `
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>Unduh ${isPdf ? 'File PDF' : 'Gambar JPG'}</span>
+          `;
+          actions.appendChild(dlLink);
+
+          if (shareSupported) {
+            const shareBtn = document.createElement('button');
+            shareBtn.type = 'button';
+            shareBtn.className = 'w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition';
+            shareBtn.innerHTML = `
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+              <span>Simpan / Bagikan ke HP</span>
+            `;
+            shareBtn.addEventListener('click', async () => {
+              try {
+                await navigator.share({ files: [fileObj], title: item.filename });
+              } catch (err) {
+                if (err && err.name !== 'AbortError') {
+                  showToast('Tidak dapat membuka menu bagikan', 'warning');
+                }
+              }
+            });
+            actions.appendChild(shareBtn);
+          }
+
+          if (isPdf) {
+            const previewLink = document.createElement('a');
+            previewLink.href = item.url;
+            previewLink.target = '_blank';
+            previewLink.rel = 'noopener noreferrer';
+            previewLink.className = 'w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold text-center flex items-center justify-center gap-2 transition';
+            previewLink.innerHTML = `
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              <span>Buka Pratinjau PDF</span>
+            `;
+            actions.appendChild(previewLink);
+          }
+
+          box.appendChild(actions);
+          el.exportReadyBody.appendChild(box);
+        } else {
+          // Multi-JPG Cards
+          const fileObjs = items.map((it) => new File([it.blob], it.filename, { type: it.mime }));
+          const batchShareOk = canShareFiles(fileObjs);
+
+          const info = document.createElement('p');
+          info.className = 'text-xs text-slate-600 dark:text-slate-300 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 rounded-xl p-3';
+          info.textContent = 'Ketuk tombol Unduh per halaman atau tekan & tahan gambar pratinjau untuk menyimpan langsung ke galeri iOS/Android tanpa terblokir browser.';
+          el.exportReadyBody.appendChild(info);
+ReadyBody.appendChild(info);
+
+          if (batchShareOk) {
+            const shareAllBtn = document.createElement('button');
+            shareAllBtn.type = 'button';
+            shareAllBtn.className = 'w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition';
+            shareAllBtn.innerHTML = `
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+              <span>Simpan / Bagikan Semua (${items.length} JPG)</span>
+            `;
+            shareAllBtn.addEventListener('click', async () => {
+              try {
+                await navigator.share({ files: fileObjs, title: sanitizeFilename(el.inputDocName.value) });
+              } catch (err) {
+                if (err && err.name !== 'AbortError') {
+                  showToast('Tidak dapat membagikan semua file sekaligus, gunakan tombol per halaman', 'warning');
+                }
+              }
+            });
+            el.exportReadyBody.appendChild(shareAllBtn);
+          }
+
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+
+          items.forEach((item, idx) => {
+            const singleFile = new File([item.blob], item.filename, { type: item.mime });
+            const canShareOne = canShareFiles([singleFile]);
+
+            const card = document.createElement('div');
+            card.className = 'rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-2.5 space-y-2';
+
+            const imgWrap = document.createElement('div');
+            imgWrap.className = 'rounded-lg bg-white dark:bg-slate-900 p-1.5 flex items-center justify-center h-40 overflow-hidden';
+            const img = document.createElement('img');
+            img.src = item.url;
+            img.alt = item.filename;
+            img.className = 'max-w-full max-h-full object-contain rounded';
+            imgWrap.appendChild(img);
+            card.appendChild(imgWrap);
+
+            const meta = document.createElement('div');
+            meta.className = 'flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300 font-semibold';
+            meta.innerHTML = `<span class="truncate">Hal ${idx + 1}</span><span class="tabular-nums shrink-0">${formatBytes(item.blob.size)}</span>`;
+            card.appendChild(meta);
+
+            const btnRow = document.createElement('div');
+            btnRow.className = 'flex items-center gap-1.5';
+
+            const dl = document.createElement('a');
+            dl.href = item.url;
+            dl.download = item.filename;
+            dl.className = 'flex-1 py-2 px-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold text-center transition';
+            dl.textContent = 'Unduh';
+            btnRow.appendChild(dl);
+
+            if (canShareOne) {
+              const sBtn = document.createElement('button');
+              sBtn.type = 'button';
+              sBtn.className = 'py-2 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition';
+              sBtn.textContent = 'Bagikan';
+              sBtn.addEventListener('click', async () => {
+                try {
+                  await navigator.share({ files: [singleFile], title: item.filename });
+                } catch (err) {
+                  if (err && err.name !== 'AbortError') {
+                    showToast('Gagal membuka menu bagikan', 'warning');
+                  }
+                }
+              });
+              btnRow.appendChild(sBtn);
+            }
+
+            card.appendChild(btnRow);
+            grid.appendChild(card);
+          });
+
+          el.exportReadyBody.appendChild(grid);
+        }
+
+        el.modalExportReady.classList.remove('hidden');
+      }
+
+      function closeExportReadyModal() {
+        el.modalExportReady.classList.add('hidden');
+        el.exportReadyBody.innerHTML = '';
+        revokeExportUrls();
+      }
+
+      async function exportToPdf() {
+        if (state.pages.length === 0) {
+          showToast('Tambahkan minimal 1 halaman sebelum ekspor', 'warning');
+          return;
+        }
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('Library jsPDF gagal dimuat. Periksa koneksi internet Anda.', 'error');
+          return;
+        }
+
+        showLoading('Membuat File PDF...', `Mengompresi ${state.pages.length} halaman`);
+        await nextFrame();
+        revokeExportUrls();
+
+        try {
+          const { jsPDF } = window.jspdf;
+          const paperSize = state.exportOpts.paperSize;
+          const quality = state.exportOpts.quality;
+          const docName = sanitizeFilename(el.inputDocName.value);
+          const filename = `${docName}.pdf`;
+          const mmPerPx = 25.4 / 150;
+
+          let doc = null;
+
+          for (let i = 0; i < state.pages.length; i++) {
+            const page = state.pages[i];
+            const prepared = await prepareCompressedJpegForPdf(page.resultBlob, quality);
+            const isLandscape = prepared.w > prepared.h;
+            const orientation = isLandscape ? 'l' : 'p';
+
+            let format;
+            if (paperSize === 'a4') {
+              format = [210, 297];
+            } else if (paperSize === 'f4') {
+              format = [215, 330];
+            } else {
+              const wMm = Math.max(20, prepared.w * mmPerPx);
+              const hMm = Math.max(20, prepared.h * mmPerPx);
+              format = [Math.min(wMm, hMm), Math.max(wMm, hMm)];
+            }
+
+            if (i === 0) {
+              doc = new jsPDF({
+                orientation,
+                unit: 'mm',
+                format,
+                compress: true
+              });
+            } else {
+              doc.addPage(format, orientation);
+            }
+
+            const pdfW = doc.internal.pageSize.getWidth();
+            const pdfH = doc.internal.pageSize.getHeight();
+            const scale = Math.min(pdfW / prepared.w, pdfH / prepared.h);
+            const drawW = prepared.w * scale;
+            const drawH = prepared.h * scale;
+            const x = (pdfW - drawW) / 2;
+            const y = (pdfH - drawH) / 2;
+
+            doc.addImage(prepared.dataUrl, 'JPEG', x, y, drawW, drawH, undefined, 'FAST');
+          }
+
+          const pdfBlob = doc.output('blob');
+          const pdfUrl = URL.createObjectURL(pdfBlob);
+          state.activeExportUrls.push(pdfUrl);
+
+          if (isMobileOrIframe()) {
+            openExportReadyModal({
+              subtitle: `${filename} • ${formatBytes(pdfBlob.size)}`,
+              items: [{ blob: pdfBlob, url: pdfUrl, filename, mime: 'application/pdf' }],
+              isPdf: true
+            });
+          } else {
+            triggerDirectBlobDownload(pdfUrl, filename);
+            showToast(`PDF "${filename}" berhasil diunduh (${formatBytes(pdfBlob.size)})`, 'success');
+            setTimeout(revokeExportUrls, 60000);
+          }
+        } catch (err) {
+          showToast('Gagal mengekspor PDF: ' + err.message, 'error');
+        } finally {
+          hideLoading();
+        }
+      }
+
+      async function createExportJpgBlob(pageBlob, qualityMode) {
+        const cfg = {
+          light: { maxDim: 1100, q: 0.60 },
+          standard: { maxDim: 1550, q: 0.82 },
+          hd: { maxDim: 1800, q: 0.94 }
+        }[qualityMode] || { maxDim: 1550, q: 0.82 };
+
+        const c = await blobToCanvas(pageBlob, cfg.maxDim);
+        const jpgBlob = await canvasToBlob(c, 'image/jpeg', cfg.q);
+        releaseCanvas(c);
+        return jpgBlob;
+      }
+
+      async function exportActiveJpg() {
+        if (state.pages.length === 0) {
+          showToast('Belum ada halaman untuk diunduh', 'warning');
+          return;
+        }
+        const idx = Math.max(0, Math.min(state.pages.length - 1, state.selectedPageIndex));
+        const page = state.pages[idx];
+        const docName = sanitizeFilename(el.inputDocName.value);
+        const filename = `${docName}_Hal${idx + 1}.jpg`;
+
+        showLoading('Menyiapkan Gambar JPG...');
+        await nextFrame();
+        revokeExportUrls();
+
+        try {
+          const jpgBlob = await createExportJpgBlob(page.resultBlob, state.exportOpts.quality);
+          const jpgUrl = URL.createObjectURL(jpgBlob);
+          state.activeExportUrls.push(jpgUrl);
+
+          if (isMobileOrIframe()) {
+            openExportReadyModal({
+              subtitle: `${filename} • ${formatBytes(jpgBlob.size)}`,
+              items: [{ blob: jpgBlob, url: jpgUrl, filename, mime: 'image/jpeg' }],
+              isPdf: false
+            });
+          } else {
+            triggerDirectBlobDownload(jpgUrl, filename);
+            showToast(`JPG Halaman ${idx + 1} berhasil diunduh`, 'success');
+            setTimeout(revokeExportUrls, 60000);
+          }
+        } catch (err) {
+          showToast('Gagal mengekspor JPG: ' + err.message, 'error');
+        } finally {
+          hideLoading();
+        }
+      }
+
+      async function exportAllJpg() {
+        if (state.pages.length === 0) {
+          showToast('Belum ada halaman untuk diunduh', 'warning');
+          return;
+        }
+        if (state.pages.length === 1) {
+          state.selectedPageIndex = 0;
+          await exportActiveJpg();
+          return;
+        }
+
+        const docName = sanitizeFilename(el.inputDocName.value);
+        showLoading('Menyiapkan Semua JPG...', `${state.pages.length} halaman sedang diproses`);
+        await nextFrame();
+        revokeExportUrls();
+
+        try {
+          const items = [];
+          for (let i = 0; i < state.pages.length; i++) {
+            const jpgBlob = await createExportJpgBlob(state.pages[i].resultBlob, state.exportOpts.quality);
+            const jpgUrl = URL.createObjectURL(jpgBlob);
+            state.activeExportUrls.push(jpgUrl);
+            items.push({
+              blob: jpgBlob,
+              url: jpgUrl,
+              filename: `${docName}_Hal${i + 1}.jpg`,
+              mime: 'image/jpeg'
+            });
+          }
+
+          openExportReadyModal({
+            subtitle: `${items.length} file JPG siap disimpan`,
+            items,
+            isPdf: false
+          });
+        } catch (err) {
+          showToast('Gagal menyiapkan JPG: ' + err.message, 'error');
+        } finally {
+          hideLoading();
+        }
+      }
+
+      /* ==================== EVENT BINDINGS & LIFECYCLE ==================== */
+      function closeTopModal() {
+        if (!el.modalConfirm.classList.contains('hidden')) {
+          closeConfirm();
+          return true;
+        }
+        if (!el.modalExportReady.classList.contains('hidden')) {
+          closeExportReadyModal();
+          return true;
+        }
+        if (!el.modalLightbox.classList.contains('hidden')) {
+          el.modalLightbox.classList.add('hidden');
+          el.lightboxImg.src = '';
+          return true;
+        }
+        if (!el.modalCamera.classList.contains('hidden')) {
+          closeCameraModal();
+          return true;
+        }
+        return false;
+      }
+
+      function bindEvents() {
+        el.btnThemeToggle.addEventListener('click', toggleTheme);
+
+        el.btnBrandHome.addEventListener('click', () => goToStep(1));
+        el.btnHeaderPages.addEventListener('click', () => goToStep(4));
+        el.btnGotoPagesFromInput.addEventListener('click', () => goToStep(4));
+
+        el.stepPills.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const s = Number(btn.getAttribute('data-step-nav'));
+            goToStep(s);
+          });
+        });
+
+        // Stage 1: Input
+        el.btnInputGallery.addEventListener('click', () => {
+          el.fileInputGallery.value = '';
+          el.fileInputGallery.click();
+        });
+        el.btnInputCamera.addEventListener('click', openLiveCamera);
+
+        el.fileInputGallery.addEventListener('change', async (e) => {
+          if (e.target.files && e.target.files.length > 0) {
+            await handleIncomingFiles(e.target.files);
+          }
+        });
+
+        el.dropZone.addEventListener('click', () => {
+          el.fileInputGallery.value = '';
+          el.fileInputGallery.click();
+        });
+        el.dropZone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          el.dropZone.classList.add('border-blue-500', 'bg-blue-50/70', 'dark:bg-blue-950/30');
+        });
+        el.dropZone.addEventListener('dragleave', () => {
+          el.dropZone.classList.remove('border-blue-500', 'bg-blue-50/70', 'dark:bg-blue-950/30');
+        });
+        el.dropZone.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          el.dropZone.classList.remove('border-blue-500', 'bg-blue-50/70', 'dark:bg-blue-950/30');
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            await handleIncomingFiles(e.dataTransfer.files);
+          }
+        });
+
+        el.btnDemoDoc.addEventListener('click', generateDemoDocument);
+
+        // Stage 2: Crop
+        el.cropCanvas.addEventListener('pointerdown', onCropPointerDown);
+        el.cropCanvas.addEventListener('pointermove', onCropPointerMove);
+        el.cropCanvas.addEventListener('pointerup', onCropPointerUp);
+        el.cropCanvas.addEventListener('pointercancel', onCropPointerUp);
+
+        window.addEventListener('resize', () => {
+          if (state.step === 2 && state.crop.sourceCanvas) {
+            renderCropEditor();
+          }
+        });
+
+        el.btnCropAutoDetect.addEventListener('click', () => {
+          if (!state.crop.sourceCanvas) return;
+          state.crop.corners = detectDocumentCorners(state.crop.sourceCanvas, 256);
+          renderCropEditor();
+          showToast('Batas dokumen dideteksi ulang', 'info');
+        });
+        el.btnCropRotLeft.addEventListener('click', () => rotateCropSource(false));
+        el.btnCropRotRight.addEventListener('click', () => rotateCropSource(true));
+        el.btnCropReset.addEventListener('click', () => {
+          state.crop.corners = [
+            { x: 0.02, y: 0.02 },
+            { x: 0.98, y: 0.02 },
+            { x: 0.98, y: 0.98 },
+            { x: 0.02, y: 0.98 }
+          ];
+          state.crop.aspectMode = 'auto';
+          updateAspectButtons();
+          renderCropEditor();
+          showToast('Titik crop direset ke penuh', 'info');
+        });
+
+        el.aspectBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.crop.aspectMode = btn.getAttribute('data-aspect') || 'auto';
+            updateAspectButtons();
+          });
+        });
+
+        el.btnSkipQueue.addEventListener('click', async () => {
+          showToast('Foto dilewati', 'info');
+          await advanceQueueOrFinish();
+        });
+
+        el.btnCropBack.addEventListener('click', () => {
+          if (state.editingPageId) {
+            state.editingPageId = null;
+            state.step = 4;
+            updateUIState();
+          } else {
+            state.queue = [];
+            state.queueTotal = 0;
+            state.queueIndex = 0;
+            goToStep(1);
+          }
+        });
+
+        el.btnCropApply.addEventListener('click', applyCropAndProceed);
+
+        // Stage 3: Filter
+        el.filterPresetBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.filter.preset = btn.getAttribute('data-filter') || 'original';
+            syncFilterControlsUI();
+            scheduleFilterPreview();
+          });
+        });
+
+        el.sliderBrightness.addEventListener('input', (e) => {
+          state.filter.brightness = Number(e.target.value) || 0;
+          el.valBrightness.textContent = (state.filter.brightness > 0 ? '+' : '') + state.filter.brightness;
+          scheduleFilterPreview();
+        });
+
+        el.sliderContrast.addEventListener('input', (e) => {
+          state.filter.contrast = Number(e.target.value) || 0;
+          el.valContrast.textContent = (state.filter.contrast > 0 ? '+' : '') + state.filter.contrast;
+          scheduleFilterPreview();
+        });
+
+        const startCompare = (e) => {
+          e.preventDefault();
+          state.filter.comparing = true;
+          renderFilterPreview();
+        };
+        const endCompare = () => {
+          if (!state.filter.comparing) return;
+          state.filter.comparing = false;
+          renderFilterPreview();
+        };
+        el.btnFilterCompare.addEventListener('pointerdown', startCompare);
+        el.btnFilterCompare.addEventListener('pointerup', endCompare);
+        el.btnFilterCompare.addEventListener('pointerleave', endCompare);
+        el.btnFilterCompare.addEventListener('pointercancel', endCompare);
+
+        el.btnFilterRotate.addEventListener('click', () => {
+          if (!state.filter.croppedCanvas) return;
+          const rotFull = rotateCanvas90(state.filter.croppedCanvas, true);
+          releaseCanvas(state.filter.croppedCanvas);
+          state.filter.croppedCanvas = rotFull;
+
+          releaseCanvas(state.filter.previewBaseCanvas);
+          state.filter.previewBaseCanvas = createPreviewBaseCanvas(rotFull, 960);
+
+          if (state.crop.sourceCanvas) {
+            rotateCropSource(true);
+          }
+          syncFilterControlsUI();
+          generateFilterThumbnails();
+          renderFilterPreview();
+        });
+
+        el.btnFilterReset.addEventListener('click', () => {
+          state.filter.preset = 'original';
+          state.filter.brightness = 0;
+          state.filter.contrast = 0;
+          syncFilterControlsUI();
+          scheduleFilterPreview();
+          showToast('Filter dikembalikan ke Original', 'info');
+        });
+
+        el.btnFilterBack.addEventListener('click', () => {
+          if (state.crop.sourceCanvas) {
+            state.step = 2;
+            updateUIState();
+          } else {
+            goToStep(1);
+          }
+        });
+
+        el.btnFilterSave.addEventListener('click', saveCurrentScannedPage);
+
+        // Stage 4: Pages & Export
+        el.btnPagesAddCamera.addEventListener('click', openLiveCamera);
+        el.btnPagesAddGallery.addEventListener('click', () => {
+          el.fileInputGallery.value = '';
+          el.fileInputGallery.click();
+        });
+        el.btnEmptyToInput.addEventListener('click', () => goToStep(1));
+
+        el.btnClearAllPages.addEventListener('click', () => {
+          if (state.pages.length === 0) return;
+          openConfirm(
+            'Hapus Semua Halaman?',
+            `Seluruh ${state.pages.length} halaman yang tersimpan akan dihapus.`,
+            'Hapus Semua',
+            () => {
+              state.pages.forEach((p) => {
+                try { URL.revokeObjectURL(p.thumbUrl); } catch (e) {}
+              });
+              state.pages = [];
+              state.selectedPageIndex = 0;
+              updateUIState();
+              showToast('Semua halaman telah dihapus', 'info');
+            }
+          );
+        });
+
+        el.selectPdfSize.addEventListener('change', (e) => {
+          state.exportOpts.paperSize = e.target.value;
+        });
+
+        el.qualityBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.exportOpts.quality = btn.getAttribute('data-quality') || 'standard';
+            updateQualityButtons();
+          });
+        });
+
+        el.btnExportPdf.addEventListener('click', exportToPdf);
+        el.btnExportJpgActive.addEventListener('click', exportActiveJpg);
+        el.btnExportJpgAll.addEventListener('click', exportAllJpg);
+
+        // Camera Modal
+        el.btnCameraClose.addEventListener('click', closeCameraModal);
+        el.btnFallbackClose.addEventListener('click', closeCameraModal);
+        el.btnFallbackGallery.addEventListener('click', () => {
+          closeCameraModal();
+          el.fileInputGallery.value = '';
+          el.fileInputGallery.click();
+        });
+        el.btnCameraShutter.addEventListener('click', captureCameraFrame);
+
+        // Lightbox Modal
+        el.btnLightboxClose.addEventListener('click', () => {
+          el.modalLightbox.classList.add('hidden');
+          el.lightboxImg.src = '';
+        });
+        el.modalLightbox.addEventListener('click', (e) => {
+          if (e.target === el.modalLightbox) {
+            el.modalLightbox.classList.add('hidden');
+            el.lightboxImg.src = '';
+          }
+        });
+
+        // Confirm Modal
+        el.btnConfirmCancel.addEventListener('click', closeConfirm);
+        el.btnConfirmOk.addEventListener('click', () => {
+          const cb = state.confirmCallback;
+          closeConfirm();
+          if (typeof cb === 'function') cb();
+        });
+        el.modalConfirm.addEventListener('click', (e) => {
+          if (e.target === el.modalConfirm) closeConfirm();
+        });
+
+        // Export Modal
+        el.btnExportModalClose.addEventListener('click', closeExportReadyModal);
+        el.modalExportReady.addEventListener('click', (e) => {
+          if (e.target === el.modalExportReady) closeExportReadyModal();
+        });
+
+        // Global Lifecycle & Keyboard
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeTopModal();
+          }
+        });
+
+        window.addEventListener('pagehide', () => {
+          stopCameraStream();
+        });
+
+        window.addEventListener('beforeunload', (e) => {
+          if (state.pages.length > 0) {
+            e.preventDefault();
+            e.returnValue = '';
+          }
+        });
+      }
+
+      function init() {
+        el.inputDocName.value = formatDefaultDocName();
+        updateAspectButtons();
+        updateQualityButtons();
+        bindEvents();
+        updateUIState();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
