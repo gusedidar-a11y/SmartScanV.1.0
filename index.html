@@ -128,7 +128,7 @@ body[data-step="2"] .bottomnav,body[data-step="3"] .bottomnav{display:none}
 .editor-title h2{font-size:16.5px;font-weight:800;letter-spacing:-.025em;line-height:1.25}
 .editor-title p{font-size:11.5px;color:var(--text-3);margin-top:1px}
 .queue-badge{font-size:10.5px;font-weight:750;padding:4px 8px;border-radius:8px;background:var(--brand-soft);color:var(--brand-ink);white-space:nowrap}
-.head-actions{display:flex;align-items:center;gap:6px;flex:none}
+.head-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:none}
 /* ===== CROP ===== */
 .canvas-wrap{position:relative;flex:1 1 auto;min-height:240px;border-radius:20px;background:#0a101c;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
 html.dark .canvas-wrap{background:#05080f}
@@ -168,9 +168,10 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
 .adjust-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .adjust-note{margin-left:auto;font-size:10.5px;color:var(--text-3);text-align:right}
 /* ===== PAGES ===== */
-.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .section-head h2{font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1.2}
 .section-head p{font-size:12px;color:var(--text-3);margin-top:2px}
+.btn-insert{background:var(--brand-soft);color:var(--brand-ink);border:1px solid color-mix(in srgb,var(--brand) 25%,transparent)}
 .empty-state{display:flex;flex-direction:column;align-items:center;gap:8px;padding:36px 18px;border-radius:22px;border:1.5px dashed var(--line-strong);text-align:center;background:var(--surface-2)}
 .empty-icon{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand-ink);margin-bottom:4px}
 .empty-state h3{font-size:15px;font-weight:800}
@@ -181,14 +182,18 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
 .link-danger{font-size:11.5px;font-weight:750;color:var(--danger);text-transform:none;letter-spacing:0}
 .pages-grid{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:520px){.pages-grid{grid-template-columns:1fr 1fr}}
-.page-card{border-radius:18px;background:var(--surface);border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-1)}
+.page-card{border-radius:18px;background:var(--surface);border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-1);transition:transform .15s,border-color .15s,opacity .15s}
+.page-card[draggable="true"]{cursor:grab}
+.page-card.is-dragging{opacity:.45;transform:scale(.98)}
+.page-card.is-dragover{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 28%,transparent)}
 .page-card.is-selected{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent),var(--shadow-1)}
 .page-head{display:flex;align-items:center;gap:6px;min-width:0}
-.page-num{height:24px;padding:0 9px;border-radius:8px;background:var(--surface-2);color:var(--text-2);font-size:11px;font-weight:800}
+.page-num{height:24px;padding:0 9px;border-radius:8px;background:var(--surface-2);color:var(--text-2);font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
 .page-card.is-selected .page-num{background:var(--brand);color:var(--on-brand)}
 .page-dim{font-size:10px;color:var(--text-3);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .page-tools{margin-left:auto;display:flex;gap:1px;flex:none}
-.page-tool{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--text-3)}
+.page-tool{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--text-3)}
+.page-tool:hover:not(:disabled){background:var(--surface-2);color:var(--text)}
 .page-tool.danger:hover{background:var(--danger-soft);color:var(--danger)}
 .page-tool:disabled{opacity:.3}
 .page-thumb{position:relative;width:100%;height:150px;border-radius:12px;background:var(--surface-2);overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:zoom-in}
@@ -256,6 +261,18 @@ body[data-step="2"] .toast-stack,body[data-step="3"] .toast-stack{bottom:calc(84
 .editor-head p{font-size:10.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .editor-top .btn{min-height:40px;font-size:11px;padding:0 10px;gap:5px;flex:none}
 .reader-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:40px;height:40px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);color:#e5e7eb;font-size:12px;font-weight:700}
+.editor-pagebar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#0d1526;border-bottom:1px solid rgba(255,255,255,.08);overflow-x:auto;scrollbar-width:none}
+.editor-pagebar::-webkit-scrollbar{display:none}
+.ep-group{display:flex;align-items:center;gap:4px;flex:none}
+.ep-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:34px;min-width:34px;padding:0 9px;border-radius:9px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#e2e8f0;font-size:11.5px;font-weight:700;white-space:nowrap}
+.ep-btn:hover:not(:disabled){background:rgba(255,255,255,.15)}
+.ep-btn:disabled{opacity:.32;cursor:default}
+.ep-btn.is-brand{background:rgba(59,130,246,.22);border-color:rgba(96,165,250,.45);color:#bfdbfe}
+.ep-btn.is-brand:hover:not(:disabled){background:rgba(59,130,246,.34)}
+.ep-btn.danger{background:rgba(225,29,72,.16);border-color:rgba(225,29,72,.35);color:#fda4af}
+.ep-btn.danger:hover:not(:disabled){background:rgba(225,29,72,.28)}
+.ep-btn .ic{width:15px;height:15px}
+.ep-ind{padding:0 8px;font-size:11.5px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .editor-stage{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(circle at 50% 40%,#16233a,#080d16);touch-action:none;-webkit-user-select:none;user-select:none}
 .editor-canvas-wrap{position:absolute;left:0;top:0;display:block;line-height:0;border-radius:4px;box-shadow:0 20px 50px rgba(0,0,0,.6);transform-origin:0 0;will-change:transform}
 #editor-canvas{display:block;border-radius:4px;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -286,6 +303,21 @@ body[data-step="2"] .toast-stack,body[data-step="3"] .toast-stack{bottom:calc(84
 .color-swatch.is-active{border-color:#fff;box-shadow:0 0 0 2px rgba(59,130,246,.65)}
 .size-btn{min-width:36px;height:32px;padding:0 8px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#cbd5e1;font-size:10.5px;font-weight:800;flex:none}
 .size-btn.is-active{background:rgba(59,130,246,.38);border-color:#60a5fa;color:#fff}
+/* ===== MOVE & INSERT MODALS ===== */
+.move-modal{position:fixed;inset:0;z-index:92;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,12,20,.58);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.move-card{width:min(94vw,400px);max-height:84vh;display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-3);color:var(--text)}
+.move-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.move-head h3{font-size:16px;font-weight:800;line-height:1.2}
+.move-head p{font-size:12px;color:var(--text-3);margin-top:3px}
+.move-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow-y:auto;padding:2px;max-height:46vh}
+.move-slot{height:46px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:14px;font-weight:800;color:var(--text);display:flex;align-items:center;justify-content:center}
+.move-slot:hover:not(:disabled){border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
+.move-slot.is-current{background:var(--brand);color:var(--on-brand);border-color:transparent;opacity:.65;cursor:default}
+.insert-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.insert-mode{min-height:44px;padding:8px 10px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--text-2);text-align:center}
+.insert-mode.is-active{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-ink)}
+.insert-summary{padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:12.5px;font-weight:650;color:var(--text-2)}
+.insert-actions{display:flex;gap:8px;margin-top:2px}
 /* ===== PDF TEXT LAYER ===== */
 .pdf-text-layer{position:absolute;inset:0;z-index:4;pointer-events:none}
 .pdf-text-item{position:absolute;pointer-events:none;border-radius:3px;outline:1.5px solid transparent;white-space:pre;line-height:1.15;overflow:hidden;text-overflow:ellipsis;color:transparent;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-weight:500;cursor:default;transition:background .12s,outline .12s}
@@ -327,11 +359,13 @@ html.dark .pdf-badge{color:#c4b5fd}
 <symbol id="i-pages" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="12" height="16" rx="2"/><path d="M4 6v14a2 2 0 0 0 2 2h10"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
 <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></symbol>
 <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></symbol>
 <symbol id="i-chevron-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></symbol>
 <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></symbol>
 <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></symbol>
 <symbol id="i-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></symbol>
+<symbol id="i-file-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></symbol>
 <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
 <symbol id="i-highlight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></symbol>
 <symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol>
@@ -470,9 +504,10 @@ html.dark .pdf-badge{color:#c4b5fd}
 
     <section id="stage-pages" class="stage">
       <div class="section-head">
-        <div><h2>Halaman & ekspor</h2><p>Atur urutan, anotasi, lalu unduh</p></div>
+        <div><h2>Halaman & ekspor</h2><p>Seret atau ketuk pindah untuk atur urutan, sisipkan PDF, hapus, & anotasi</p></div>
         <div class="head-actions">
           <button class="btn btn-secondary btn-sm" id="pages-edit" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pen"/></svg>Pena</button>
+          <button class="btn btn-insert btn-sm" id="btn-insert-pdf" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-file-plus"/></svg>Sisipkan PDF</button>
           <button class="btn btn-secondary btn-sm" id="btn-add-more" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-plus"/></svg>Tambah</button>
         </div>
       </div>
@@ -514,6 +549,7 @@ html.dark .pdf-badge{color:#c4b5fd}
 </div>
 
 <input type="file" id="file-input" accept="image/*,application/pdf" multiple hidden>
+<input type="file" id="pdf-insert-input" accept="application/pdf" multiple hidden>
 
 <div id="camera-modal" class="camera-modal hidden">
   <video id="camera-video" playsinline autoplay muted></video>
@@ -547,6 +583,20 @@ html.dark .pdf-badge{color:#c4b5fd}
     <button class="reader-btn" id="editor-close" type="button" aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-close"/></svg></button>
     <div class="editor-head"><h3 id="editor-title">Anotasi halaman</h3><p id="editor-sub">Gambar, teks, stabilo · cubit untuk zoom</p></div>
     <button class="btn btn-primary" id="editor-save" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check"/></svg>Simpan</button>
+  </div>
+  <div class="editor-pagebar" id="editor-pagebar">
+    <div class="ep-group">
+      <button class="ep-btn" id="ed-page-prev" type="button" title="Halaman sebelumnya" aria-label="Halaman sebelumnya"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chevron-left"/></svg></button>
+      <span class="ep-ind" id="ed-page-ind">Hal 1 / 1</span>
+      <button class="ep-btn" id="ed-page-next" type="button" title="Halaman berikutnya" aria-label="Halaman berikutnya"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chevron-right"/></svg></button>
+    </div>
+    <div class="ep-group">
+      <button class="ep-btn" id="ed-page-move-prev" type="button" title="Geser halaman ke posisi lebih awal"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chevron-left"/></svg>Mundur</button>
+      <button class="ep-btn" id="ed-page-move-next" type="button" title="Geser halaman ke posisi berikutnya">Maju<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chevron-right"/></svg></button>
+      <button class="ep-btn" id="ed-page-move-to" type="button" title="Pindah ke nomor halaman tertentu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-move"/></svg>Pindah</button>
+      <button class="ep-btn is-brand" id="ed-page-insert" type="button" title="Sisipkan file PDF lain"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-file-plus"/></svg>Sisipkan PDF</button>
+      <button class="ep-btn danger" id="ed-page-del" type="button" title="Hapus halaman ini"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-trash"/></svg>Hapus</button>
+    </div>
   </div>
   <div class="editor-stage" id="editor-stage">
     <div class="editor-canvas-wrap" id="editor-canvas-wrap">
@@ -589,6 +639,47 @@ html.dark .pdf-badge{color:#c4b5fd}
       <input type="range" id="hl-brightness" min="20" max="90" value="70" style="width:140px;flex:0 0 auto">
       <output id="out-hl-brightness" class="opt-val">70%</output>
       <span class="hl-preview" id="hl-color-preview" title="Hasil warna stabilo"></span>
+    </div>
+  </div>
+</div>
+
+<div id="move-modal" class="move-modal hidden" role="dialog" aria-modal="true" aria-labelledby="move-title">
+  <div class="move-card">
+    <div class="move-head">
+      <div>
+        <h3 id="move-title">Pindahkan halaman</h3>
+        <p id="move-sub">Ketuk posisi tujuan</p>
+      </div>
+      <button class="icon-btn" id="move-close" type="button" aria-label="Tutup" style="width:36px;height:36px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="move-grid" id="move-grid"></div>
+    <button class="btn btn-secondary btn-sm btn-block" id="move-cancel" type="button">Batal</button>
+  </div>
+</div>
+
+<div id="insert-modal" class="move-modal hidden" role="dialog" aria-modal="true" aria-labelledby="insert-title">
+  <div class="move-card">
+    <div class="move-head">
+      <div>
+        <h3 id="insert-title">Sisipkan file PDF</h3>
+        <p id="insert-sub">Pilih lokasi sisipan di dokumen aktif</p>
+      </div>
+      <button class="icon-btn" id="insert-close" type="button" aria-label="Tutup" style="width:36px;height:36px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="insert-modes" id="insert-modes">
+      <button class="insert-mode is-active" data-mode="after" type="button">Setelah halaman</button>
+      <button class="insert-mode" data-mode="before" type="button">Sebelum halaman</button>
+      <button class="insert-mode" data-mode="start" type="button">Di awal dokumen</button>
+      <button class="insert-mode" data-mode="end" type="button">Di akhir dokumen</button>
+    </div>
+    <div id="insert-page-wrap">
+      <label class="field-label" for="insert-page-select" style="margin-bottom:6px">Patokan halaman</label>
+      <select class="field" id="insert-page-select"></select>
+    </div>
+    <div class="insert-summary" id="insert-summary">Halaman PDF baru akan disisipkan setelah halaman 1.</div>
+    <div class="insert-actions">
+      <button class="btn btn-secondary" id="insert-cancel" type="button" style="flex:1">Batal</button>
+      <button class="btn btn-primary" id="insert-choose-file" type="button" style="flex:2"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-file-plus"/></svg>Pilih file PDF…</button>
     </div>
   </div>
 </div>
@@ -678,27 +769,182 @@ function updatePagesChip(){
   const cnt=$('#pages-count'); if(cnt) cnt.textContent=n+' halaman';
   const te=$('#topbar-edit'); if(te) te.style.display=n?'':'none';
 }
+function movePage(fromIdx,toIdx){
+  const n=state.pages.length;
+  if(fromIdx<0||fromIdx>=n||toIdx<0||toIdx>=n||fromIdx===toIdx) return false;
+  const [moved]=state.pages.splice(fromIdx,1);
+  state.pages.splice(toIdx,0,moved);
+  if(state.current===fromIdx) state.current=toIdx;
+  else if(fromIdx<state.current&&toIdx>=state.current) state.current--;
+  else if(fromIdx>state.current&&toIdx<=state.current) state.current++;
+  return true;
+}
+function deletePageAt(idx){
+  if(idx<0||idx>=state.pages.length) return false;
+  state.pages.splice(idx,1);
+  if(!state.pages.length) state.current=-1;
+  else if(state.current===idx) state.current=Math.min(idx,state.pages.length-1);
+  else if(state.current>idx) state.current--;
+  updatePagesChip();
+  return true;
+}
 function openEditorCurrent(){
   if(!state.pages.length) return;
   const i=(state.current>=0&&state.current<state.pages.length)?state.current:0;
   openEditor(i);
 }
 
+/* ---------- move modal ---------- */
+let moveCtx=null;
+function openMoveModal(idx,onMoved){
+  const n=state.pages.length;
+  if(n<2){toast('Minimal 2 halaman untuk memindahkan posisi','warning');return;}
+  moveCtx={idx,onMoved};
+  $('#move-title').textContent='Pindahkan Halaman '+(idx+1);
+  $('#move-sub').textContent='Ketuk posisi tujuan (total '+n+' halaman)';
+  const grid=$('#move-grid');
+  grid.innerHTML='';
+  for(let i=0;i<n;i++){
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='move-slot'+(i===idx?' is-current':'');
+    btn.textContent=String(i+1);
+    if(i===idx) btn.disabled=true;
+    btn.addEventListener('click',()=>{
+      const target=i;
+      const ctx=moveCtx;
+      closeMoveModal();
+      if(ctx&&movePage(ctx.idx,target)){
+        toast('Halaman dipindahkan ke posisi '+(target+1),'success');
+        if(ctx.onMoved) ctx.onMoved(target);
+      }
+    });
+    grid.appendChild(btn);
+  }
+  $('#move-modal').classList.remove('hidden');
+}
+function closeMoveModal(){
+  $('#move-modal').classList.add('hidden');
+  moveCtx=null;
+}
+
+/* ---------- insert PDF modal ---------- */
+const insertState={mode:'after',refPageIdx:0,targetIndex:0};
+function computeInsertIndex(){
+  const n=state.pages.length;
+  if(n===0) return 0;
+  const sel=$('#insert-page-select');
+  const pNum=sel?Math.max(1,Math.min(n,+sel.value||1)):1;
+  if(insertState.mode==='start') return 0;
+  if(insertState.mode==='end') return n;
+  if(insertState.mode==='before') return pNum-1;
+  return pNum;
+}
+function updateInsertUI(){
+  const n=state.pages.length;
+  const wrap=$('#insert-page-wrap');
+  const showSel=n>0&&(insertState.mode==='before'||insertState.mode==='after');
+  if(wrap) wrap.classList.toggle('hidden',!showSel);
+  $$('#insert-modes .insert-mode').forEach(b=>b.classList.toggle('is-active',b.dataset.mode===insertState.mode));
+  insertState.targetIndex=computeInsertIndex();
+  const sum=$('#insert-summary');
+  if(sum){
+    if(n===0){
+      sum.textContent='Dokumen masih kosong. File PDF akan dimuat sebagai halaman awal.';
+    }else if(insertState.mode==='start'){
+      sum.textContent='Halaman PDF baru akan disisipkan di awal dokumen (posisi 1).';
+    }else if(insertState.mode==='end'){
+      sum.textContent='Halaman PDF baru akan ditambahkan di akhir dokumen (posisi '+(n+1)+').';
+    }else if(insertState.mode==='before'){
+      sum.textContent='Halaman PDF baru akan disisipkan di posisi '+(insertState.targetIndex+1)+' (sebelum Halaman '+(insertState.targetIndex+1)+').';
+    }else{
+      sum.textContent='Halaman PDF baru akan disisipkan di posisi '+(insertState.targetIndex+1)+' (setelah Halaman '+insertState.targetIndex+').';
+    }
+  }
+}
+function openInsertModal(refIdx){
+  const n=state.pages.length;
+  if(n===0){
+    insertState.mode='end';
+    insertState.targetIndex=0;
+    $('#pdf-insert-input').click();
+    return;
+  }
+  const idx=typeof refIdx==='number'&&refIdx>=0&&refIdx<n?refIdx:(state.current>=0&&state.current<n?state.current:n-1);
+  insertState.refPageIdx=idx;
+  insertState.mode='after';
+  $('#insert-sub').textContent='Dokumen aktif saat ini memiliki '+n+' halaman';
+  const sel=$('#insert-page-select');
+  sel.innerHTML='';
+  for(let i=0;i<n;i++){
+    const opt=document.createElement('option');
+    opt.value=String(i+1);
+    opt.textContent='Halaman '+(i+1);
+    sel.appendChild(opt);
+  }
+  sel.value=String(idx+1);
+  updateInsertUI();
+  $('#insert-modal').classList.remove('hidden');
+}
+function closeInsertModal(){
+  $('#insert-modal').classList.add('hidden');
+}
+async function handleInsertPdfFiles(files){
+  const list=Array.from(files).filter(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name));
+  if(!list.length){toast('Pilih file berformat PDF','warning');return;}
+  const editorOpen=!$('#editor-modal').classList.contains('hidden');
+  if(editorOpen) saveCurrentEditorPage();
+  const insertAt=Math.max(0,Math.min(state.pages.length,computeInsertIndex()));
+  closeInsertModal();
+  showLoading('Menyisipkan PDF…',list.length+' file');
+  try{
+    const newPages=[];
+    for(const f of list){
+      const extracted=await extractPdfPages(f);
+      newPages.push(...extracted);
+    }
+    hideLoading();
+    if(!newPages.length){toast('Tidak ada halaman yang dapat disisipkan','warning');return;}
+    state.pages.splice(insertAt,0,...newPages);
+    state.current=insertAt;
+    updatePagesChip();
+    if(editorOpen){
+      renderPages();
+      openEditor(insertAt,true);
+    }else{
+      goPages();
+    }
+    toast(newPages.length+' halaman PDF disisipkan di posisi '+(insertAt+1),'success');
+  }catch(err){
+    hideLoading();
+    console.error(err);
+    toast('Gagal menyisipkan file PDF','error');
+  }
+}
+
 /* ---------- file input ---------- */
 async function handleFiles(files){
   const list=Array.from(files); if(!list.length) return;
   showLoading('Memproses file…',list.length+' file');
+  const startLen=state.pages.length;
+  let hasNonPdf=false;
   try{
     for(const f of list){
       if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)) await addPdfFile(f);
-      else if(f.type.startsWith('image/')) await addImageFile(f);
+      else if(f.type.startsWith('image/')){hasNonPdf=true; await addImageFile(f);}
     }
     hideLoading();
-    if(state.pages.length){
-      const i=state.pages.findIndex(p=>!p.croppedCanvas);
-      state.current=i>=0?i:state.pages.length-1;
+    if(state.pages.length>startLen){
       updatePagesChip();
-      startCropFor(state.current);
+      if(hasNonPdf){
+        const i=state.pages.findIndex((p,idx)=>idx>=startLen&&!p.croppedCanvas&&!p.isPdf);
+        state.current=i>=0?i:startLen;
+        startCropFor(state.current);
+      }else{
+        state.current=startLen;
+        goPages();
+        toast((state.pages.length-startLen)+' halaman PDF dimuat','success');
+      }
     }
   }catch(err){hideLoading();console.error(err);toast('Gagal memproses file','error');}
 }
@@ -723,11 +969,12 @@ function imageToCanvas(img,maxDim){
   c.getContext('2d').drawImage(img,0,0,w,h);
   return c;
 }
-async function addPdfFile(file){
-  if(!window.pdfjsLib){toast('PDF.js belum dimuat','error');return;}
+async function extractPdfPages(file){
+  if(!window.pdfjsLib){toast('PDF.js belum dimuat','error');return [];}
   const buf=await file.arrayBuffer();
   const pdf=await pdfjsLib.getDocument({data:buf}).promise;
   const scale=2;
+  const out=[];
   for(let i=1;i<=pdf.numPages;i++){
     const page=await pdf.getPage(i);
     const vp=page.getViewport({scale});
@@ -753,8 +1000,13 @@ async function addPdfFile(file){
         };
       }).filter(Boolean);
     }catch(e){console.warn('text layer gagal',e);}
-    state.pages.push(createPage(canvas,{isPdf:true,textLayer}));
+    out.push(createPage(canvas,{isPdf:true,textLayer}));
   }
+  return out;
+}
+async function addPdfFile(file){
+  const pages=await extractPdfPages(file);
+  if(pages.length) state.pages.push(...pages);
 }
 
 /* ---------- crop ---------- */
@@ -1117,11 +1369,12 @@ async function applyFilter(){
   page.filterParams=Object.assign({},filterState.params,{preset:filterState.preset});
   page.thumbUrl='';
   hideLoading();
-  const next=state.pages.findIndex((p,i)=>i>state.current&&!p.croppedCanvas);
+  const next=state.pages.findIndex((p,i)=>i>state.current&&!p.croppedCanvas&&!p.isPdf);
   if(next>=0) startCropFor(next); else goPages();
 }
 
 /* ---------- pages ---------- */
+let dragSrcIdx=-1;
 function goPages(){setStep(3,'pages');renderPages();updatePagesChip();}
 function renderPages(){
   const grid=$('#pages-grid'), empty=$('#pages-empty'); if(!grid) return;
@@ -1138,17 +1391,19 @@ function renderPages(){
     const card=document.createElement('div');
     card.className='page-card'+(idx===state.current?' is-selected':'');
     card.dataset.index=idx;
+    card.draggable=state.pages.length>1;
     const final=pageFinalCanvas(page);
     if(!page.thumbUrl){try{page.thumbUrl=final.toDataURL('image/jpeg',0.6);}catch(e){page.thumbUrl='';}}
     const pdfBadge=page.isPdf?'<span class="pdf-badge">PDF</span>':'';
     card.innerHTML=
       '<div class="page-head">'+
-        '<span class="page-num">'+(idx+1)+'</span>'+pdfBadge+
+        '<button class="page-num" data-act="move" title="Pindah posisi halaman" type="button">'+(idx+1)+'</button>'+pdfBadge+
         '<span class="page-dim">'+final.width+'×'+final.height+'</span>'+
         '<div class="page-tools">'+
-          '<button class="page-tool" data-act="up" '+(idx===0?'disabled':'')+' type="button"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chevron-up"/></svg></button>'+
-          '<button class="page-tool" data-act="down" '+(idx===state.pages.length-1?'disabled':'')+' type="button"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chevron-down"/></svg></button>'+
-          '<button class="page-tool danger" data-act="del" type="button"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-trash"/></svg></button>'+
+          '<button class="page-tool" data-act="move" title="Pindah ke posisi…" '+(state.pages.length<2?'disabled':'')+' type="button"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-move"/></svg></button>'+
+          '<button class="page-tool" data-act="up" title="Naikkan" '+(idx===0?'disabled':'')+' type="button"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chevron-up"/></svg></button>'+
+          '<button class="page-tool" data-act="down" title="Turunkan" '+(idx===state.pages.length-1?'disabled':'')+' type="button"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chevron-down"/></svg></button>'+
+          '<button class="page-tool danger" data-act="del" title="Hapus halaman" type="button"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-trash"/></svg></button>'+
         '</div>'+
       '</div>'+
       '<div class="page-thumb" data-act="view">'+
@@ -1156,14 +1411,39 @@ function renderPages(){
         '<div class="zoom-hint"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-expand"/></svg></div>'+
       '</div>'+
       '<div class="page-actions">'+
-        '<button data-act="rotate-ccw" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-rotate-ccw"/></svg></button>'+
-        '<button data-act="rotate-cw" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-rotate-cw"/></svg></button>'+
-        '<button data-act="edit" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pen"/></svg></button>'+
-        '<button data-act="crop" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-crop"/></svg></button>'+
+        '<button data-act="rotate-ccw" title="Putar kiri" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-rotate-ccw"/></svg></button>'+
+        '<button data-act="rotate-cw" title="Putar kanan" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-rotate-cw"/></svg></button>'+
+        '<button data-act="edit" title="Edit teks / anotasi" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pen"/></svg></button>'+
+        '<button data-act="crop" title="Potong & filter" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-crop"/></svg></button>'+
       '</div>';
     card.addEventListener('click',e=>{
       const btn=e.target.closest('[data-act]'); if(!btn) return;
       handlePageAction(idx,btn.dataset.act);
+    });
+    card.addEventListener('dragstart',e=>{
+      dragSrcIdx=idx;
+      card.classList.add('is-dragging');
+      if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(idx));}
+    });
+    card.addEventListener('dragover',e=>{
+      if(dragSrcIdx<0||dragSrcIdx===idx) return;
+      e.preventDefault();
+      if(e.dataTransfer) e.dataTransfer.dropEffect='move';
+      card.classList.add('is-dragover');
+    });
+    card.addEventListener('dragleave',()=>card.classList.remove('is-dragover'));
+    card.addEventListener('drop',e=>{
+      e.preventDefault();
+      card.classList.remove('is-dragover');
+      if(dragSrcIdx>=0&&dragSrcIdx!==idx&&movePage(dragSrcIdx,idx)){
+        dragSrcIdx=-1;
+        renderPages();
+        toast('Halaman dipindahkan ke posisi '+(idx+1),'success');
+      }
+    });
+    card.addEventListener('dragend',()=>{
+      dragSrcIdx=-1;
+      $$('.page-card').forEach(c=>c.classList.remove('is-dragging','is-dragover'));
     });
     grid.appendChild(card);
   });
@@ -1172,16 +1452,16 @@ function renderPages(){
 function handlePageAction(idx,act){
   const page=state.pages[idx]; if(!page) return;
   if(act==='del'){
-    state.pages.splice(idx,1);
-    if(state.current>=state.pages.length) state.current=state.pages.length-1;
-    renderPages(); toast('Halaman dihapus');
+    deletePageAt(idx);
+    renderPages();
+    toast('Halaman dihapus');
+  }else if(act==='move'){
+    openMoveModal(idx,()=>renderPages());
   }else if(act==='up'&&idx>0){
-    const t=state.pages[idx-1]; state.pages[idx-1]=state.pages[idx]; state.pages[idx]=t;
-    if(state.current===idx) state.current=idx-1; else if(state.current===idx-1) state.current=idx;
+    movePage(idx,idx-1);
     renderPages();
   }else if(act==='down'&&idx<state.pages.length-1){
-    const t=state.pages[idx+1]; state.pages[idx+1]=state.pages[idx]; state.pages[idx]=t;
-    if(state.current===idx) state.current=idx+1; else if(state.current===idx+1) state.current=idx;
+    movePage(idx,idx+1);
     renderPages();
   }else if(act==='rotate-ccw'||act==='rotate-cw'){
     page.rotation=((page.rotation+(act==='rotate-cw'?90:-90))%360+360)%360;
@@ -1208,7 +1488,7 @@ function openLightbox(idx){
   $('#lightbox').classList.remove('hidden');
 }
 
-/* ---------- EDITOR: zoom/pan + anotasi + edit teks PDF ---------- */
+/* ---------- EDITOR: zoom/pan + anotasi + edit teks PDF + kelola & sisipkan halaman ---------- */
 const ed={
   pageIdx:-1, baseCanvas:null, canvas:null, ctx:null,
   annotations:[], textLayer:null,
@@ -1260,32 +1540,57 @@ function updateHighlightOptionsUI(){
   if(out) out.textContent=ed.hlBrightness+'%';
   if(prev) prev.style.background=highlightColor(ed.color,ed.hlBrightness);
 }
+function updateEditorPageBar(){
+  const n=state.pages.length, i=ed.pageIdx;
+  const ind=$('#ed-page-ind'); if(ind) ind.textContent='Hal '+(i+1)+' / '+n;
+  const pp=$('#ed-page-prev'); if(pp) pp.disabled=i<=0;
+  const pn=$('#ed-page-next'); if(pn) pn.disabled=i>=n-1;
+  const mp=$('#ed-page-move-prev'); if(mp) mp.disabled=i<=0;
+  const mn=$('#ed-page-move-next'); if(mn) mn.disabled=i>=n-1;
+  const mt=$('#ed-page-move-to'); if(mt) mt.disabled=n<2;
+  const dl=$('#ed-page-del'); if(dl) dl.disabled=n<1;
+}
+function commitActiveTextInput(){
+  const wrap=$('#editor-canvas-wrap'); if(!wrap) return;
+  const inp=wrap.querySelector('.pdf-text-input');
+  if(inp) inp.blur();
+}
+function saveCurrentEditorPage(){
+  commitActiveTextInput();
+  const page=state.pages[ed.pageIdx]; if(!page) return;
+  page.annotations=ed.annotations.map(a=>JSON.parse(JSON.stringify(a)));
+  page.thumbUrl='';
+}
 
-function openEditor(idx){
+function openEditor(idx,preserveTool){
   const page=state.pages[idx]; if(!page) return;
+  state.current=idx;
   ed.pageIdx=idx;
   ed.baseCanvas=page.filteredCanvas||page.croppedCanvas||page.sourceCanvas;
   ed.annotations=page.annotations.map(a=>JSON.parse(JSON.stringify(a)));
   ed.textLayer=page.isPdf?page.pdfTextLayer:null;
-  ed.tool='pen'; ed.color='#e11d48'; ed.size=4; ed.hlBrightness=70;
-  ed.drawing=false; ed.stroke=null; ed.panMode=false;
+  if(!preserveTool){
+    ed.tool='pen'; ed.color='#e11d48'; ed.size=4; ed.hlBrightness=70; ed.panMode=false;
+  }
+  ed.drawing=false; ed.stroke=null;
   ed.zoom=1; ed.panX=0; ed.panY=0;
   ed.pointers.clear(); ed.pinch=null; ed.dragPan=null;
 
   const hasText=!!(ed.textLayer&&ed.textLayer.length);
   $('#editor-title').textContent=hasText?'Edit PDF':'Anotasi halaman';
-  $('#editor-sub').textContent=hasText?'Klik teks untuk ubah · stabilo sejajar · cubit untuk zoom':'Gambar, teks, stabilo · cubit untuk zoom';
-  $('#editor-stage').classList.remove('is-pan');
-  $('#btn-pan-mode').classList.remove('is-active');
+  $('#editor-sub').textContent=hasText?'Klik teks untuk ubah · stabilo sejajar · kelola halaman':'Gambar, teks, stabilo · cubit untuk zoom';
+  $('#editor-stage').classList.toggle('is-pan',ed.panMode);
+  $('#btn-pan-mode').classList.toggle('is-active',ed.panMode);
   $('#editor-modal').classList.remove('hidden');
 
   ed.canvas=$('#editor-canvas');
   ed.ctx=ed.canvas.getContext('2d');
 
-  $$('.edit-tool').forEach(b=>{const t=b.dataset.tool;if(t==='undo'||t==='clear')return;b.classList.toggle('is-active',t==='pen');});
-  $$('.color-swatch').forEach(s=>s.classList.toggle('is-active',s.dataset.color==='#e11d48'));
-  $$('.size-btn').forEach(b=>b.classList.toggle('is-active',+b.dataset.size===4));
+  $$('.edit-tool').forEach(b=>{const t=b.dataset.tool;if(t==='undo'||t==='clear')return;b.classList.toggle('is-active',t===ed.tool);});
+  $$('.color-swatch').forEach(s=>s.classList.toggle('is-active',s.dataset.color===ed.color));
+  $$('.size-btn').forEach(b=>b.classList.toggle('is-active',+b.dataset.size===ed.size));
   updateHighlightOptionsUI();
+  updateEditorPageBar();
 
   requestAnimationFrame(()=>{
     fitEditor();
@@ -1655,6 +1960,71 @@ function setupEditor(){
     clearHighlightGuide();
   });
 
+  $('#ed-page-prev').addEventListener('click',()=>{
+    if(ed.pageIdx<=0) return;
+    saveCurrentEditorPage();
+    openEditor(ed.pageIdx-1,true);
+  });
+  $('#ed-page-next').addEventListener('click',()=>{
+    if(ed.pageIdx>=state.pages.length-1) return;
+    saveCurrentEditorPage();
+    openEditor(ed.pageIdx+1,true);
+  });
+  $('#ed-page-move-prev').addEventListener('click',()=>{
+    if(ed.pageIdx<=0) return;
+    saveCurrentEditorPage();
+    const target=ed.pageIdx-1;
+    if(movePage(ed.pageIdx,target)){
+      ed.pageIdx=target;
+      updateEditorPageBar();
+      renderPages();
+      toast('Halaman dipindahkan ke posisi '+(target+1),'success');
+    }
+  });
+  $('#ed-page-move-next').addEventListener('click',()=>{
+    if(ed.pageIdx>=state.pages.length-1) return;
+    saveCurrentEditorPage();
+    const target=ed.pageIdx+1;
+    if(movePage(ed.pageIdx,target)){
+      ed.pageIdx=target;
+      updateEditorPageBar();
+      renderPages();
+      toast('Halaman dipindahkan ke posisi '+(target+1),'success');
+    }
+  });
+  $('#ed-page-move-to').addEventListener('click',()=>{
+    if(state.pages.length<2) return;
+    saveCurrentEditorPage();
+    openMoveModal(ed.pageIdx,target=>{
+      ed.pageIdx=target;
+      updateEditorPageBar();
+      renderPages();
+    });
+  });
+  $('#ed-page-insert').addEventListener('click',()=>{
+    saveCurrentEditorPage();
+    openInsertModal(ed.pageIdx);
+  });
+  $('#ed-page-del').addEventListener('click',()=>{
+    const n=state.pages.length;
+    if(!n) return;
+    const msg=n===1?'Hapus satu-satunya halaman ini?':'Hapus halaman '+(ed.pageIdx+1)+' dari '+n+' halaman?';
+    if(!confirm(msg)) return;
+    const delIdx=ed.pageIdx;
+    deletePageAt(delIdx);
+    if(!state.pages.length){
+      closeEditor();
+      renderPages();
+      setStep(1,'input');
+      toast('Semua halaman dihapus');
+    }else{
+      const nextIdx=Math.min(delIdx,state.pages.length-1);
+      renderPages();
+      openEditor(nextIdx,true);
+      toast('Halaman dihapus');
+    }
+  });
+
   $$('.edit-tool').forEach(btn=>{
     btn.addEventListener('click',()=>{
       const t=btn.dataset.tool;
@@ -1694,14 +2064,15 @@ function setupEditor(){
     updateSliderFill(hlSl);
   }
   $('#editor-save').addEventListener('click',()=>{
-    const page=state.pages[ed.pageIdx]; if(!page) return;
-    page.annotations=ed.annotations.map(a=>JSON.parse(JSON.stringify(a)));
-    page.thumbUrl='';
+    saveCurrentEditorPage();
     closeEditor();
     renderPages();
     toast('Perubahan disimpan','success');
   });
-  $('#editor-close').addEventListener('click',closeEditor);
+  $('#editor-close').addEventListener('click',()=>{
+    closeEditor();
+    renderPages();
+  });
 }
 function closeEditor(){
   $('#editor-modal').classList.add('hidden');
@@ -1872,13 +2243,13 @@ function init(){
   $$('.step-pill').forEach(p=>p.addEventListener('click',()=>{
     const n=+p.dataset.goto;
     if(n===1) setStep(1,'input');
-    else if(n===2){if(state.pages.length) startCropFor(state.current);}
+    else if(n===2){if(state.pages.length) startCropFor(state.current>=0?state.current:0);}
     else if(n===3){if(state.pages.length) goPages();}
   }));
   $$('.nav-item').forEach(n=>n.addEventListener('click',()=>{
     const s=+n.dataset.goto;
     if(s===1) setStep(1,'input');
-    else if(s===2){if(state.pages.length) startCropFor(state.current);}
+    else if(s===2){if(state.pages.length) startCropFor(state.current>=0?state.current:0);}
     else if(s===3){if(state.pages.length) goPages();}
   }));
   const brand=$('#brand-home'); if(brand) brand.addEventListener('click',()=>setStep(1,'input'));
@@ -1893,6 +2264,8 @@ function init(){
   const af=$('#act-files'); if(af) af.addEventListener('click',()=>$('#file-input').click());
   const fi=$('#file-input');
   if(fi) fi.addEventListener('change',e=>{if(e.target.files&&e.target.files.length) handleFiles(e.target.files);e.target.value='';});
+  const pii=$('#pdf-insert-input');
+  if(pii) pii.addEventListener('change',e=>{if(e.target.files&&e.target.files.length) handleInsertPdfFiles(e.target.files);e.target.value='';});
   const dz=$('#dropzone');
   if(dz){
     dz.addEventListener('click',()=>$('#file-input').click());
@@ -1911,7 +2284,7 @@ function init(){
   const cb=$('#crop-back');
   if(cb) cb.addEventListener('click',()=>{
     const page=state.pages[state.current];
-    if(page&&page.croppedCanvas) goPages(); else setStep(1,'input');
+    if(page&&(page.croppedCanvas||page.isPdf)) goPages(); else setStep(1,'input');
   });
   const cn=$('#crop-next'); if(cn) cn.addEventListener('click',applyCrop);
   const ca=$('#crop-auto');
@@ -1985,6 +2358,7 @@ function init(){
   const be=$('#btn-export');
   if(be) be.addEventListener('click',()=>{if(state.exportFormat==='jpg') exportJpg(); else exportPdf();});
   const bs=$('#btn-share'); if(bs) bs.addEventListener('click',shareExport);
+  const bip=$('#btn-insert-pdf'); if(bip) bip.addEventListener('click',()=>openInsertModal());
   const bam=$('#btn-add-more'); if(bam) bam.addEventListener('click',()=>$('#file-input').click());
   const bea=$('#btn-empty-add'); if(bea) bea.addEventListener('click',()=>$('#file-input').click());
   const bca=$('#btn-clear-all');
@@ -2002,6 +2376,21 @@ function init(){
   });
 
   setupEditor();
+
+  const mc=$('#move-close'); if(mc) mc.addEventListener('click',closeMoveModal);
+  const mca=$('#move-cancel'); if(mca) mca.addEventListener('click',closeMoveModal);
+  const mm=$('#move-modal'); if(mm) mm.addEventListener('click',e=>{if(e.target===mm) closeMoveModal();});
+
+  $$('#insert-modes .insert-mode').forEach(b=>b.addEventListener('click',()=>{
+    insertState.mode=b.dataset.mode;
+    updateInsertUI();
+  }));
+  const ips=$('#insert-page-select');
+  if(ips) ips.addEventListener('change',updateInsertUI);
+  const ic=$('#insert-close'); if(ic) ic.addEventListener('click',closeInsertModal);
+  const ica=$('#insert-cancel'); if(ica) ica.addEventListener('click',closeInsertModal);
+  const im=$('#insert-modal'); if(im) im.addEventListener('click',e=>{if(e.target===im) closeInsertModal();});
+  const icf=$('#insert-choose-file'); if(icf) icf.addEventListener('click',()=>$('#pdf-insert-input').click());
 
   const sh=$('#btn-shutter'); if(sh) sh.addEventListener('click',capturePhoto);
   const cc=$('#btn-camera-close'); if(cc) cc.addEventListener('click',closeCamera);
@@ -2022,7 +2411,9 @@ function init(){
 
   document.addEventListener('keydown',e=>{
     if(e.key!=='Escape') return;
-    if(!$('#editor-modal').classList.contains('hidden')) closeEditor();
+    if(!$('#insert-modal').classList.contains('hidden')) closeInsertModal();
+    else if(!$('#move-modal').classList.contains('hidden')) closeMoveModal();
+    else if(!$('#editor-modal').classList.contains('hidden')){closeEditor();renderPages();}
     else if(!$('#camera-modal').classList.contains('hidden')) closeCamera();
     else if(!$('#lightbox').classList.contains('hidden')) $('#lightbox').classList.add('hidden');
   });
