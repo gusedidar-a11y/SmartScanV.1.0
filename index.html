@@ -746,9 +746,15 @@ html.dark .pdf-badge { color: #c4b5fd; }
 .pdf-tool-btn .ic { width: 15px; height: 15px; }
 .pdf-tool-sep { width: 1px; height: 22px; background: rgba(255,255,255,0.12); flex: none; }
 .pdf-color-btn {
-  width: 24px; height: 24px; border-radius: 50%;
-  border: 2px solid rgba(255,255,255,0.22); flex: none;
-  transition: border-color 0.15s, transform 0.1s;
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2.5px solid rgba(255,255,255,0.35); flex: none;
+  transition: border-color 0.15s, transform 0.1s, box-shadow 0.15s;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.25);
+}
+.pdf-color-btn:hover { transform: scale(1.1); box-shadow: 0 0 0 1px rgba(0,0,0,0.25), 0 2px 8px rgba(0,0,0,0.4); }
+.pdf-color-btn.is-active {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px rgba(59,130,246,0.75), 0 0 0 3px rgba(0,0,0,0.35);
 }
 .pdf-color-btn:hover { transform: scale(1.08); }
 .pdf-color-btn.is-active {
@@ -767,9 +773,12 @@ html.dark .pdf-badge { color: #c4b5fd; }
 .pdf-snap-badge.is-hidden { display: none; }
 .pdf-hl-guide {
   position: absolute; z-index: 8; pointer-events: none;
-  border: 1.5px dashed #facc15; border-radius: 3px;
-  background: rgba(250,204,21,0.18); display: none;
+  border: 2px dashed #facc15; border-radius: 3px;
+  background: rgba(250,204,21,0.42);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.35), 0 2px 10px rgba(250,204,21,0.5);
+  display: none;
 }
+.pdf-hl-guide.is-on { display: block; }
 .pdf-hl-guide.is-on { display: block; }
 .pdf-page-wrap.is-highlight-mode { cursor: crosshair; }
 .pdf-page-wrap.is-highlight-mode .pdf-text-item {
@@ -2470,11 +2479,17 @@ html.dark .pdf-badge { color: #c4b5fd; }
         if (line) {
           const rect = HighlightAligner.rectForLine(line, highlightStart.x, pt.x);
           if (rect) {
-            ctx.save();
-            ctx.globalAlpha = 0.4;
-            ctx.fillStyle = color;
-            ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
-            ctx.restore();
+ctx.save();
+ctx.globalCompositeOperation = 'multiply';
+ctx.globalAlpha = 0.85;
+ctx.fillStyle = color;
+ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+ctx.globalCompositeOperation = 'source-over';
+ctx.globalAlpha = 0.55;
+ctx.strokeStyle = color;
+ctx.lineWidth = 1;
+ctx.strokeRect(rect.x + 0.5, rect.y + 0.5, rect.w - 1, rect.h - 1);
+ctx.restore();
           }
         }
         guide.classList.remove('is-on');
@@ -2621,10 +2636,10 @@ const PdfReader = (() => {
         </button>
         <span class="pdf-tool-sep"></span>
         <span class="opt-label">Warna</span>
-        <button type="button" class="pdf-color-btn is-active" style="background:#facc15" data-hl-color="#facc15"></button>
-        <button type="button" class="pdf-color-btn" style="background:#86efac" data-hl-color="#86efac"></button>
-        <button type="button" class="pdf-color-btn" style="background:#93c5fd" data-hl-color="#93c5fd"></button>
-        <button type="button" class="pdf-color-btn" style="background:#fda4af" data-hl-color="#fda4af"></button>
+<button type="button" class="pdf-color-btn is-active" style="background:#fde047" data-hl-color="#fde047" title="Kuning"></button>
+<button type="button" class="pdf-color-btn" style="background:#4ade80" data-hl-color="#4ade80" title="Hijau"></button>
+<button type="button" class="pdf-color-btn" style="background:#60a5fa" data-hl-color="#60a5fa" title="Biru"></button>
+<button type="button" class="pdf-color-btn" style="background:#fb7185" data-hl-color="#fb7185" title="Pink"></button>
       </div>
       <div class="pdf-reader-body" id="pdf-reader-body">
         <div class="pdf-loading">
@@ -2980,11 +2995,19 @@ const PdfReader = (() => {
       if (line) {
         const r = HighlightAligner.rectForLine(line, startX, endX);
         if (r) {
-          pageObj.ctx.save();
-          pageObj.ctx.globalAlpha = 0.4;
-          pageObj.ctx.fillStyle = hlColor;
-          pageObj.ctx.fillRect(r.x, r.y, r.w, r.h);
-          pageObj.ctx.restore();
+pageObj.ctx.save();
+// Gambar stabilo dengan komposisi multiply agar teks tetap terbaca
+pageObj.ctx.globalCompositeOperation = 'multiply';
+pageObj.ctx.globalAlpha = 0.85;
+pageObj.ctx.fillStyle = hlColor;
+pageObj.ctx.fillRect(r.x, r.y, r.w, r.h);
+// Tambahkan garis tepi tipis agar batas stabilo tegas
+pageObj.ctx.globalCompositeOperation = 'source-over';
+pageObj.ctx.globalAlpha = 0.55;
+pageObj.ctx.strokeStyle = hlColor;
+pageObj.ctx.lineWidth = 1;
+pageObj.ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
+pageObj.ctx.restore();
           toast('Stabilo diterapkan sejajar baris', 'success');
         }
       } else {
