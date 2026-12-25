@@ -2735,16 +2735,17 @@ const PdfReader = (() => {
         .map(it => {
           const tx = pdfjsLib.Util.transform(viewport.transform, it.transform);
           const fontSize = Math.hypot(tx[0], tx[1]);
-          return {
-            str: it.str,
-            x: tx[4],
-            y: tx[5] - fontSize,
-            w: it.width * renderScale,
-            h: fontSize * 1.2,
-            fontSize,
-            fontFamily: 'sans-serif',
-            color: '#000000'
-          };
+return {
+  str: it.str,
+  x: tx[4],
+  y: tx[5] - fontSize,
+  baselineY: tx[5],          // baseline asli untuk menggambar ulang
+  w: it.width * renderScale,
+  h: fontSize * 1.2,
+  fontSize,
+  fontFamily: 'sans-serif',
+  color: '#000000'
+};
         });
       textItems.forEach(t => {
         if (!t.w) t.w = t.str.length * t.fontSize * 0.55;
@@ -2858,13 +2859,18 @@ const PdfReader = (() => {
         item.newText = newText;
         item.edited = true;
         pageObj.edits.set(idx, newText);
-        const ctx = pageObj.ctx;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(item.x - 1, item.y - 1, item.w + 2, item.h + 2);
-        ctx.fillStyle = item.color || '#000000';
-        ctx.font = `${item.fontWeight || 400} ${item.fontSize || 12}px ${item.fontFamily || 'sans-serif'}`;
-        ctx.textBaseline = 'top';
-        ctx.fillText(newText, item.x, item.y);
+const ctx = pageObj.ctx;
+// White-out area lama (pakai y/h yang sama seperti overlay)
+ctx.fillStyle = '#ffffff';
+// White-out hanya area glyph: dari ascender sampai sedikit di bawah baseline
+const top = item.baselineY != null ? item.baselineY - item.fontSize : item.y;
+const hWhite = item.fontSize * 1.05;
+ctx.fillRect(item.x - 1, top - 1, item.w + 2, hWhite + 2);
+// Gambar teks baru dengan baseline asli agar posisi vertikal tidak bergeser
+ctx.fillStyle = item.color || '#000000';
+ctx.font = `${item.fontWeight || 400} ${item.fontSize || 12}px ${item.fontFamily || 'sans-serif'}`;
+ctx.textBaseline = 'alphabetic';
+ctx.fillText(newText, item.x, item.baselineY != null ? item.baselineY : item.y + item.fontSize);
         div.dataset.original = newText;
         div.textContent = newText;
       }
@@ -2919,12 +2925,12 @@ const PdfReader = (() => {
           item.edited = true;
           item.newText = text;
           p.edits.set(idx, text);
-          p.ctx.fillStyle = '#ffffff';
-          p.ctx.fillRect(item.x - 1, item.y - 1, item.w + 2, item.h + 2);
-          p.ctx.fillStyle = '#000';
-          p.ctx.font = `${item.fontWeight || 400} ${item.fontSize || 12}px ${item.fontFamily || 'sans-serif'}`;
-          p.ctx.textBaseline = 'top';
-          p.ctx.fillText(text, item.x, item.y);
+p.ctx.fillStyle = '#ffffff';
+p.ctx.fillRect(item.x - 1, item.y - 1, item.w + 2, item.h + 2);
+p.ctx.fillStyle = '#000';
+p.ctx.font = `${item.fontWeight || 400} ${item.fontSize || 12}px ${item.fontFamily || 'sans-serif'}`;
+p.ctx.textBaseline = 'alphabetic';
+p.ctx.fillText(text, item.x, item.baselineY != null ? item.baselineY : item.y + item.fontSize);
           div.dataset.original = text;
           div.textContent = text;
         }
@@ -3052,12 +3058,12 @@ pageObj.ctx.restore();
           item.newText = text;
           item.edited = true;
           p.edits.set(idx, text);
-          p.ctx.fillStyle = '#ffffff';
-          p.ctx.fillRect(item.x - 1, item.y - 1, item.w + 2, item.h + 2);
-          p.ctx.fillStyle = '#000';
-          p.ctx.font = `${item.fontWeight || 400} ${item.fontSize || 12}px ${item.fontFamily || 'sans-serif'}`;
-          p.ctx.textBaseline = 'top';
-          p.ctx.fillText(text, item.x, item.y);
+p.ctx.fillStyle = '#ffffff';
+p.ctx.fillRect(item.x - 1, item.y - 1, item.w + 2, item.h + 2);
+p.ctx.fillStyle = '#000';
+p.ctx.font = `${item.fontWeight || 400} ${item.fontSize || 12}px ${item.fontFamily || 'sans-serif'}`;
+p.ctx.textBaseline = 'alphabetic';
+p.ctx.fillText(text, item.x, item.baselineY != null ? item.baselineY : item.y + item.fontSize);
           div.dataset.original = text;
           div.textContent = text;
         }
