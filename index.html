@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>SmartScan 2.0 — Pemindai Dokumen</title>
-<meta name="description" content="SmartScan 2.0: pemindai dokumen di browser — deteksi sudut otomatis, koreksi perspektif, filter, multi-halaman, edit teks PDF, stabilo sejajar, ekspor PDF/JPG. 100% di perangkat.">
+<meta name="description" content="SmartScan 2.0: pemindai dokumen di browser — deteksi sudut otomatis, koreksi perspektif, filter, multi-halaman, edit teks PDF, stabilo sejajar, ekspor & kompres PDF/JPG. 100% di perangkat.">
 <meta name="theme-color" content="#f2f5fb" id="meta-theme-color">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -212,6 +212,16 @@ html.dark .page-actions button[data-act="edit"]{background:rgba(52,211,153,.14);
 .export-alt{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
 .export-alt .btn{width:100%;font-size:11.5px;padding:0 8px;min-height:40px}
 @media(min-width:900px){.export-panel{order:0}}
+/* ===== PDF COMPRESS BOX ===== */
+.compress-box{display:flex;flex-direction:column;gap:8px;padding:10px 11px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+.compress-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.compress-range{font-size:10px;font-weight:750;color:var(--text-3);padding:2px 6px;border-radius:6px;background:var(--surface);border:1px solid var(--line);white-space:nowrap}
+.compress-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.cp-btn{height:34px;padding:0 6px;border-radius:9px;background:var(--surface);border:1px solid var(--line);font-size:11.5px;font-weight:750;color:var(--text-2);white-space:nowrap}
+.cp-btn.is-active{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-ink)}
+.compress-custom{display:grid;grid-template-columns:1fr 84px;gap:6px}
+.compress-custom .field{height:40px;font-size:14px;background:var(--surface)}
+.compress-note{font-size:11px;color:var(--text-3);line-height:1.4}
 /* ===== TOAST / LOADING ===== */
 .toast-stack{position:fixed;left:50%;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);z-index:97;display:flex;flex-direction:column;gap:6px;width:min(92vw,420px);pointer-events:none}
 body[data-step="2"] .toast-stack,body[data-step="3"] .toast-stack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
@@ -409,7 +419,7 @@ html.dark .pdf-badge{color:#c4b5fd}
       <div class="hero">
         <div class="hero-badges"><span class="badge badge-brand">Offline</span><span class="badge">Tanpa server</span><span class="badge badge-success">Privasi terjaga</span></div>
         <h1>Pindai dokumen jadi PDF rapi.</h1>
-        <p>Deteksi sudut otomatis, koreksi perspektif, filter cerdas, multi-halaman, edit teks PDF, dan stabilo sejajar — semuanya di perangkat Anda.</p>
+        <p>Deteksi sudut otomatis, koreksi perspektif, filter cerdas, multi-halaman, edit teks PDF, stabilo sejajar, dan kompresi akurat — semuanya di perangkat Anda.</p>
         <div class="privacy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check-circle"/></svg>100% diproses di perangkat</div>
       </div>
       <div class="action-list">
@@ -530,6 +540,28 @@ html.dark .pdf-badge{color:#c4b5fd}
           <div class="seg" id="export-format">
             <button data-format="pdf" class="is-active" type="button"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pdf"/></svg>PDF</button>
             <button data-format="jpg" type="button"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-file-image"/></svg>JPG</button>
+          </div>
+          <div class="compress-box" id="pdf-compress-box">
+            <div class="compress-head">
+              <label class="field-label" for="pdf-target-val">Kompresi ukuran PDF</label>
+              <span class="compress-range">200 KB – 1000 MB</span>
+            </div>
+            <div class="compress-presets" id="compress-presets">
+              <button type="button" class="cp-btn is-active" data-preset="auto">Asli</button>
+              <button type="button" class="cp-btn" data-preset="200kb">200 KB</button>
+              <button type="button" class="cp-btn" data-preset="500kb">500 KB</button>
+              <button type="button" class="cp-btn" data-preset="1mb">1 MB</button>
+              <button type="button" class="cp-btn" data-preset="10mb">10 MB</button>
+              <button type="button" class="cp-btn" data-preset="custom">Kustom</button>
+            </div>
+            <div class="compress-custom hidden" id="compress-custom">
+              <input class="field" id="pdf-target-val" type="number" min="200" max="1024000" step="any" value="200" inputmode="decimal" aria-label="Target ukuran PDF">
+              <select class="field" id="pdf-target-unit" aria-label="Satuan ukuran">
+                <option value="KB" selected>KB</option>
+                <option value="MB">MB</option>
+              </select>
+            </div>
+            <p class="compress-note" id="compress-note">Kualitas penuh (maks. 1000 MB), menjaga kerapatan dokumen 100% asli.</p>
           </div>
           <button class="btn btn-primary btn-lg btn-block" id="btn-export" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-download"/></svg>Unduh</button>
           <div class="export-alt">
@@ -699,13 +731,22 @@ html.dark .pdf-badge{color:#c4b5fd}
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const MAX_DIM=1800;
+const MIN_PDF_BYTES=200*1024;
+const MAX_PDF_BYTES=1000*1024*1024;
 const uid=()=>Math.random().toString(36).slice(2,10);
 const PRESETS=['original','auto','bw','gray','magic'];
-const state={pages:[],current:-1,docName:'SmartScan',exportFormat:'pdf'};
+const state={
+  pages:[],current:-1,docName:'SmartScan',exportFormat:'pdf',
+  compressPreset:'auto',compressVal:200,compressUnit:'KB'
+};
 
 /* ---------- helpers ---------- */
 const tick=()=>new Promise(r=>setTimeout(r,30));
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function formatBytes(b){
+  if(b>=1024*1024) return (b/(1024*1024)).toFixed(2)+' MB';
+  return Math.max(1,Math.round(b/1024))+' KB';
+}
 function toast(msg,type){
   const stack=$('#toast-stack'); if(!stack) return;
   const el=document.createElement('div');
@@ -714,7 +755,7 @@ function toast(msg,type){
   el.innerHTML='<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#'+ic+'"/></svg><span>'+escapeHtml(msg)+'</span>';
   stack.appendChild(el);
   requestAnimationFrame(()=>el.classList.add('is-in'));
-  setTimeout(()=>{el.classList.remove('is-in');setTimeout(()=>el.remove(),260);},2600);
+  setTimeout(()=>{el.classList.remove('is-in');setTimeout(()=>el.remove(),260);},2800);
 }
 function showLoading(t,s){$('#loading-title').textContent=t||'Memproses…';$('#loading-sub').textContent=s||'Mohon tunggu';$('#loading').classList.remove('hidden');}
 function hideLoading(){$('#loading').classList.add('hidden');}
@@ -2089,7 +2130,95 @@ function drawAnnotations(baseCanvas,annotations){
   return c;
 }
 
-/* ---------- export ---------- */
+/* ---------- smart PDF compression & export ---------- */
+function getTargetPdfBytes(){
+  const p=state.compressPreset;
+  if(p==='auto') return null;
+  if(p==='200kb') return 200*1024;
+  if(p==='500kb') return 500*1024;
+  if(p==='1mb') return 1024*1024;
+  if(p==='10mb') return 10*1024*1024;
+  const v=parseFloat($('#pdf-target-val').value);
+  const u=$('#pdf-target-unit').value;
+  if(!isFinite(v)||v<=0) return MIN_PDF_BYTES;
+  const raw=Math.round(v*(u==='MB'?1024*1024:1024));
+  return Math.max(MIN_PDF_BYTES,Math.min(MAX_PDF_BYTES,raw));
+}
+function updateCompressUI(){
+  const box=$('#pdf-compress-box');
+  if(box) box.classList.toggle('hidden',state.exportFormat!=='pdf');
+  $$('#compress-presets .cp-btn').forEach(b=>b.classList.toggle('is-active',b.dataset.preset===state.compressPreset));
+  const cust=$('#compress-custom');
+  if(cust) cust.classList.toggle('hidden',state.compressPreset!=='custom');
+  const note=$('#compress-note');
+  if(note){
+    if(state.compressPreset==='auto'){
+      note.textContent='Kualitas penuh (maks. 1000 MB), menjaga kerapatan dokumen 100% asli.';
+    }else{
+      const tb=getTargetPdfBytes();
+      note.textContent='Target ≤ '+formatBytes(tb)+' — membersihkan noise kertas & menjaga ketajaman teks agar tetap terbaca jelas.';
+    }
+  }
+}
+function scaleCanvas(src,scale){
+  if(scale>=0.999) return src;
+  const w=Math.max(1,Math.round(src.width*scale));
+  const h=Math.max(1,Math.round(src.height*scale));
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const ctx=c.getContext('2d');
+  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(src,0,0,w,h);
+  return c;
+}
+function cleanDocCanvas(src,toGray){
+  const w=src.width, h=src.height;
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const ctx=c.getContext('2d');
+  ctx.drawImage(src,0,0);
+  const img=ctx.getImageData(0,0,w,h);
+  const d=img.data;
+  if(toGray){
+    for(let i=0;i<d.length;i+=4){
+      let l=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+      if(l>228) l=255;
+      else{
+        l=(l-128)*1.16+128;
+        if(l<130) l*=0.88;
+        l=l<0?0:(l>255?255:l);
+      }
+      d[i]=d[i+1]=d[i+2]=l;
+    }
+  }else{
+    for(let i=0;i<d.length;i+=4){
+      const r=d[i], g=d[i+1], b=d[i+2];
+      const mx=r>g?(r>b?r:b):(g>b?g:b);
+      const mn=r<g?(r<b?r:b):(g<b?g:b);
+      const lum=0.299*r+0.587*g+0.114*b;
+      if(mx-mn<16&&lum>234){
+        d[i]=d[i+1]=d[i+2]=255;
+      }else if(lum<120){
+        d[i]=r*0.90; d[i+1]=g*0.90; d[i+2]=b*0.90;
+      }
+    }
+  }
+  const orig=new Uint8ClampedArray(d);
+  const k=0.22, center=1+4*k, side=-k;
+  for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++){
+    const i=(y*w+x)*4;
+    if(orig[i]===255&&orig[i+1]===255&&orig[i+2]===255) continue;
+    if(toGray){
+      const v=center*orig[i]+side*(orig[i-4]+orig[i+4]+orig[i-w*4]+orig[i+w*4]);
+      d[i]=d[i+1]=d[i+2]=v;
+    }else{
+      for(let ch=0;ch<3;ch++){
+        d[i+ch]=center*orig[i+ch]+side*(orig[i-4+ch]+orig[i+4+ch]+orig[i-w*4+ch]+orig[i+w*4+ch]);
+      }
+    }
+  }
+  ctx.putImageData(img,0,0);
+  return c;
+}
 function jpegToBytes(dataUrl){
   const b64=dataUrl.split(',')[1]; const bin=atob(b64);
   const bytes=new Uint8Array(bin.length);
@@ -2127,19 +2256,88 @@ function buildPdf(pages){
   for(const p of parts){out.set(p,pos);pos+=p.length;}
   return out;
 }
-function collectExportPages(){
-  return state.pages.map(p=>{
-    const c=pageFinalCanvas(p);
-    return {dataUrl:c.toDataURL('image/jpeg',0.92),imgW:c.width,imgH:c.height,width:c.width,height:c.height};
-  });
+function encodePdfAt(canvases,origDims,scale,quality){
+  const scaled=scale>=0.999?canvases:canvases.map(c=>scaleCanvas(c,scale));
+  const pages=scaled.map((c,i)=>({
+    dataUrl:c.toDataURL('image/jpeg',quality),
+    imgW:c.width,
+    imgH:c.height,
+    width:origDims[i].w,
+    height:origDims[i].h
+  }));
+  return buildPdf(pages);
+}
+function searchQuality(canvases,origDims,scale,qMin,qMax,goal){
+  const hiBytes=encodePdfAt(canvases,origDims,scale,qMax);
+  if(hiBytes.length<=goal) return {bytes:hiBytes,quality:qMax,scale};
+  const loBytes=encodePdfAt(canvases,origDims,scale,qMin);
+  if(loBytes.length>goal) return null;
+  let lo=qMin, hi=qMax, best=loBytes, bestQ=qMin;
+  for(let step=0;step<6;step++){
+    const mid=(lo+hi)/2;
+    const b=encodePdfAt(canvases,origDims,scale,mid);
+    if(b.length<=goal){best=b;bestQ=mid;lo=mid;}
+    else hi=mid;
+  }
+  return {bytes:best,quality:bestQ,scale};
+}
+async function generatePdfBytes(onProgress){
+  const baseCanvases=state.pages.map(p=>pageFinalCanvas(p));
+  const origDims=baseCanvases.map(c=>({w:c.width,h:c.height}));
+  const targetBytes=getTargetPdfBytes();
+
+  if(!targetBytes){
+    const bytes=encodePdfAt(baseCanvases,origDims,1.0,0.92);
+    if(bytes.length<=MAX_PDF_BYTES) return {bytes,compressed:false};
+    const res=searchQuality(baseCanvases,origDims,1.0,0.35,0.90,MAX_PDF_BYTES);
+    return {bytes:res?res.bytes:bytes,compressed:true};
+  }
+
+  const goal=Math.floor(targetBytes*0.99);
+  const full=encodePdfAt(baseCanvases,origDims,1.0,0.92);
+  if(full.length<=goal) return {bytes:full,compressed:false};
+
+  if(onProgress) onProgress('Mengoptimalkan kualitas pada resolusi penuh…');
+  await tick();
+  let res=searchQuality(baseCanvases,origDims,1.0,0.45,0.90,goal);
+  if(res) return {bytes:res.bytes,compressed:true};
+
+  if(onProgress) onProgress('Membersihkan latar & menajamkan teks…');
+  await tick();
+  const cleanColor=baseCanvases.map(c=>cleanDocCanvas(c,false));
+  res=searchQuality(cleanColor,origDims,1.0,0.30,0.85,goal);
+  if(res) return {bytes:res.bytes,compressed:true};
+
+  if(onProgress) onProgress('Mengoptimalkan mode dokumen kontras tinggi…');
+  await tick();
+  const cleanGray=baseCanvases.map(c=>cleanDocCanvas(c,true));
+  res=searchQuality(cleanGray,origDims,1.0,0.25,0.80,goal);
+  if(res) return {bytes:res.bytes,compressed:true};
+
+  const scales=[0.85,0.72,0.60,0.50,0.40,0.32,0.25];
+  for(const sc of scales){
+    if(onProgress) onProgress('Menyesuaikan skala optimal ('+Math.round(sc*100)+'%)…');
+    await tick();
+    if(sc>=0.72){
+      res=searchQuality(cleanColor,origDims,sc,0.34,0.75,goal);
+      if(res) return {bytes:res.bytes,compressed:true};
+    }
+    res=searchQuality(cleanGray,origDims,sc,0.25,0.75,goal);
+    if(res) return {bytes:res.bytes,compressed:true};
+  }
+
+  return {bytes:encodePdfAt(cleanGray,origDims,0.20,0.20),compressed:true};
 }
 async function exportPdf(){
   if(!state.pages.length) return;
-  showLoading('Membuat PDF…',state.pages.length+' halaman'); await tick();
+  const tb=getTargetPdfBytes();
+  showLoading(tb?'Mengompres & membuat PDF…':'Membuat PDF…',tb?'Target ≤ '+formatBytes(tb):state.pages.length+' halaman');
+  await tick();
   try{
-    const bytes=buildPdf(collectExportPages());
+    const {bytes,compressed}=await generatePdfBytes(msg=>{$('#loading-sub').textContent=msg;});
     downloadBlob(new Blob([bytes],{type:'application/pdf'}),safeName(state.docName)+'.pdf');
-    hideLoading(); toast('PDF berhasil diunduh','success');
+    hideLoading();
+    toast('PDF diunduh ('+formatBytes(bytes.length)+(compressed?' · terkompresi':'')+')','success');
   }catch(err){hideLoading();console.error(err);toast('Gagal membuat PDF','error');}
 }
 async function exportJpg(){
@@ -2164,12 +2362,14 @@ function downloadBlob(blob,name){
 }
 async function shareExport(){
   if(!state.pages.length) return;
+  showLoading('Menyiapkan PDF…','Mohon tunggu'); await tick();
   try{
-    const bytes=buildPdf(collectExportPages());
+    const {bytes}=await generatePdfBytes(msg=>{$('#loading-sub').textContent=msg;});
+    hideLoading();
     const file=new File([new Blob([bytes],{type:'application/pdf'})],safeName(state.docName)+'.pdf',{type:'application/pdf'});
     if(navigator.canShare&&navigator.canShare({files:[file]})) await navigator.share({files:[file],title:state.docName||'SmartScan'});
     else toast('Berbagi tidak didukung di perangkat ini','warning');
-  }catch(err){if(err&&err.name!=='AbortError') toast('Gagal berbagi','error');}
+  }catch(err){hideLoading();if(err&&err.name!=='AbortError') toast('Gagal berbagi','error');}
 }
 
 /* ---------- camera ---------- */
@@ -2306,7 +2506,8 @@ function init(){
     const page=state.pages[state.current]; if(!page) return;
     const rot=rotateCanvas(page.sourceCanvas,90);
     page.sourceCanvas=rot; cropState.img=rot;
-    cropState.quad=[{x:0,y:0},{x:rot.width,y:0},{x:rot.width,y:rot.height},{x:0,y:rot.height}];
+    cropState.quad=[{x:0,y:0},{x:rot.width,y:
+	0},{x:rot.width,y:rot.height},{x:0,y:rot.height}];
     renderCrop();
   });
   $$('#crop-aspect button').forEach(b=>b.addEventListener('click',()=>$$('#crop-aspect button').forEach(x=>x.classList.toggle('is-active',x===b))));
@@ -2354,7 +2555,41 @@ function init(){
   $$('#export-format button').forEach(b=>b.addEventListener('click',()=>{
     state.exportFormat=b.dataset.format;
     $$('#export-format button').forEach(x=>x.classList.toggle('is-active',x===b));
+    updateCompressUI();
   }));
+
+  $$('#compress-presets .cp-btn').forEach(btn=>btn.addEventListener('click',()=>{
+    state.compressPreset=btn.dataset.preset;
+    const valEl=$('#pdf-target-val'), unitEl=$('#pdf-target-unit');
+    if(state.compressPreset==='200kb'&&valEl&&unitEl){valEl.value='200';unitEl.value='KB';}
+    else if(state.compressPreset==='500kb'&&valEl&&unitEl){valEl.value='500';unitEl.value='KB';}
+    else if(state.compressPreset==='1mb'&&valEl&&unitEl){valEl.value='1';unitEl.value='MB';}
+    else if(state.compressPreset==='10mb'&&valEl&&unitEl){valEl.value='10';unitEl.value='MB';}
+    updateCompressUI();
+  }));
+  const cVal=$('#pdf-target-val'), cUnit=$('#pdf-target-unit');
+  const syncCustomRange=()=>{
+    if(!cVal||!cUnit) return;
+    const u=cUnit.value;
+    cVal.min=u==='MB'?'0.2':'200';
+    cVal.max=u==='MB'?'1000':'1024000';
+    updateCompressUI();
+  };
+  if(cVal){
+    cVal.addEventListener('input',updateCompressUI);
+    cVal.addEventListener('blur',()=>{
+      const u=cUnit?cUnit.value:'KB';
+      let v=parseFloat(cVal.value);
+      const minV=u==='MB'?0.2:200;
+      const maxV=u==='MB'?1000:1024000;
+      if(!isFinite(v)||v<minV) v=minV;
+      if(v>maxV) v=maxV;
+      cVal.value=String(v);
+      updateCompressUI();
+    });
+  }
+  if(cUnit) cUnit.addEventListener('change',syncCustomRange);
+
   const be=$('#btn-export');
   if(be) be.addEventListener('click',()=>{if(state.exportFormat==='jpg') exportJpg(); else exportPdf();});
   const bs=$('#btn-share'); if(bs) bs.addEventListener('click',shareExport);
@@ -2432,6 +2667,7 @@ function init(){
 
   setStep(1,'input');
   updatePagesChip();
+  updateCompressUI();
 }
 function boot(){
   if(window.pdfjsLib){
