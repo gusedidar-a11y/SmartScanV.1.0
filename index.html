@@ -2319,46 +2319,35 @@ body[data-step="2"] .toast-stack, body[data-step="3"] .toast-stack { bottom: cal
      PDF READER + TEXT EDITOR + STABILO
      ============================================================ */
   let pdfjsReady = null;
-  function ensurePdfJs() {
-    if (pdfjsReady) return pdfjsReady;
-    pdfjsReady = new Promise((resolve, reject) => {
-      if (window.pdfjsLib) return resolve(window.pdfjsLib);
-      const urls = [
-        'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
-        'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'
-      ];
-      let i = 0;
-      const tryNext = () => {
-        if (i >= urls.length) return reject(new Error('Gagal memuat PDF.js'));
-        const s = document.createElement('script');
-        s.src = urls[i++];
-        s.onload = () => {
-          if (!window.pdfjsLib) return tryNext();
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-            'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-          resolve(window.pdfjsLib);
-        };
-        s.onerror = tryNext;
-        document.head.appendChild(s);
-      };
-      tryNext();
-    });
-    return pdfjsReady;
-  }
+function ensurePdfJs() {
+  if (pdfjsReady) return pdfjsReady;
+  pdfjsReady = new Promise((resolve, reject) => {
+    if (window.pdfjsLib) return resolve(window.pdfjsLib);
+    const s = document.createElement('script');
+    s.src = 'vendor/pdf.min.js';  // jalur relatif
+    s.onload = () => {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+      resolve(window.pdfjsLib);
+    };
+    s.onerror = () => reject(new Error('Gagal memuat PDF.js'));
+    document.head.appendChild(s);
+  });
+  return pdfjsReady;
+}
 
   let jspdfReady = null;
-  function ensureJsPdf() {
-    if (jspdfReady) return jspdfReady;
-    jspdfReady = new Promise((resolve, reject) => {
-      if (window.jspdf?.jsPDF || window.jsPDF) return resolve(window.jspdf?.jsPDF || window.jsPDF);
-      const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
-      s.onload = () => resolve(window.jspdf?.jsPDF || window.jsPDF);
-      s.onerror = () => reject(new Error('Gagal memuat jsPDF'));
-      document.head.appendChild(s);
-    });
-    return jspdfReady;
-  }
+function ensureJsPdf() {
+  if (jspdfReady) return jspdfReady;
+  jspdfReady = new Promise((resolve, reject) => {
+    if (window.jspdf?.jsPDF || window.jsPDF) return resolve(window.jspdf?.jsPDF || window.jsPDF);
+    const s = document.createElement('script');
+    s.src = 'vendor/jspdf.umd.min.js';
+    s.onload = () => resolve(window.jspdf?.jsPDF || window.jsPDF);
+    s.onerror = () => reject(new Error('Gagal memuat jsPDF'));
+    document.head.appendChild(s);
+  });
+  return jspdfReady;
+}
 
   const PdfReader = (() => {
     let pdfDoc = null;
