@@ -2388,7 +2388,35 @@ html.dark .pdf-badge { color: #c4b5fd; }
       size = Number(b.dataset.size);
     }));
 
-    canvas.addEventListener('pointerdown', (e) => {
+   canvas.addEventListener('pointerdown', (e) => {
+  if (tool === 'text') {
+    const pt = EditorZoom.screenToCanvas(e.clientX, e.clientY);
+    const input = document.createElement('input');
+    input.className = 'editor-text-input';
+    input.type = 'text';
+    input.placeholder = 'Ketik teks...';
+    input.style.left = e.clientX + 'px';
+    input.style.top = e.clientY + 'px';
+    input.style.color = color;
+    document.body.appendChild(input);
+    input.focus();
+    const commit = () => {
+      const val = input.value.trim();
+      if (val) {
+        ctx.fillStyle = color;
+        ctx.font = `${14 + size * 2}px sans-serif`;
+        ctx.textBaseline = 'top';
+        ctx.fillText(val, pt.x, pt.y);
+      }
+      input.remove();
+    };
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') commit();
+      else if (ev.key === 'Escape') input.remove();
+    });
+    input.addEventListener('blur', commit);
+    return;
+  }
       if (tool === 'text') return;
       drawing = true;
       const pt = EditorZoom.screenToCanvas(e.clientX, e.clientY);
@@ -2528,537 +2556,540 @@ html.dark .pdf-badge { color: #c4b5fd; }
     return jspdfReady;
   }
 
-  const PdfReader = (() => {
-    let pdfDoc = null;
-    let file = null;
-    let pages = [];
-    let modal = null;
-    let currentPage = 1;
-    let totalPages = 0;
-    let renderScale = 1.5;
-let hlMode = false;
-let hlColor = '#facc15';
-let hlDragging = false;
-let hlPageObj = null;
-let hlStart = null;
+const PdfReader = (() => {
+  let pdfDoc = null;
+  let pdfjsLibRef = null;
+  let file = null;
+  let pages = [];
+  let modal = null;
+  let currentPage = 1;
+  let totalPages = 0;
+  let renderScale = 1.5;
 
-    async function open(fileInput) {
-      if (!fileInput) return;
-      file = fileInput;
-      try {
-        const pdfjsLib = await ensurePdfJs();
-        const arrayBuffer = await file.arrayBuffer();
-        const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
-        pdfDoc = await loadingTask.promise;
-        totalPages = pdfDoc.numPages;
-        buildModal();
-        await renderAllPages();
-      } catch (err) {
-        console.error(err);
-        toast('Gagal membuka PDF: ' + err.message, 'error');
-      }
+  // Stabilo state
+  let hlMode = false;
+  let hlColor = '#facc15';
+  let hlDragging = false;
+  let hlPageObj = null;
+  let hlStart = null;
+
+  async function open(fileInput) {
+    if (!fileInput) return;
+    file = fileInput;
+    try {
+      const pdfjsLib = await ensurePdfJs();
+      pdfjsLibRef = pdfjsLib;
+      const arrayBuffer = await file.arrayBuffer();
+      const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+      pdfDoc = await loadingTask.promise;
+      totalPages = pdfDoc.numPages;
+      buildModal();
+      await renderAllPages();
+    } catch (err) {
+      console.error(err);
+      toast('Gagal membuka PDF: ' + err.message, 'error');
     }
-
-    function buildModal() {
-      if (modal) modal.remove();
-      modal = document.createElement('div');
-      modal.className = 'pdf-reader';
-      modal.innerHTML = `
-        <div class="pdf-reader-top">
-          <button class="reader-btn" data-close aria-label="Tutup">
-            <svg class="ic" width="18" height="18"><use href="#i-back"></use></svg>
-          </button>
-          <div class="pdf-reader-title">
-            <strong id="pdf-file-name"></strong>
-            <span id="pdf-file-info"></span>
-          </div>
-          <div class="reader-zoom">
-            <button class="reader-btn" data-zoom="out" aria-label="Perkecil">−</button>
-            <span id="pdf-zoom-label">150%</span>
-            <button class="reader-btn" data-zoom="in" aria-label="Perbesar">+</button>
-          </div>
-        </div>
-
-<div class="pdf-reader-tools" id="pdf-reader-tools">
-  <button type="button" class="pdf-tool-btn" data-tool="highlight">
-    <svg class="ic"><use href="#i-highlight"></use></svg>
-    <span>Stabilo</span>
-  </button>
-  <button type="button" class="pdf-tool-btn" data-tool="clear-hl">
-    <svg class="ic"><use href="#i-reset"></use></svg>
-    <span>Hapus Stabilo</span>
-  </button>
-  <span class="pdf-tool-sep"></span>
-  <span class="opt-label">Warna</span>
-  <button type="button" class="pdf-color-btn is-active" style="background:#facc15" data-hl-color="#facc15"></button>
-  <button type="button" class="pdf-color-btn" style="background:#86efac" data-hl-color="#86efac"></button>
-  <button type="button" class="pdf-color-btn" style="background:#93c5fd" data-hl-color="#93c5fd"></button>
-  <button type="button" class="pdf-color-btn" style="background:#fda4af" data-hl-color="#fda4af"></button>
-</div>
-
-        <div class="pdf-reader-body" id="pdf-reader-body">
-          <div class="pdf-loading">
-            <div class="spinner"></div>
-            <span>Memuat halaman PDF...</span>
-          </div>
-        </div>
-        <div class="pdf-reader-nav">
-          <button data-nav="prev" disabled>‹ Sebelumnya</button>
-          <span class="pdf-page-info" id="pdf-page-info">1 / 1</span>
-          <button data-nav="next" disabled>Berikutnya ›</button>
-          <button class="pdf-save-btn" data-save>
-            <svg class="ic" width="14" height="14"><use href="#i-download"></use></svg>
-            Simpan PDF
-          </button>
-        </div>`;
-      document.body.appendChild(modal);
-
-      $('pdf-file-name').textContent = file.name;
-      $('pdf-file-info').textContent = `${totalPages} halaman`;
-
-      qs('[data-close]', modal).addEventListener('click', close);
-      qs('[data-save]', modal).addEventListener('click', saveEditedPdf);
-      qs('[data-nav="prev"]', modal).addEventListener('click', () => goToPage(currentPage - 1));
-      qs('[data-nav="next"]', modal).addEventListener('click', () => goToPage(currentPage + 1));
-      qs('[data-zoom="in"]', modal).addEventListener('click', () => setZoom(renderScale + 0.25));
-      qs('[data-zoom="out"]', modal).addEventListener('click', () => setZoom(renderScale - 0.25));
-/* --- Stabilo toolbar wiring --- */
-const hlBtn = qs('[data-tool="highlight"]', modal);
-const clearBtn = qs('[data-tool="clear-hl"]', modal);
-const colorBtns = qsa('[data-hl-color]', modal);
-
-hlBtn.addEventListener('click', () => {
-  hlMode = !hlMode;
-  hlBtn.classList.toggle('is-active', hlMode);
-  document.querySelectorAll('.pdf-page-wrap').forEach(w => {
-    w.classList.toggle('is-highlight-mode', hlMode);
-  });
-  // Sembunyikan layer teks saat mode stabilo agar tidak mengganggu
-  document.querySelectorAll('.pdf-text-layer').forEach(l => {
-    l.style.pointerEvents = hlMode ? 'none' : '';
-  });
-  if (hlMode) {
-    detectLinesForAllPages();
-    toast('Mode stabilo aktif — seret di atas baris teks', 'info');
-  } else {
-    document.querySelectorAll('.pdf-snap-badge').forEach(b => b.remove());
   }
-});
 
-clearBtn.addEventListener('click', () => {
-  if (!pages.length) return;
-  pages.forEach(p => {
-    p.ctx.drawImage(p.canvas, 0, 0); // no-op
-    // Redraw original by re-rendering? Simpler: clear via re-render
-  });
-  // Re-render semua halaman tanpa edit teks (edit teks tetap dipertahankan? 
-  // Untuk kesederhanaan: hapus stabilo dengan re-render lalu pulihkan edit teks)
-  rerenderPagesPreservingEdits();
-  toast('Stabilo dihapus', 'info');
-});
+  function buildModal() {
+    if (modal) modal.remove();
+    modal = document.createElement('div');
+    modal.className = 'pdf-reader';
+    modal.innerHTML = `
+      <div class="pdf-reader-top">
+        <button class="reader-btn" data-close aria-label="Tutup">
+          <svg class="ic" width="18" height="18"><use href="#i-back"></use></svg>
+        </button>
+        <div class="pdf-reader-title">
+          <strong id="pdf-file-name"></strong>
+          <span id="pdf-file-info"></span>
+        </div>
+        <div class="reader-zoom">
+          <button class="reader-btn" data-zoom="out" aria-label="Perkecil">−</button>
+          <span id="pdf-zoom-label">150%</span>
+          <button class="reader-btn" data-zoom="in" aria-label="Perbesar">+</button>
+        </div>
+      </div>
+      <div class="pdf-reader-tools" id="pdf-reader-tools">
+        <button type="button" class="pdf-tool-btn" data-tool="highlight">
+          <svg class="ic"><use href="#i-highlight"></use></svg>
+          <span>Stabilo</span>
+        </button>
+        <button type="button" class="pdf-tool-btn" data-tool="clear-hl">
+          <svg class="ic"><use href="#i-reset"></use></svg>
+          <span>Hapus Stabilo</span>
+        </button>
+        <span class="pdf-tool-sep"></span>
+        <span class="opt-label">Warna</span>
+        <button type="button" class="pdf-color-btn is-active" style="background:#facc15" data-hl-color="#facc15"></button>
+        <button type="button" class="pdf-color-btn" style="background:#86efac" data-hl-color="#86efac"></button>
+        <button type="button" class="pdf-color-btn" style="background:#93c5fd" data-hl-color="#93c5fd"></button>
+        <button type="button" class="pdf-color-btn" style="background:#fda4af" data-hl-color="#fda4af"></button>
+      </div>
+      <div class="pdf-reader-body" id="pdf-reader-body">
+        <div class="pdf-loading">
+          <div class="spinner"></div>
+          <span>Memuat halaman PDF...</span>
+        </div>
+      </div>
+      <div class="pdf-reader-nav">
+        <button data-nav="prev" disabled>‹ Sebelumnya</button>
+        <span class="pdf-page-info" id="pdf-page-info">1 / 1</span>
+        <button data-nav="next" disabled>Berikutnya ›</button>
+        <button class="pdf-save-btn" data-save>
+          <svg class="ic" width="14" height="14"><use href="#i-download"></use></svg>
+          Simpan PDF
+        </button>
+      </div>`;
+    document.body.appendChild(modal);
 
-colorBtns.forEach(b => b.addEventListener('click', () => {
-  colorBtns.forEach(x => x.classList.remove('is-active'));
-  b.classList.add('is-active');
-  hlColor = b.dataset.hlColor;
-}));
-    }
-function detectLinesForAllPages() {
-  pages.forEach(p => {
-    const lines = HighlightAligner.detectLines(p.ctx, p.canvas);
-    p.lines = lines;
-    // Hapus badge lama
-    qs('.pdf-snap-badge', p.wrapEl)?.remove();
-    const badge = document.createElement('div');
-    badge.className = 'pdf-snap-badge';
-    badge.textContent = lines.length > 0
-      ? `✦ ${lines.length} baris teks terdeteksi`
-      : 'Baris tidak terdeteksi — stabilo bebas';
-    p.wrapEl.appendChild(badge);
-    // Pasang guide
-    if (!p.guideEl) {
-      const guide = document.createElement('div');
-      guide.className = 'pdf-hl-guide';
-      p.wrapEl.appendChild(guide);
-      p.guideEl = guide;
-    }
-    // Pasang pointer handler sekali saja
-    if (!p.hlAttached) {
-      attachHighlightHandler(p);
-      p.hlAttached = true;
-    }
-  });
-}
+    $('pdf-file-name').textContent = file.name;
+    $('pdf-file-info').textContent = `${totalPages} halaman`;
 
-async function rerenderPagesPreservingEdits() {
-  const editsBackup = pages.map(p => Array.from(p.edits.entries()));
-  const textBackup = pages.map(p => p.textItems.map(t => ({
-    edited: t.edited, newText: t.newText
-  })));
-  await renderAllPages();
-  // Pulihkan edit teks
-  pages.forEach((p, i) => {
-    (editsBackup[i] || []).forEach(([idx, text]) => {
-      const div = p.textLayer.querySelector(`[data-idx="${idx}"]`);
-      const item = p.textItems[idx];
-      if (div && item) {
-        item.edited = true;
-        item.newText = text;
-        p.edits.set(idx, text);
-        p.ctx.fillStyle = '#ffffff';
-        p.ctx.fillRect(item.x - 1, item.y - 1, item.w + 2, item.h + 2);
-        p.ctx.fillStyle = '#000';
-        p.ctx.font = `${item.fontWeight || 400} ${item.fontSize || 12}px ${item.fontFamily || 'sans-serif'}`;
-        p.ctx.textBaseline = 'top';
-        p.ctx.fillText(text, item.x, item.y);
-        div.dataset.original = text;
-        div.textContent = text;
+    qs('[data-close]', modal).addEventListener('click', close);
+    qs('[data-save]', modal).addEventListener('click', saveEditedPdf);
+    qs('[data-nav="prev"]', modal).addEventListener('click', () => goToPage(currentPage - 1));
+    qs('[data-nav="next"]', modal).addEventListener('click', () => goToPage(currentPage + 1));
+    qs('[data-zoom="in"]', modal).addEventListener('click', () => setZoom(renderScale + 0.25));
+    qs('[data-zoom="out"]', modal).addEventListener('click', () => setZoom(renderScale - 0.25));
+
+    /* --- Stabilo toolbar wiring --- */
+    const hlBtn = qs('[data-tool="highlight"]', modal);
+    const clearBtn = qs('[data-tool="clear-hl"]', modal);
+    const colorBtns = qsa('[data-hl-color]', modal);
+
+    hlBtn.addEventListener('click', () => {
+      hlMode = !hlMode;
+      hlBtn.classList.toggle('is-active', hlMode);
+      document.querySelectorAll('.pdf-page-wrap').forEach(w => {
+        w.classList.toggle('is-highlight-mode', hlMode);
+      });
+      document.querySelectorAll('.pdf-text-layer').forEach(l => {
+        l.style.pointerEvents = hlMode ? 'none' : '';
+      });
+      if (hlMode) {
+        detectLinesForAllPages();
+        toast('Mode stabilo aktif — seret di atas baris teks', 'info');
+      } else {
+        document.querySelectorAll('.pdf-snap-badge').forEach(b => b.remove());
+        document.querySelectorAll('.pdf-hl-guide').forEach(g => g.classList.remove('is-on'));
       }
     });
-  });
-  // Re-attach stabilo mode bila masih aktif
-  if (hlMode) detectLinesForAllPages();
-}
 
-function attachHighlightHandler(pageObj) {
-  const wrap = pageObj.wrapEl;
-  const guide = pageObj.guideEl;
+    clearBtn.addEventListener('click', () => {
+      if (!pages.length) return;
+      rerenderPagesPreservingEdits();
+      toast('Stabilo dihapus', 'info');
+    });
 
-  wrap.addEventListener('pointerdown', (e) => {
-    if (!hlMode) return;
-    // Jangan mulai di toolbar / badge / input
-    if (e.target.closest('.pdf-tool-btn, .pdf-snap-badge, .pdf-text-input, .pdf-edit-toolbar')) return;
-    hlDragging = true;
-    hlPageObj = pageObj;
-    const rect = wrap.getBoundingClientRect();
-    hlStart = {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top
-    };
-    wrap.setPointerCapture?.(e.pointerId);
-    e.preventDefault();
-  });
+    colorBtns.forEach(b => b.addEventListener('click', () => {
+      colorBtns.forEach(x => x.classList.remove('is-active'));
+      b.classList.add('is-active');
+      hlColor = b.dataset.hlColor;
+    }));
+  }
 
-  wrap.addEventListener('pointermove', (e) => {
-    if (!hlDragging || hlPageObj !== pageObj) return;
-    const rect = wrap.getBoundingClientRect();
-    const pt = {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top
-    };
-    // pt is in CSS pixels; canvas pixel coords need scale factor
-    const scaleX = pageObj.canvas.width / rect.width;
-    const scaleY = pageObj.canvas.height / rect.height;
-    const cx = pt.x * scaleX;
-    const cy = pt.y * scaleY;
-    const startCx = hlStart.x * scaleX;
+  async function renderAllPages() {
+    const body = $('pdf-reader-body');
+    body.innerHTML = '';
+    pages = [];
+    const pdfjsLib = pdfjsLibRef;
 
-    const line = HighlightAligner.snapToLine(cx, cy);
-    if (line) {
-      const r = HighlightAligner.rectForLine(line, startCx, cx);
-      if (r) {
-        // Convert back to CSS pixels for guide
-        guide.style.left = (r.x / scaleX) + 'px';
-        guide.style.top = (r.y / scaleY) + 'px';
-        guide.style.width = (r.w / scaleX) + 'px';
-        guide.style.height = (r.h / scaleY) + 'px';
-        guide.classList.add('is-on');
-      }
-    } else {
-      guide.classList.remove('is-on');
-    }
-  });
+    for (let i = 1; i <= totalPages; i++) {
+      const page = await pdfDoc.getPage(i);
+      const viewport = page.getViewport({ scale: renderScale });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext('2d');
+      const wrap = document.createElement('div');
+      wrap.className = 'pdf-page-wrap';
+      wrap.dataset.pageNum = i;
 
-  const endHl = (e) => {
-    if (!hlDragging || hlPageObj !== pageObj) return;
-    hlDragging = false;
-    guide.classList.remove('is-on');
-    const rect = wrap.getBoundingClientRect();
-    const scaleX = pageObj.canvas.width / rect.width;
-    const scaleY = pageObj.canvas.height / rect.height;
-    const endX = (e.clientX - rect.left) * scaleX;
-    const endY = (e.clientY - rect.top) * scaleY;
-    const startX = hlStart.x * scaleX;
+      const label = document.createElement('div');
+      label.className = 'pdf-page-label';
+      label.textContent = `Halaman ${i}`;
+      wrap.appendChild(label);
+      wrap.appendChild(canvas);
 
-    const line = HighlightAligner.snapToLine(endX, endY);
-    if (line) {
-      const r = HighlightAligner.rectForLine(line, startX, endX);
-      if (r) {
-        pageObj.ctx.save();
-        pageObj.ctx.globalAlpha = 0.4;
-        pageObj.ctx.fillStyle = hlColor;
-        pageObj.ctx.fillRect(r.x, r.y, r.w, r.h);
-        pageObj.ctx.restore();
-        toast('Stabilo diterapkan sejajar baris', 'success');
-      }
-    } else {
-      toast('Baris tidak terdeteksi — stabilo dilewati', 'warning');
-    }
-    hlStart = null;
-    hlPageObj = null;
-  };
-  wrap.addEventListener('pointerup', endHl);
-  wrap.addEventListener('pointercancel', endHl);
-}
-    async function renderAllPages() {
-      const body = $('pdf-reader-body');
-      body.innerHTML = '';
-      pages = [];
-      for (let i = 1; i <= totalPages; i++) {
-        const page = await pdfDoc.getPage(i);
-        const viewport = page.getViewport({ scale: renderScale });
-        const canvas = document.createElement('canvas');
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        const ctx = canvas.getContext('2d');
-        const wrap = document.createElement('div');
-        wrap.className = 'pdf-page-wrap';
-        wrap.dataset.pageNum = i;
+      await page.render({ canvasContext: ctx, viewport }).promise;
 
-        const label = document.createElement('div');
-        label.className = 'pdf-page-label';
-        label.textContent = `Halaman ${i}`;
-        wrap.appendChild(label);
-        wrap.appendChild(canvas);
-
-        await page.render({ canvasContext: ctx, viewport }).promise;
-
-        const textContent = await page.getTextContent();
-        const textItems = textContent.items
-          .filter(it => it.str && it.str.trim())
-          .map(it => {
-            const tx = pdfjsLib.Util.transform(viewport.transform, it.transform);
-            const fontSize = Math.hypot(tx[0], tx[1]);
-            return {
-              str: it.str,
-              x: tx[4],
-              y: tx[5] - fontSize,
-              w: it.width * renderScale,
-              h: fontSize * 1.2,
-              fontSize,
-              fontFamily: 'sans-serif',
-              color: '#000000'
-            };
-          });
-        textItems.forEach(t => {
-          if (!t.w) t.w = t.str.length * t.fontSize * 0.55;
+      const textContent = await page.getTextContent();
+      const textItems = textContent.items
+        .filter(it => it.str && it.str.trim())
+        .map(it => {
+          const tx = pdfjsLib.Util.transform(viewport.transform, it.transform);
+          const fontSize = Math.hypot(tx[0], tx[1]);
+          return {
+            str: it.str,
+            x: tx[4],
+            y: tx[5] - fontSize,
+            w: it.width * renderScale,
+            h: fontSize * 1.2,
+            fontSize,
+            fontFamily: 'sans-serif',
+            color: '#000000'
+          };
         });
+      textItems.forEach(t => {
+        if (!t.w) t.w = t.str.length * t.fontSize * 0.55;
+      });
 
-        const textLayer = document.createElement('div');
-        textLayer.className = 'pdf-text-layer';
-        textLayer.style.position = 'absolute';
-        textLayer.style.inset = '0';
-        textLayer.style.pointerEvents = 'none';
-        textItems.forEach((t, idx) => {
-          const div = document.createElement('div');
-          div.className = 'pdf-text-item';
-          div.textContent = t.str;
-          div.dataset.original = t.str;
-          div.dataset.idx = idx;
-          div.dataset.pageNum = i;
-          div.style.position = 'absolute';
-          div.style.left = t.x + 'px';
-          div.style.top = t.y + 'px';
-          div.style.width = Math.max(20, t.w) + 'px';
-          div.style.height = Math.max(14, t.h) + 'px';
-          div.style.fontSize = t.fontSize + 'px';
-          div.style.fontFamily = t.fontFamily;
-          div.style.color = 'transparent';
-          div.style.pointerEvents = 'auto';
-          div.style.cursor = 'text';
-          div.style.borderRadius = '3px';
-          div.style.transition = 'background 0.12s, outline 0.12s';
-          div.style.outline = '1.5px solid transparent';
-          textLayer.appendChild(div);
-        });
-        wrap.appendChild(textLayer);
+      const textLayer = document.createElement('div');
+      textLayer.className = 'pdf-text-layer';
+      textLayer.style.position = 'absolute';
+      textLayer.style.inset = '0';
+      textLayer.style.pointerEvents = 'none';
+      textItems.forEach((t, idx) => {
+        const div = document.createElement('div');
+        div.className = 'pdf-text-item';
+        div.textContent = t.str;
+        div.dataset.original = t.str;
+        div.dataset.idx = idx;
+        div.dataset.pageNum = i;
+        div.style.position = 'absolute';
+        div.style.left = t.x + 'px';
+        div.style.top = t.y + 'px';
+        div.style.width = Math.max(20, t.w) + 'px';
+        div.style.height = Math.max(14, t.h) + 'px';
+        div.style.fontSize = t.fontSize + 'px';
+        div.style.fontFamily = t.fontFamily;
+        div.style.color = 'transparent';
+        div.style.pointerEvents = 'auto';
+        div.style.cursor = 'text';
+        div.style.borderRadius = '3px';
+        div.style.transition = 'background 0.12s, outline 0.12s';
+        div.style.outline = '1.5px solid transparent';
+        textLayer.appendChild(div);
+      });
+      wrap.appendChild(textLayer);
 
-        body.appendChild(wrap);
+      body.appendChild(wrap);
 
-pages.push({
-  pageNum: i,
-  canvas,
-  ctx,
-  wrapEl: wrap,
-  textLayer,
-  textItems,
-  edits: new Map(),
-  lines: [],
-  guideEl: null,
-  hlAttached: false
-});
-      }
-      updateNav();
-      attachTextEditHandlers();
-    }
-
-    function attachTextEditHandlers() {
-      pages.forEach(p => {
-        p.textLayer.querySelectorAll('.pdf-text-item').forEach(div => {
-          div.addEventListener('click', (e) => {
-            e.stopPropagation();
-            startInlineEdit(div, p);
-          });
-        });
+      pages.push({
+        pageNum: i,
+        canvas,
+        ctx,
+        wrapEl: wrap,
+        textLayer,
+        textItems,
+        edits: new Map(),
+        lines: [],
+        guideEl: null,
+        hlAttached: false
       });
     }
+    updateNav();
+    attachTextEditHandlers();
+    if (hlMode) detectLinesForAllPages();
+  }
 
-    function startInlineEdit(div, pageObj) {
-      if (div.classList.contains('is-editing')) return;
-      div.classList.add('is-editing');
+  function attachTextEditHandlers() {
+    pages.forEach(p => {
+      p.textLayer.querySelectorAll('.pdf-text-item').forEach(div => {
+        div.addEventListener('click', (e) => {
+          if (hlMode) return; // jangan edit teks saat mode stabilo
+          e.stopPropagation();
+          startInlineEdit(div, p);
+        });
+      });
+    });
+  }
 
-      const rect = div.getBoundingClientRect();
-      const wrapRect = pageObj.wrapEl.getBoundingClientRect();
-      const left = rect.left - wrapRect.left;
-      const top = rect.top - wrapRect.top;
+  function startInlineEdit(div, pageObj) {
+    if (div.classList.contains('is-editing')) return;
+    div.classList.add('is-editing');
 
-      const input = document.createElement('input');
-      input.className = 'pdf-text-input';
-      input.value = div.dataset.original;
-      input.style.position = 'absolute';
-      input.style.left = left + 'px';
-      input.style.top = top + 'px';
-      input.style.width = Math.max(160, rect.width + 40) + 'px';
-      input.style.fontSize = Math.max(14, parseFloat(div.style.fontSize)) + 'px';
-      input.style.zIndex = '10';
-      pageObj.wrapEl.appendChild(input);
-      input.focus();
-      input.select();
+    const rect = div.getBoundingClientRect();
+    const wrapRect = pageObj.wrapEl.getBoundingClientRect();
+    const left = rect.left - wrapRect.left;
+    const top = rect.top - wrapRect.top;
 
-      const toolbar = document.createElement('div');
-      toolbar.className = 'pdf-edit-toolbar';
-      toolbar.style.position = 'absolute';
-      toolbar.style.left = left + 'px';
-      toolbar.style.top = (top + rect.height + 4) + 'px';
-      toolbar.style.zIndex = '11';
-      toolbar.innerHTML = `
-        <button type="button" data-act="apply" class="is-primary">Terapkan</button>
-        <button type="button" data-act="cancel">Batal</button>`;
-      pageObj.wrapEl.appendChild(toolbar);
+    const input = document.createElement('input');
+    input.className = 'pdf-text-input';
+    input.value = div.dataset.original;
+    input.style.position = 'absolute';
+    input.style.left = left + 'px';
+    input.style.top = top + 'px';
+    input.style.width = Math.max(160, rect.width + 40) + 'px';
+    input.style.fontSize = Math.max(14, parseFloat(div.style.fontSize)) + 'px';
+    input.style.zIndex = '10';
+    pageObj.wrapEl.appendChild(input);
+    input.focus();
+    input.select();
 
-      const cleanup = () => {
-        div.classList.remove('is-editing');
-        input.remove();
-        toolbar.remove();
-      };
+    const toolbar = document.createElement('div');
+    toolbar.className = 'pdf-edit-toolbar';
+    toolbar.style.position = 'absolute';
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = (top + rect.height + 4) + 'px';
+    toolbar.style.zIndex = '11';
+    toolbar.innerHTML = `
+      <button type="button" data-act="apply" class="is-primary">Terapkan</button>
+      <button type="button" data-act="cancel">Batal</button>`;
+    pageObj.wrapEl.appendChild(toolbar);
 
-      const apply = () => {
-        const newText = input.value.trim();
-        if (newText && newText !== div.dataset.original) {
-          const idx = parseInt(div.dataset.idx, 10);
-          const item = pageObj.textItems[idx];
-          item.newText = newText;
+    const cleanup = () => {
+      div.classList.remove('is-editing');
+      input.remove();
+      toolbar.remove();
+    };
+
+    const apply = () => {
+      const newText = input.value.trim();
+      if (newText && newText !== div.dataset.original) {
+        const idx = parseInt(div.dataset.idx, 10);
+        const item = pageObj.textItems[idx];
+        item.newText = newText;
+        item.edited = true;
+        pageObj.edits.set(idx, newText);
+        const ctx = pageObj.ctx;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(item.x - 1, item.y - 1, item.w + 2, item.h + 2);
+        ctx.fillStyle = item.color || '#000000';
+        ctx.font = `${item.fontWeight || 400} ${item.fontSize || 12}px ${item.fontFamily || 'sans-serif'}`;
+        ctx.textBaseline = 'top';
+        ctx.fillText(newText, item.x, item.y);
+        div.dataset.original = newText;
+        div.textContent = newText;
+      }
+      cleanup();
+    };
+
+    toolbar.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.act === 'apply') apply();
+      else cleanup();
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') apply();
+      else if (e.key === 'Escape') cleanup();
+    });
+  }
+
+  /* --- Stabilo helpers --- */
+  function detectLinesForAllPages() {
+    pages.forEach(p => {
+      const lines = HighlightAligner.detectLines(p.ctx, p.canvas);
+      p.lines = lines;
+      qs('.pdf-snap-badge', p.wrapEl)?.remove();
+      const badge = document.createElement('div');
+      badge.className = 'pdf-snap-badge';
+      badge.textContent = lines.length > 0
+        ? `✦ ${lines.length} baris teks terdeteksi`
+        : 'Baris tidak terdeteksi — stabilo bebas';
+      p.wrapEl.appendChild(badge);
+      if (!p.guideEl) {
+        const guide = document.createElement('div');
+        guide.className = 'pdf-hl-guide';
+        p.wrapEl.appendChild(guide);
+        p.guideEl = guide;
+      }
+      if (!p.hlAttached) {
+        attachHighlightHandler(p);
+        p.hlAttached = true;
+      }
+    });
+  }
+
+  async function rerenderPagesPreservingEdits() {
+    const editsBackup = pages.map(p => Array.from(p.edits.entries()));
+    await renderAllPages();
+    pages.forEach((p, i) => {
+      (editsBackup[i] || []).forEach(([idx, text]) => {
+        const div = p.textLayer.querySelector(`[data-idx="${idx}"]`);
+        const item = p.textItems[idx];
+        if (div && item) {
           item.edited = true;
-          pageObj.edits.set(idx, newText);
-          const ctx = pageObj.ctx;
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(item.x - 1, item.y - 1, item.w + 2, item.h + 2);
-          ctx.fillStyle = item.color || '#000000';
-          ctx.font = `${item.fontWeight || 400} ${item.fontSize || 12}px ${item.fontFamily || 'sans-serif'}`;
-          ctx.textBaseline = 'top';
-          ctx.fillText(newText, item.x, item.y);
-          div.dataset.original = newText;
-          div.textContent = newText;
+          item.newText = text;
+          p.edits.set(idx, text);
+          p.ctx.fillStyle = '#ffffff';
+          p.ctx.fillRect(item.x - 1, item.y - 1, item.w + 2, item.h + 2);
+          p.ctx.fillStyle = '#000';
+          p.ctx.font = `${item.fontWeight || 400} ${item.fontSize || 12}px ${item.fontFamily || 'sans-serif'}`;
+          p.ctx.textBaseline = 'top';
+          p.ctx.fillText(text, item.x, item.y);
+          div.dataset.original = text;
+          div.textContent = text;
         }
-        cleanup();
+      });
+    });
+    if (hlMode) detectLinesForAllPages();
+  }
+
+  function attachHighlightHandler(pageObj) {
+    const wrap = pageObj.wrapEl;
+
+    wrap.addEventListener('pointerdown', (e) => {
+      if (!hlMode) return;
+      if (e.target.closest('.pdf-tool-btn, .pdf-snap-badge, .pdf-text-input, .pdf-edit-toolbar, .pdf-hl-guide')) return;
+      hlDragging = true;
+      hlPageObj = pageObj;
+      const rect = wrap.getBoundingClientRect();
+      hlStart = {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
       };
+      wrap.setPointerCapture?.(e.pointerId);
+      e.preventDefault();
+    });
 
-      toolbar.addEventListener('click', (e) => {
-        const btn = e.target.closest('button');
-        if (!btn) return;
-        if (btn.dataset.act === 'apply') apply();
-        else cleanup();
-      });
-      input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') apply();
-        else if (e.key === 'Escape') cleanup();
-      });
-    }
+    wrap.addEventListener('pointermove', (e) => {
+      if (!hlDragging || hlPageObj !== pageObj) return;
+      const rect = wrap.getBoundingClientRect();
+      const pt = {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+      const scaleX = pageObj.canvas.width / rect.width;
+      const scaleY = pageObj.canvas.height / rect.height;
+      const cx = pt.x * scaleX;
+      const cy = pt.y * scaleY;
+      const startCx = hlStart.x * scaleX;
 
-    function goToPage(n) {
-      if (n < 1 || n > totalPages) return;
-      currentPage = n;
-      const target = pages.find(p => p.pageNum === n);
-      if (target) {
-        target.wrapEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const line = HighlightAligner.snapToLine(cx, cy);
+      const guide = pageObj.guideEl;
+      if (line) {
+        const r = HighlightAligner.rectForLine(line, startCx, cx);
+        if (r && guide) {
+          guide.style.left = (r.x / scaleX) + 'px';
+          guide.style.top = (r.y / scaleY) + 'px';
+          guide.style.width = (r.w / scaleX) + 'px';
+          guide.style.height = (r.h / scaleY) + 'px';
+          guide.classList.add('is-on');
+        }
+      } else if (guide) {
+        guide.classList.remove('is-on');
       }
-      updateNav();
-    }
+    });
 
-    function updateNav() {
-      if (!modal) return;
-      const info = $('pdf-page-info');
-      if (info) info.textContent = `${currentPage} / ${totalPages}`;
-      qs('[data-nav="prev"]', modal).disabled = currentPage <= 1;
-      qs('[data-nav="next"]', modal).disabled = currentPage >= totalPages;
-    }
+    const endHl = (e) => {
+      if (!hlDragging || hlPageObj !== pageObj) return;
+      hlDragging = false;
+      const guide = pageObj.guideEl;
+      if (guide) guide.classList.remove('is-on');
+      const rect = wrap.getBoundingClientRect();
+      const scaleX = pageObj.canvas.width / rect.width;
+      const scaleY = pageObj.canvas.height / rect.height;
+      const endX = (e.clientX - rect.left) * scaleX;
+      const endY = (e.clientY - rect.top) * scaleY;
+      const startX = hlStart.x * scaleX;
 
-    async function setZoom(newScale) {
-      renderScale = Math.max(0.5, Math.min(3, newScale));
-      if (modal) $('pdf-zoom-label').textContent = Math.round(renderScale * 100) + '%';
-      const editsBackup = pages.map(p => Array.from(p.edits.entries()));
-      await renderAllPages();
-      pages.forEach((p, i) => {
-        const backup = editsBackup[i] || [];
-        backup.forEach(([idx, text]) => {
-          const div = p.textLayer.querySelector(`[data-idx="${idx}"]`);
-          if (div) {
-            const item = p.textItems[idx];
-            item.newText = text;
-            item.edited = true;
-            p.edits.set(idx, text);
-            p.ctx.fillStyle = '#ffffff';
-            p.ctx.fillRect(item.x - 1, item.y - 1, item.w + 2, item.h + 2);
-            p.ctx.fillStyle = '#000';
-            p.ctx.font = `${item.fontWeight || 400} ${item.fontSize || 12}px ${item.fontFamily || 'sans-serif'}`;
-            p.ctx.textBaseline = 'top';
-            p.ctx.fillText(text, item.x, item.y);
-            div.dataset.original = text;
-            div.textContent = text;
-          }
-        });
+      const line = HighlightAligner.snapToLine(endX, endY);
+      if (line) {
+        const r = HighlightAligner.rectForLine(line, startX, endX);
+        if (r) {
+          pageObj.ctx.save();
+          pageObj.ctx.globalAlpha = 0.4;
+          pageObj.ctx.fillStyle = hlColor;
+          pageObj.ctx.fillRect(r.x, r.y, r.w, r.h);
+          pageObj.ctx.restore();
+          toast('Stabilo diterapkan sejajar baris', 'success');
+        }
+      } else {
+        toast('Baris tidak terdeteksi — stabilo dilewati', 'warning');
+      }
+      hlStart = null;
+      hlPageObj = null;
+    };
+    wrap.addEventListener('pointerup', endHl);
+    wrap.addEventListener('pointercancel', endHl);
+  }
+
+  function goToPage(n) {
+    if (n < 1 || n > totalPages) return;
+    currentPage = n;
+    const target = pages.find(p => p.pageNum === n);
+    if (target) {
+      target.wrapEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    updateNav();
+  }
+
+  function updateNav() {
+    if (!modal) return;
+    const info = $('pdf-page-info');
+    if (info) info.textContent = `${currentPage} / ${totalPages}`;
+    qs('[data-nav="prev"]', modal).disabled = currentPage <= 1;
+    qs('[data-nav="next"]', modal).disabled = currentPage >= totalPages;
+  }
+
+  async function setZoom(newScale) {
+    renderScale = Math.max(0.5, Math.min(3, newScale));
+    if (modal) $('pdf-zoom-label').textContent = Math.round(renderScale * 100) + '%';
+    const editsBackup = pages.map(p => Array.from(p.edits.entries()));
+    await renderAllPages();
+    pages.forEach((p, i) => {
+      const backup = editsBackup[i] || [];
+      backup.forEach(([idx, text]) => {
+        const div = p.textLayer.querySelector(`[data-idx="${idx}"]`);
+        if (div) {
+          const item = p.textItems[idx];
+          item.newText = text;
+          item.edited = true;
+          p.edits.set(idx, text);
+          p.ctx.fillStyle = '#ffffff';
+          p.ctx.fillRect(item.x - 1, item.y - 1, item.w + 2, item.h + 2);
+          p.ctx.fillStyle = '#000';
+          p.ctx.font = `${item.fontWeight || 400} ${item.fontSize || 12}px ${item.fontFamily || 'sans-serif'}`;
+          p.ctx.textBaseline = 'top';
+          p.ctx.fillText(text, item.x, item.y);
+          div.dataset.original = text;
+          div.textContent = text;
+        }
       });
+    });
+    if (hlMode) detectLinesForAllPages();
+  }
+
+  async function saveEditedPdf() {
+    try {
+      const JsPDFCtor = await ensureJsPdf();
+      const pdf = new JsPDFCtor({ unit: 'pt', format: 'a4' });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+
+      pages.forEach((p, idx) => {
+        if (idx > 0) pdf.addPage();
+        const imgData = p.canvas.toDataURL('image/jpeg', 0.9);
+        const ratio = Math.min(pageW / p.canvas.width, pageH / p.canvas.height);
+        const w = p.canvas.width * ratio;
+        const h = p.canvas.height * ratio;
+        const x = (pageW - w) / 2;
+        const y = (pageH - h) / 2;
+        pdf.addImage(imgData, 'JPEG', x, y, w, h);
+      });
+      const name = file.name.replace(/\.pdf$/i, '') + '-edited.pdf';
+      pdf.save(name);
+      toast('PDF berhasil disimpan', 'success');
+    } catch (err) {
+      console.error(err);
+      toast('Gagal menyimpan PDF: ' + err.message, 'error');
     }
+  }
 
-    async function saveEditedPdf() {
-      try {
-        const JsPDFCtor = await ensureJsPdf();
-        const pdf = new JsPDFCtor({ unit: 'pt', format: 'a4' });
-        const pageW = pdf.internal.pageSize.getWidth();
-        const pageH = pdf.internal.pageSize.getHeight();
-
-        pages.forEach((p, idx) => {
-          if (idx > 0) pdf.addPage();
-          const imgData = p.canvas.toDataURL('image/jpeg', 0.9);
-          const ratio = Math.min(pageW / p.canvas.width, pageH / p.canvas.height);
-          const w = p.canvas.width * ratio;
-          const h = p.canvas.height * ratio;
-          const x = (pageW - w) / 2;
-          const y = (pageH - h) / 2;
-          pdf.addImage(imgData, 'JPEG', x, y, w, h);
-        });
-        const name = file.name.replace(/\.pdf$/i, '') + '-edited.pdf';
-        pdf.save(name);
-        toast('PDF berhasil disimpan', 'success');
-      } catch (err) {
-        console.error(err);
-        toast('Gagal menyimpan PDF: ' + err.message, 'error');
-      }
+  function close() {
+    if (modal) {
+      modal.remove();
+      modal = null;
     }
+    pdfDoc = null;
+    pdfjsLibRef = null;
+    pages = [];
+    currentPage = 1;
+    totalPages = 0;
+    hlMode = false;
+    hlColor = '#facc15';
+    hlDragging = false;
+    hlPageObj = null;
+    hlStart = null;
+  }
 
-    function close() {
-      if (modal) {
-        modal.remove();
-        modal = null;
-      }
-      pdfDoc = null;
-      pages = [];
-      currentPage = 1;
-      totalPages = 0;
-    }
+  return { open, close };
+})();
 
-    return { open, close };
-  })();
+
 
   $('btn-input-pdf')?.addEventListener('click', () => $('file-input-pdf').click());
   $('file-input-pdf')?.addEventListener('change', (e) => {
