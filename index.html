@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>SmartScan 2.0 — Pemindai Dokumen</title>
-<meta name="description" content="SmartScan 2.0: pemindai dokumen, hapus background foto, kompres foto tanpa turun kualitas, & konverter ikon di browser. 100% di perangkat.">
+<title>SmartScan 2.0 — Pemindai Dokumen & Studio Foto</title>
+<meta name="description" content="SmartScan 2.0: pemindai dokumen, hapus & ganti background foto, template cetak pas foto, kompres foto/PDF tanpa turun kualitas, & konverter ikon. 100% di perangkat.">
 <meta name="theme-color" content="#f2f5fb" id="meta-theme-color">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,7 +16,6 @@
 (function(){try{var s=localStorage.getItem('smartscan2_theme');var d=s==='dark'||(!s&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})();
 </script>
 <style>
-/* ===== DESIGN TOKENS ===== */
 :root{color-scheme:light;--bg:#f2f5fb;--surface:#fff;--surface-2:#f4f7fc;--surface-3:#e8edf6;--text:#0e1626;--text-2:#4b5565;--text-3:#667085;--line:#e4e8f0;--line-strong:#cfd6e2;--brand:#2563eb;--brand-2:#4f46e5;--brand-soft:#e8efff;--brand-ink:#1d4ed8;--on-brand:#fff;--success:#059669;--success-soft:#e6f7f0;--danger:#e11d48;--danger-soft:#ffe9ee;--warn:#b45309;--warn-soft:#fef3c7;--ring:0 0 0 3px rgba(37,99,235,.22);--shadow-1:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.08);--shadow-2:0 12px 30px -12px rgba(16,24,40,.28);--shadow-3:0 24px 60px -20px rgba(16,24,40,.45);--radius-xl:22px;--nav-h:64px;--ease:cubic-bezier(.22,1,.36,1);--checker:rgba(15,23,42,.035)}
 html.dark{color-scheme:dark;--bg:#080c15;--surface:#0f1626;--surface-2:#131c2e;--surface-3:#1a2438;--text:#f1f4f9;--text-2:#aab4c6;--text-3:#7b879b;--line:#1e293b;--line-strong:#2c3a50;--brand:#60a5fa;--brand-2:#818cf8;--brand-soft:rgba(59,130,246,.16);--brand-ink:#93c5fd;--on-brand:#06121f;--success:#34d399;--success-soft:rgba(16,185,129,.16);--danger:#fb7185;--danger-soft:rgba(225,29,72,.16);--warn:#fbbf24;--warn-soft:rgba(245,158,11,.16);--ring:0 0 0 3px rgba(96,165,250,.3);--shadow-1:0 1px 2px rgba(0,0,0,.4);--shadow-2:0 14px 34px -14px rgba(0,0,0,.6);--shadow-3:0 28px 70px -24px rgba(0,0,0,.7);--checker:rgba(255,255,255,.045)}
 *,*::before,*::after{box-sizing:border-box}
@@ -315,7 +314,7 @@ body[data-step="2"] .toast-stack,body[data-step="3"] .toast-stack{bottom:calc(84
 .color-swatch.is-active{border-color:#fff;box-shadow:0 0 0 2px rgba(59,130,246,.65)}
 .size-btn{min-width:36px;height:32px;padding:0 8px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#cbd5e1;font-size:10.5px;font-weight:800;flex:none}
 .size-btn.is-active{background:rgba(59,130,246,.38);border-color:#60a5fa;color:#fff}
-/* ===== STUDIO FOTO & IKON MODAL ===== */
+/* ===== STUDIO FOTO, GANTI BG, CETAK & IKON MODAL ===== */
 .studio-modal{position:fixed;inset:0;z-index:88;background:#0b1220;color:#e5e7eb;display:flex;flex-direction:column}
 .studio-stage{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:14px;background-color:#131d31;background-image:linear-gradient(45deg,rgba(255,255,255,.06) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.06) 75%),linear-gradient(45deg,rgba(255,255,255,.06) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.06) 75%);background-size:20px 20px;background-position:0 0,10px 10px}
 .studio-stage.bg-white{background:#f8fafc;background-image:none}
@@ -325,23 +324,25 @@ body[data-step="2"] .toast-stack,body[data-step="3"] .toast-stack{bottom:calc(84
 .studio-empty h4{font-size:15px;font-weight:800;color:#fff}
 .studio-empty p{font-size:12px;color:#94a3b8}
 .studio-hud{position:absolute;left:10px;bottom:10px;right:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
-.studio-info{padding:5px 10px;border-radius:999px;background:rgba(10,15,25,.78);color:#e2e8f0;font-size:11px;font-weight:700;border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.studio-info{padding:5px 10px;border-radius:999px;background:rgba(10,15,25,.82);color:#e2e8f0;font-size:11px;font-weight:700;border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .studio-bg-switch{pointer-events:auto;display:flex;gap:3px;padding:3px;border-radius:999px;background:rgba(10,15,25,.82);border:1px solid rgba(255,255,255,.14)}
 .studio-bg-switch button{height:24px;padding:0 9px;border-radius:999px;font-size:10.5px;font-weight:700;color:#cbd5e1}
 .studio-bg-switch button.is-active{background:#3b82f6;color:#fff}
-.studio-panel{--surface-3:rgba(255,255,255,.22);--brand:#60a5fa;--surface:#0f172a;flex:none;background:#0f172a;border-top:1px solid rgba(255,255,255,.1);padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:9px;max-height:46vh;overflow-y:auto}
-.studio-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-.st-tab{height:38px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:#cbd5e1;font-size:12px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.studio-panel{--surface-3:rgba(255,255,255,.22);--brand:#60a5fa;--surface:#0f172a;flex:none;background:#0f172a;border-top:1px solid rgba(255,255,255,.1);padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:9px;max-height:48vh;overflow-y:auto}
+.studio-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.st-tab{height:38px;padding:0 4px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:#cbd5e1;font-size:11.5px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
 .st-tab.is-active{background:rgba(59,130,246,.28);border-color:#60a5fa;color:#fff}
-.st-tab .ic{width:15px;height:15px}
+.st-tab .ic{width:14px;height:14px}
 .st-pane{display:none;flex-direction:column;gap:9px}
 .st-pane.is-active{display:flex}
 .st-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.st-btn{height:36px;padding:0 11px;border-radius:9px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.11);color:#e2e8f0;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.st-btn{height:34px;padding:0 10px;border-radius:9px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.11);color:#e2e8f0;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .st-btn.is-active{background:rgba(59,130,246,.32);border-color:#60a5fa;color:#fff}
 .st-btn.is-primary{background:linear-gradient(135deg,#2563eb,#4f46e5);border-color:transparent;color:#fff}
 .st-btn.is-green{background:rgba(16,185,129,.22);border-color:rgba(52,211,153,.4);color:#6ee7b7}
 .st-btn .ic{width:14px;height:14px}
+.bg-chip{display:inline-flex;align-items:center;gap:5px}
+.bg-dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.45);flex:none}
 .st-sliders{display:grid;grid-template-columns:1fr;gap:8px}
 @media(min-width:640px){.st-sliders{grid-template-columns:repeat(3,1fr);gap:12px}}
 .st-slider{display:flex;flex-direction:column;gap:2px}
@@ -349,10 +350,35 @@ body[data-step="2"] .toast-stack,body[data-step="3"] .toast-stack{bottom:calc(84
 .st-slider-head output{color:#93c5fd;font-weight:800}
 .st-stat-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:12px;flex-wrap:wrap}
 .st-stat-badge{font-weight:800;color:#34d399}
-.st-field{height:36px;padding:0 10px;border-radius:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:700;width:96px;outline:none}
+.st-field{height:34px;padding:0 10px;border-radius:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:700;width:96px;outline:none}
 .st-color-inp{width:34px;height:34px;padding:2px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:transparent;cursor:pointer}
 .st-dl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 @media(min-width:560px){.st-dl-grid{grid-template-columns:repeat(4,1fr)}}
+.st-print-dl{display:grid;grid-template-columns:1fr;gap:6px}
+@media(min-width:560px){.st-print-dl{grid-template-columns:repeat(3,1fr)}}
+
+/* ===== SIGNATURE, SPLIT & WATERMARK, MULTI-PRINT ===== */
+.sign-modal{position:fixed;inset:0;z-index:93;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,12,20,.68);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sign-card{width:min(96vw,460px);max-height:90vh;display:flex;flex-direction:column;gap:11px;padding:16px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-3);color:var(--text);overflow-y:auto}
+.sign-saved{display:flex;gap:8px;overflow-x:auto;padding:4px 2px}
+.sign-item{position:relative;flex:none;width:104px;height:60px;border-radius:11px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;padding:6px;cursor:pointer}
+.sign-item:hover{border-color:var(--brand);box-shadow:var(--ring)}
+.sign-item img{max-width:100%;max-height:100%;object-fit:contain}
+.sign-item-del{position:absolute;top:-5px;right:-5px;width:20px;height:20px;border-radius:50%;background:var(--danger);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:var(--shadow-1)}
+.sign-pad-wrap{position:relative;border-radius:14px;border:1.5px dashed var(--line-strong);background:#fff;overflow:hidden;touch-action:none}
+#sign-pad{display:block;width:100%;height:170px;touch-action:none;cursor:crosshair}
+.sign-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;color:#94a3b8;pointer-events:none;font-weight:600}
+.st-print-thumbs{display:flex;gap:6px;overflow-x:auto;padding:2px 0;align-items:center}
+.st-pthumb{position:relative;flex:none;width:44px;height:52px;border-radius:8px;overflow:hidden;border:1.5px solid rgba(255,255,255,.22);background:#0f172a}
+.st-pthumb img{width:100%;height:100%;object-fit:cover}
+.st-pthumb-num{position:absolute;left:2px;bottom:2px;padding:0 4px;border-radius:4px;background:rgba(15,23,42,.82);color:#fff;font-size:9px;font-weight:800}
+.st-pthumb-del{position:absolute;top:1px;right:1px;width:16px;height:16px;border-radius:50%;background:rgba(225,29,72,.92);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center}
+.export-extra{display:flex;flex-direction:column;gap:8px;padding:10px 11px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+.export-extra .field{height:38px;font-size:13.5px;background:var(--surface)}
+.wm-chips{display:flex;gap:4px;flex-wrap:wrap}
+.wm-chip{height:28px;padding:0 9px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--text-2)}
+.wm-chip.is-active{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-ink)}
+
 /* ===== MOVE & INSERT MODALS ===== */
 .move-modal{position:fixed;inset:0;z-index:92;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,12,20,.58);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .move-card{width:min(94vw,400px);max-height:84vh;display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-3);color:var(--text)}
@@ -398,6 +424,7 @@ html.dark .pdf-badge{color:#c4b5fd}
 <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></symbol>
 <symbol id="i-wand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/></symbol>
 <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
 <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
@@ -413,7 +440,7 @@ html.dark .pdf-badge{color:#c4b5fd}
 <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
 <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></symbol>
 <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></symbol>
-<symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></symbol>
 <symbol id="i-chevron-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></symbol>
 <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></symbol>
 <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></symbol>
@@ -433,7 +460,7 @@ html.dark .pdf-badge{color:#c4b5fd}
         <span class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-scan"/></svg></span>
         <span class="brand-text">
           <span class="brand-row"><span class="brand-name">SmartScan</span><span class="brand-badge">2.0</span></span>
-          <span class="brand-sub">Pemindai dokumen & studio foto</span>
+          <span class="brand-sub">Pemindai dokumen &amp; studio foto</span>
         </span>
       </button>
       <div class="topbar-actions">
@@ -461,8 +488,8 @@ html.dark .pdf-badge{color:#c4b5fd}
     <section id="stage-input" class="stage is-active">
       <div class="hero">
         <div class="hero-badges"><span class="badge badge-brand">Offline</span><span class="badge">Tanpa server</span><span class="badge badge-success">Privasi terjaga</span></div>
-        <h1>Pindai dokumen & olah foto jadi rapi.</h1>
-        <p>Pindai & edit PDF, kompres akurat, hapus background foto, kecilkan ukuran foto tanpa turun kualitas, serta ubah ke bentuk ikon — 100% di perangkat.</p>
+        <h1>Pindai dokumen &amp; olah foto jadi rapi.</h1>
+        <p>Pindai &amp; edit PDF, hapus &amp; ganti background foto, template cetak pas foto, kompres ukuran tanpa turun kualitas, serta ubah ke ikon — 100% di perangkat.</p>
         <div class="privacy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check-circle"/></svg>100% diproses di perangkat</div>
       </div>
       <div class="action-list">
@@ -478,7 +505,7 @@ html.dark .pdf-badge{color:#c4b5fd}
         </button>
         <button class="action-row" id="act-studio" type="button">
           <span class="action-icon purple"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-wand"/></svg></span>
-          <span class="action-body"><span class="action-title">Studio Foto &amp; Ikon</span><span class="action-sub">Hapus background, kompres foto tajam, &amp; ubah jadi ikon</span></span>
+          <span class="action-body"><span class="action-title">Studio Foto, Cetak &amp; Ikon</span><span class="action-sub">Hapus &amp; ganti BG, template cetak 2×3–5R, kompres &amp; ikon</span></span>
           <span class="action-chip">Studio</span>
         </button>
       </div>
@@ -562,10 +589,10 @@ html.dark .pdf-badge{color:#c4b5fd}
 
     <section id="stage-pages" class="stage">
       <div class="section-head">
-        <div><h2>Halaman &amp; ekspor</h2><p>Atur urutan, sisipkan PDF, olah foto/ikon, &amp; unduh</p></div>
+        <div><h2>Halaman &amp; ekspor</h2><p>Atur urutan, sisipkan PDF, olah foto/cetak/ikon, &amp; unduh</p></div>
         <div class="head-actions">
           <button class="btn btn-secondary btn-sm" id="pages-edit" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pen"/></svg>Pena</button>
-          <button class="btn btn-secondary btn-sm" id="btn-studio-pages" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-wand"/></svg>Foto &amp; Ikon</button>
+          <button class="btn btn-secondary btn-sm" id="btn-studio-pages" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-wand"/></svg>Studio Foto</button>
           <button class="btn btn-insert btn-sm" id="btn-insert-pdf" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-file-plus"/></svg>Sisipkan PDF</button>
           <button class="btn btn-secondary btn-sm" id="btn-add-more" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-plus"/></svg>Tambah</button>
         </div>
@@ -612,6 +639,27 @@ html.dark .pdf-badge{color:#c4b5fd}
             </div>
             <p class="compress-note" id="compress-note">Kualitas penuh (maks. 1000 MB), menjaga kerapatan dokumen 100% asli.</p>
           </div>
+
+<div class="export-extra">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+              <label class="field-label" for="export-range">Ekspor halaman tertentu</label>
+              <span id="export-range-info" style="font-size:10.5px;font-weight:700;color:var(--brand-ink)">Semua</span>
+            </div>
+            <input class="field" id="export-range" type="text" placeholder="Semua (atau mis. 1-3, 5)" autocomplete="off">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px">
+              <label class="field-label" for="export-wm-text">Watermark PDF/JPG (opsional)</label>
+              <span id="out-wm-op" style="font-size:10.5px;font-weight:700;color:var(--text-3)">20%</span>
+            </div>
+            <input class="field" id="export-wm-text" type="text" placeholder="Teks watermark (mis. RAHASIA)" autocomplete="off">
+            <div class="wm-chips" id="wm-presets">
+              <button type="button" class="wm-chip is-active" data-wm="">Tanpa</button>
+              <button type="button" class="wm-chip" data-wm="SALINAN">SALINAN</button>
+              <button type="button" class="wm-chip" data-wm="RAHASIA">RAHASIA</button>
+              <button type="button" class="wm-chip" data-wm="LUNAS">LUNAS</button>
+              <input type="range" id="wm-opacity" min="8" max="55" value="20" style="width:92px;height:28px;margin-left:auto" aria-label="Opasitas watermark">
+            </div>
+          </div>
+		  
           <button class="btn btn-primary btn-lg btn-block" id="btn-export" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-download"/></svg>Unduh</button>
           <div class="export-alt">
             <button class="btn btn-secondary btn-sm" id="btn-share" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-share"/></svg>Bagikan</button>
@@ -632,6 +680,9 @@ html.dark .pdf-badge{color:#c4b5fd}
 <input type="file" id="file-input" accept="image/*,application/pdf" multiple hidden>
 <input type="file" id="pdf-insert-input" accept="application/pdf" multiple hidden>
 <input type="file" id="studio-file-input" accept="image/*" hidden>
+<input type="file" id="studio-bg-img-input" accept="image/*" hidden>
+<input type="file" id="studio-print-multi-input" accept="image/*" multiple hidden>
+<input type="file" id="sign-img-input" accept="image/*" hidden>
 
 <div id="camera-modal" class="camera-modal hidden">
   <video id="camera-video" playsinline autoplay muted></video>
@@ -700,6 +751,7 @@ html.dark .pdf-badge{color:#c4b5fd}
       <button class="edit-tool is-active" data-tool="pen" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pen"/></svg>Pena</button>
       <button class="edit-tool" data-tool="highlight" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-highlight"/></svg>Stabilo</button>
       <button class="edit-tool" data-tool="text" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-text"/></svg>Teks</button>
+	  <button class="edit-tool" data-tool="sign" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pen"/></svg>TTD</button>
       <button class="edit-tool" data-tool="undo" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-undo"/></svg>Undo</button>
       <button class="edit-tool" data-tool="clear" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-trash"/></svg>Hapus</button>
     </div>
@@ -725,11 +777,11 @@ html.dark .pdf-badge{color:#c4b5fd}
   </div>
 </div>
 
-<!-- STUDIO FOTO & IKON MODAL -->
+<!-- STUDIO FOTO, GANTI BG, CETAK & IKON MODAL -->
 <div id="studio-modal" class="studio-modal hidden">
   <div class="editor-top">
     <button class="reader-btn" id="studio-close" type="button" aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-close"/></svg></button>
-    <div class="editor-head"><h3>Studio Foto &amp; Ikon</h3><p id="studio-sub">Hapus background, kompres tajam, &amp; buat ikon</p></div>
+    <div class="editor-head"><h3>Studio Foto &amp; Cetak</h3><p id="studio-sub">Hapus &amp; ganti BG, template cetak, kompres, &amp; ikon</p></div>
     <button class="reader-btn" id="studio-load-btn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-upload"/></svg>Foto</button>
     <button class="btn btn-primary hidden" id="studio-apply-page" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check"/></svg>Terapkan</button>
   </div>
@@ -737,7 +789,7 @@ html.dark .pdf-badge{color:#c4b5fd}
     <div class="studio-empty" id="studio-empty">
       <span class="action-icon purple" style="width:52px;height:52px;border-radius:16px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-image"/></svg></span>
       <h4>Pilih gambar atau foto</h4>
-      <p>Hapus latar belakang otomatis, kecilkan ukuran tanpa turun kualitas, atau ubah ke format ikon (.ICO, .PNG, .SVG, .WEBP).</p>
+      <p>Hapus &amp; ganti warna latar pas foto, cetak beberapa ukuran pada kertas A4/F4/4R, kompres tanpa turun kualitas, atau ubah ke ikon.</p>
       <button class="btn btn-primary" id="studio-empty-pick" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-upload"/></svg>Pilih Foto</button>
     </div>
     <canvas id="studio-canvas" class="hidden"></canvas>
@@ -752,20 +804,38 @@ html.dark .pdf-badge{color:#c4b5fd}
   </div>
   <div class="studio-panel" id="studio-panel">
     <div class="studio-tabs" id="studio-tabs">
-      <button type="button" class="st-tab is-active" data-tab="bg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-wand"/></svg>Hapus BG</button>
-      <button type="button" class="st-tab" data-tab="compress"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-download"/></svg>Kompres Foto</button>
-      <button type="button" class="st-tab" data-tab="icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-layers"/></svg>Buat Ikon</button>
+      <button type="button" class="st-tab is-active" data-tab="bg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-wand"/></svg>BG Foto</button>
+      <button type="button" class="st-tab" data-tab="print"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-grid"/></svg>Cetak</button>
+      <button type="button" class="st-tab" data-tab="compress"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-download"/></svg>Kompres</button>
+      <button type="button" class="st-tab" data-tab="icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-layers"/></svg>Ikon</button>
     </div>
 
-    <!-- TAB 1: HAPUS BACKGROUND -->
+    <!-- TAB 1: HAPUS & GANTI BACKGROUND -->
     <div class="st-pane is-active" id="st-pane-bg">
       <div class="st-row">
-        <button type="button" class="st-btn is-primary" id="st-auto-bg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sparkles"/></svg>Hapus BG Otomatis</button>
+        <button type="button" class="st-btn is-primary" id="st-auto-bg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sparkles"/></svg>Hapus BG</button>
         <button type="button" class="st-btn is-active" data-bgtool="wand"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-wand"/></svg>Ketuk Area</button>
         <button type="button" class="st-btn" data-bgtool="erase"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pen"/></svg>Hapus</button>
         <button type="button" class="st-btn" data-bgtool="restore"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-reset"/></svg>Pulihkan</button>
         <button type="button" class="st-btn" id="st-bg-undo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-undo"/></svg>Undo</button>
         <button type="button" class="st-btn" id="st-bg-reset">Asli</button>
+      </div>
+      <div class="st-row">
+        <span class="opt-label">Ganti BG</span>
+        <button type="button" class="st-btn is-active" data-rbg="transparent">Transparan</button>
+        <button type="button" class="st-btn bg-chip" data-rbg="red"><span class="bg-dot" style="background:#dc2626"></span>Merah</button>
+        <button type="button" class="st-btn bg-chip" data-rbg="blue"><span class="bg-dot" style="background:#1d4ed8"></span>Biru</button>
+        <button type="button" class="st-btn bg-chip" data-rbg="white"><span class="bg-dot" style="background:#ffffff"></span>Putih</button>
+        <button type="button" class="st-btn bg-chip" data-rbg="gray"><span class="bg-dot" style="background:#cbd5e1"></span>Abu</button>
+        <button type="button" class="st-btn bg-chip" data-rbg="gradient"><span class="bg-dot" style="background:linear-gradient(135deg,#2563eb,#7c3aed)"></span>Gradien</button>
+<input type="color" id="st-rbg-color" class="st-color-inp" value="#dc2626" title="Pilih warna background foto">
+        <button type="button" class="st-btn" id="st-rbg-img-btn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-image"/></svg>Gambar BG</button>
+        <button type="button" class="st-btn" id="st-face-guide">Panduan Wajah</button>
+      </div>
+      <div class="st-row hidden" id="st-rbg-blur-row">
+        <span class="opt-label">Blur BG</span>
+        <input type="range" id="st-rbg-blur" min="0" max="20" value="0" style="width:140px;flex:0 0 auto">
+        <output id="out-st-rbg-blur" class="opt-val">0 px</output>
       </div>
       <div class="st-sliders">
         <div class="st-slider"><div class="st-slider-head"><span>Toleransi warna</span><output id="out-st-tol">34</output></div><input type="range" id="st-tol" min="8" max="120" value="34"></div>
@@ -774,7 +844,66 @@ html.dark .pdf-badge{color:#c4b5fd}
       </div>
     </div>
 
-    <!-- TAB 2: KOMPRES FOTO TANPA KURANGI KUALITAS -->
+    <!-- TAB 2: TEMPLATE CETAK FOTO BEBERAPA UKURAN -->
+    <div class="st-pane" id="st-pane-print">
+      <div class="st-row">
+        <span class="opt-label">Kertas</span>
+        <button type="button" class="st-btn is-active" data-paper="a4">A4</button>
+        <button type="button" class="st-btn" data-paper="f4">F4</button>
+        <button type="button" class="st-btn" data-paper="letter">Letter</button>
+        <button type="button" class="st-btn" data-paper="a5">A5</button>
+        <button type="button" class="st-btn" data-paper="4r">4R</button>
+        <button type="button" class="st-btn" data-paper="5r">5R</button>
+        <button type="button" class="st-btn" data-paper="a3">A3</button>
+        <span class="opt-label">Arah</span>
+        <button type="button" class="st-btn is-active" data-orient="portrait">Portrait</button>
+        <button type="button" class="st-btn" data-orient="landscape">Landscape</button>
+      </div>
+      <div class="st-row">
+        <span class="opt-label">Ukuran</span>
+        <button type="button" class="st-btn" data-psize="2x3">2×3</button>
+        <button type="button" class="st-btn is-active" data-psize="3x4">3×4</button>
+        <button type="button" class="st-btn" data-psize="4x6">4×6</button>
+        <button type="button" class="st-btn" data-psize="visa">3.5×4.5</button>
+        <button type="button" class="st-btn" data-psize="2r">2R</button>
+        <button type="button" class="st-btn" data-psize="3r">3R</button>
+        <button type="button" class="st-btn" data-psize="4r">4R</button>
+        <button type="button" class="st-btn" data-psize="5r">5R</button>
+        <button type="button" class="st-btn" data-psize="mix">Mix Pas Foto</button>
+      </div>
+      <div class="st-row">
+        <span class="opt-label">Jumlah</span>
+        <button type="button" class="st-btn is-active" id="st-pcount-auto">Penuh</button>
+        <button type="button" class="st-btn" id="st-pcount-dec">−</button>
+        <span id="st-pcount-val" style="font-size:12px;font-weight:800;min-width:26px;text-align:center;color:#fff">Auto</span>
+        <button type="button" class="st-btn" id="st-pcount-inc">+</button>
+        <span class="opt-label">Jarak</span>
+        <button type="button" class="st-btn" data-pgap="0">0mm</button>
+        <button type="button" class="st-btn is-active" data-pgap="3">3mm</button>
+        <button type="button" class="st-btn" data-pgap="5">5mm</button>
+        <button type="button" class="st-btn is-active" id="st-pcut">Garis potong</button>
+<span class="opt-label">Crop</span>
+        <button type="button" class="st-btn is-active" data-palign="top">Atas</button>
+        <button type="button" class="st-btn" data-palign="center">Tengah</button>
+        <button type="button" class="st-btn" id="st-print-guide">Panduan Wajah</button>
+      </div>
+      <div class="st-row">
+        <span class="opt-label">Multi-Foto</span>
+        <button type="button" class="st-btn" id="st-print-add-photo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-plus"/></svg>Foto Lain</button>
+        <button type="button" class="st-btn" id="st-print-from-pages">+ Dari Halaman</button>
+        <span class="opt-label">Zoom</span>
+        <input type="range" id="st-print-zoom" min="100" max="160" value="100" style="width:90px;flex:0 0 auto">
+        <output id="out-st-pzoom" class="opt-val">100%</output>
+      </div>
+      <div class="st-print-thumbs hidden" id="st-print-thumbs"></div>
+      <div class="st-print-dl">
+        <button type="button" class="st-btn is-primary" id="st-print-pdf"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pdf"/></svg>Unduh PDF Cetak</button>
+        <button type="button" class="st-btn is-green" id="st-print-jpg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-download"/></svg>Unduh JPG (300 DPI)</button>
+        <button type="button" class="st-btn" id="st-print-addpage"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-plus"/></svg>+ Ke Halaman PDF</button>
+      </div>
+    </div>
+
+    <!-- TAB 3: KOMPRES FOTO TANPA KURANGI KUALITAS -->
     <div class="st-pane" id="st-pane-compress">
       <div class="st-row">
         <span class="opt-label">Format</span>
@@ -797,7 +926,7 @@ html.dark .pdf-badge{color:#c4b5fd}
       </div>
     </div>
 
-    <!-- TAB 3: KONVERSI KE BENTUK IKON -->
+    <!-- TAB 4: KONVERSI KE BENTUK IKON -->
     <div class="st-pane" id="st-pane-icon">
       <div class="st-row">
         <span class="opt-label">Bentuk</span>
@@ -836,6 +965,33 @@ html.dark .pdf-badge{color:#c4b5fd}
         <button type="button" class="st-btn" id="st-icon-dl-svg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-download"/></svg>Unduh .SVG</button>
         <button type="button" class="st-btn" id="st-icon-dl-webp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-download"/></svg>Unduh .WEBP</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div id="sign-modal" class="sign-modal hidden" role="dialog" aria-modal="true" aria-labelledby="sign-title">
+  <div class="sign-card">
+    <div class="move-head">
+      <div><h3 id="sign-title">Tanda Tangan Digital</h3><p>Pilih TTD tersimpan atau gambar baru (tersimpan permanen)</p></div>
+      <button class="icon-btn" id="sign-close" type="button" aria-label="Tutup" style="width:36px;height:36px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="sign-saved-wrap" class="hidden">
+      <span class="field-label" style="margin-bottom:4px">Tersimpan di browser (ketuk untuk tempel)</span>
+      <div class="sign-saved" id="sign-saved-list"></div>
+    </div>
+    <div class="sign-pad-wrap">
+      <canvas id="sign-pad"></canvas>
+      <span class="sign-hint" id="sign-hint">Tulis tanda tangan di sini</span>
+    </div>
+    <div class="st-row">
+      <button type="button" class="btn btn-secondary btn-sm" data-scolor="#111827" style="border-color:var(--brand)">Hitam</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-scolor="#1d4ed8">Biru</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="sign-clear">Bersihkan</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="sign-import-btn">Foto TTD</button>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="btn btn-secondary" id="sign-cancel" style="flex:1">Batal</button>
+      <button type="button" class="btn btn-primary" id="sign-use" style="flex:2">Simpan &amp; Tempel</button>
     </div>
   </div>
 </div>
@@ -900,10 +1056,155 @@ const MIN_PDF_BYTES=200*1024;
 const MAX_PDF_BYTES=1000*1024*1024;
 const uid=()=>Math.random().toString(36).slice(2,10);
 const PRESETS=['original','auto','bw','gray','magic'];
+const PAPER_FORMATS={
+  a4:{name:'A4',w:210,h:297},
+  f4:{name:'F4',w:215,h:330},
+  letter:{name:'Letter',w:215.9,h:279.4},
+  a5:{name:'A5',w:148,h:210},
+  '4r':{name:'4R',w:102,h:152},
+  '5r':{name:'5R',w:127,h:178},
+  a3:{name:'A3',w:297,h:420}
+};
+const PHOTO_SIZES={
+  '2x3':{name:'2×3 cm',w:20,h:30},
+  '3x4':{name:'3×4 cm',w:30,h:40},
+  '4x6':{name:'4×6 cm',w:40,h:60},
+  'visa':{name:'3.5×4.5',w:35,h:45},
+  '2r':{name:'2R',w:60,h:90},
+  '3r':{name:'3R',w:89,h:127},
+  '4r':{name:'4R',w:102,h:152},
+  '5r':{name:'5R',w:127,h:178},
+  'mix':{name:'Mix Pas Foto',w:0,h:0}
+};
 const state={
   pages:[],current:-1,docName:'SmartScan',exportFormat:'pdf',
   compressPreset:'auto',compressVal:200,compressUnit:'KB'
 };
+
+/* ---------- AUTO-SAVE INDEXEDDB & SIGNATURE STORE ---------- */
+const DB_NAME='smartscan2_db', DB_STORE='drafts', SIG_KEY='smartscan2_sigs';
+const sigCache=new Map();
+let saveTimer=null;
+
+function getSigImage(src){
+  if(!src) return null;
+  let im=sigCache.get(src);
+  if(!im){im=new Image();im.src=src;sigCache.set(src,im);}
+  return im;
+}
+function loadSavedSigs(){
+  try{const v=JSON.parse(localStorage.getItem(SIG_KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}
+}
+function saveSavedSigs(list){
+  try{localStorage.setItem(SIG_KEY,JSON.stringify(list.slice(0,12)));}catch(e){}
+}
+function openSmartDb(){
+  return new Promise((res,rej)=>{
+    if(!window.indexedDB){rej(new Error('no idb'));return;}
+    const req=indexedDB.open(DB_NAME,1);
+    req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);};
+    req.onsuccess=()=>res(req.result);
+    req.onerror=()=>rej(req.error);
+  });
+}
+function canvasToDraftBlob(c){
+  if(!c) return Promise.resolve(null);
+  return new Promise(res=>{
+    c.toBlob(b=>{
+      if(b) res(b);
+      else c.toBlob(b2=>res(b2),'image/png',1);
+    },'image/webp',0.92);
+  });
+}
+async function blobToCanvas(blob){
+  if(!blob) return null;
+  const url=URL.createObjectURL(blob);
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url;});
+    const c=document.createElement('canvas'); c.width=img.width; c.height=img.height;
+    c.getContext('2d').drawImage(img,0,0);
+    return c;
+  }finally{URL.revokeObjectURL(url);}
+}
+async function saveDraftNow(){
+  try{
+    const db=await openSmartDb();
+    if(!state.pages.length){
+      const tx=db.transaction(DB_STORE,'readwrite');
+      tx.objectStore(DB_STORE).delete('current');
+      return;
+    }
+    const pagesData=[];
+    for(const p of state.pages){
+      const srcBlob=await canvasToDraftBlob(p.sourceCanvas);
+      const cropBlob=p.croppedCanvas?await canvasToDraftBlob(p.croppedCanvas):null;
+      const filtBlob=p.filteredCanvas?await canvasToDraftBlob(p.filteredCanvas):null;
+      pagesData.push({
+        id:p.id,rotation:p.rotation,annotations:p.annotations,
+        isPdf:p.isPdf,pdfTextLayer:p.pdfTextLayer,
+        filterParams:p.filterParams,cropQuad:p.cropQuad,
+        srcBlob,cropBlob,filtBlob
+      });
+    }
+    const payload={
+      docName:state.docName,current:state.current,exportFormat:state.exportFormat,
+      compressPreset:state.compressPreset,
+      exportRange:($('#export-range')?$('#export-range').value:''),
+      wmText:($('#export-wm-text')?$('#export-wm-text').value:''),
+      wmOp:($('#wm-opacity')?$('#wm-opacity').value:'20'),
+      pages:pagesData,ts:Date.now()
+    };
+    const tx=db.transaction(DB_STORE,'readwrite');
+    tx.objectStore(DB_STORE).put(payload,'current');
+  }catch(e){}
+}
+function scheduleSaveDraft(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>saveDraftNow(),650);
+}
+async function restoreDraftIfAny(){
+  try{
+    const db=await openSmartDb();
+    const data=await new Promise((res,rej)=>{
+      const tx=db.transaction(DB_STORE,'readonly');
+      const r=tx.objectStore(DB_STORE).get('current');
+      r.onsuccess=()=>res(r.result||null);
+      r.onerror=()=>rej(r.error);
+    });
+    if(!data||!data.pages||!data.pages.length||state.pages.length) return;
+    const restored=[];
+    for(const dp of data.pages){
+      const srcC=await blobToCanvas(dp.srcBlob);
+      if(!srcC) continue;
+      const pg=createPage(srcC,{isPdf:dp.isPdf,textLayer:dp.pdfTextLayer});
+      pg.id=dp.id||pg.id;
+      pg.rotation=dp.rotation||0;
+      pg.annotations=Array.isArray(dp.annotations)?dp.annotations:[];
+      for(const a of pg.annotations){
+        if(a.type==='sig'&&a.src){
+          const im=getSigImage(a.src);
+          if(im&&im.decode) try{await im.decode();}catch(e){}
+        }
+      }
+      if(dp.filterParams) pg.filterParams=dp.filterParams;
+      if(dp.cropQuad) pg.cropQuad=dp.cropQuad;
+      if(dp.cropBlob) pg.croppedCanvas=await blobToCanvas(dp.cropBlob);
+      if(dp.filtBlob) pg.filteredCanvas=await blobToCanvas(dp.filtBlob);
+      restored.push(pg);
+    }
+    if(!restored.length) return;
+    state.pages=restored;
+    state.current=Math.max(0,Math.min(restored.length-1,data.current||0));
+    state.docName=data.docName||'SmartScan';
+    if($('#doc-name')) $('#doc-name').value=state.docName;
+    if($('#export-range')&&data.exportRange) $('#export-range').value=data.exportRange;
+    if($('#export-wm-text')&&data.wmText) $('#export-wm-text').value=data.wmText;
+    if($('#wm-opacity')&&data.wmOp){$('#wm-opacity').value=data.wmOp;$('#out-wm-op').textContent=data.wmOp+'%';}
+    if(typeof updateExportRangeUI==='function') updateExportRangeUI();
+    goPages();
+    toast(restored.length+' halaman dipulihkan otomatis','success');
+  }catch(e){}
+}
 
 /* ---------- helpers ---------- */
 const tick=()=>new Promise(r=>setTimeout(r,30));
@@ -983,6 +1284,7 @@ function movePage(fromIdx,toIdx){
   if(state.current===fromIdx) state.current=toIdx;
   else if(fromIdx<state.current&&toIdx>=state.current) state.current--;
   else if(fromIdx>state.current&&toIdx<=state.current) state.current++;
+  scheduleSaveDraft();
   return true;
 }
 function deletePageAt(idx){
@@ -992,6 +1294,7 @@ function deletePageAt(idx){
   else if(state.current===idx) state.current=Math.min(idx,state.pages.length-1);
   else if(state.current>idx) state.current--;
   updatePagesChip();
+  scheduleSaveDraft();
   return true;
 }
 function openEditorCurrent(){
@@ -1114,6 +1417,7 @@ async function handleInsertPdfFiles(files){
     state.pages.splice(insertAt,0,...newPages);
     state.current=insertAt;
     updatePagesChip();
+	scheduleSaveDraft();
     if(editorOpen){
       renderPages();
       openEditor(insertAt,true);
@@ -1142,6 +1446,7 @@ async function handleFiles(files){
     hideLoading();
     if(state.pages.length>startLen){
       updatePagesChip();
+	  scheduleSaveDraft();
       if(hasNonPdf){
         const i=state.pages.findIndex((p,idx)=>idx>=startLen&&!p.croppedCanvas&&!p.isPdf);
         state.current=i>=0?i:startLen;
@@ -1446,7 +1751,9 @@ async function applyCrop(){
   page.croppedCanvas=warpPerspective(page.sourceCanvas,q,outW,outH);
   page.filteredCanvas=null; page.annotations=[]; page.thumbUrl='';
   hideLoading();
+  scheduleSaveDraft();
   startFilterFor(state.current);
+
 }
 
 /* ---------- filter ---------- */
@@ -1575,6 +1882,7 @@ async function applyFilter(){
   page.filterParams=Object.assign({},filterState.params,{preset:filterState.preset});
   page.thumbUrl='';
   hideLoading();
+  scheduleSaveDraft();
   const next=state.pages.findIndex((p,i)=>i>state.current&&!p.croppedCanvas&&!p.isPdf);
   if(next>=0) startCropFor(next); else goPages();
 }
@@ -1653,7 +1961,8 @@ function renderPages(){
     });
     grid.appendChild(card);
   });
-  updatePagesChip();
+updatePagesChip();
+  updateExportRangeUI();
 }
 function handlePageAction(idx,act){
   const page=state.pages[idx]; if(!page) return;
@@ -1672,6 +1981,7 @@ function handlePageAction(idx,act){
   }else if(act==='rotate-ccw'||act==='rotate-cw'){
     page.rotation=((page.rotation+(act==='rotate-cw'?90:-90))%360+360)%360;
     page.thumbUrl=''; renderPages();
+	scheduleSaveDraft();
   }else if(act==='view'){openLightbox(idx);}
   else if(act==='edit'){openEditor(idx);}
   else if(act==='crop'){startCropFor(idx);}
@@ -1694,7 +2004,7 @@ function openLightbox(idx){
   $('#lightbox').classList.remove('hidden');
 }
 
-/* ---------- EDITOR: zoom/pan + anotasi + edit teks PDF + kelola & sisipkan halaman ---------- */
+/* ---------- EDITOR ---------- */
 const ed={
   pageIdx:-1, baseCanvas:null, canvas:null, ctx:null,
   annotations:[], textLayer:null,
@@ -1702,8 +2012,8 @@ const ed={
   drawing:false, stroke:null,
   baseScale:1, zoom:1, panX:0, panY:0,
   panMode:false,
-  pointers:new Map(), pinch:null, dragPan:null,
-  lastTapTime:0, lastTapX:0, lastTapY:0
+pointers:new Map(), pinch:null, dragPan:null,
+  lastTapTime:0, lastTapX:0, lastTapY:0, selectedSigIdx:-1, sigDrag:null
 };
 let edSetup=false;
 
@@ -1763,12 +2073,15 @@ function commitActiveTextInput(){
 }
 function saveCurrentEditorPage(){
   commitActiveTextInput();
+  ed.selectedSigIdx=-1;
   const page=state.pages[ed.pageIdx]; if(!page) return;
   page.annotations=ed.annotations.map(a=>JSON.parse(JSON.stringify(a)));
   page.thumbUrl='';
+  scheduleSaveDraft();
 }
 
 function openEditor(idx,preserveTool){
+  ed.selectedSigIdx=-1; ed.sigDrag=null;
   const page=state.pages[idx]; if(!page) return;
   state.current=idx;
   ed.pageIdx=idx;
@@ -1923,7 +2236,8 @@ function startTextEdit(index,el){
 function renderAnnotationList(ctx,list,ws){
   list.forEach(a=>{if(a.type==='textedit') drawAnnotation(ctx,a,ws);});
   list.forEach(a=>{if(a.type==='rect'||a.type==='highlight') drawAnnotation(ctx,a,ws);});
-  list.forEach(a=>{if(a.type!=='textedit'&&a.type!=='rect'&&a.type!=='highlight') drawAnnotation(ctx,a,ws);});
+list.forEach(a=>{if(a.type!=='textedit'&&a.type!=='rect'&&a.type!=='highlight'&&a.type!=='sig') drawAnnotation(ctx,a,ws);});
+list.forEach(a=>{if(a.type==='sig') drawAnnotation(ctx,a,ws);});
 }
 function redrawEditor(){
   const c=ed.canvas, ctx=ed.ctx, src=ed.baseCanvas;
@@ -1933,6 +2247,26 @@ function redrawEditor(){
   const ws=Math.max(0.5,src.width/800);
   renderAnnotationList(ctx,ed.annotations,ws);
   if(ed.stroke) drawAnnotation(ctx,ed.stroke,ws);
+if(ed.selectedSigIdx>=0&&ed.annotations[ed.selectedSigIdx]&&ed.annotations[ed.selectedSigIdx].type==='sig'){
+  const s=ed.annotations[ed.selectedSigIdx];
+  const hr=Math.max(10,13*ws);
+  ctx.save();
+  ctx.strokeStyle='#3b82f6'; ctx.lineWidth=Math.max(2,2*ws);
+  ctx.setLineDash([6*ws,4*ws]);
+  ctx.strokeRect(s.x,s.y,s.w,s.h);
+  ctx.setLineDash([]);
+  ctx.fillStyle='#2563eb';
+  ctx.beginPath(); ctx.arc(s.x+s.w,s.y+s.h,hr,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#fff'; ctx.lineWidth=2*ws; ctx.stroke();
+  ctx.fillStyle='#e11d48';
+  ctx.beginPath(); ctx.arc(s.x+s.w,s.y,hr,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#fff'; ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(s.x+s.w-hr*0.4,s.y-hr*0.4); ctx.lineTo(s.x+s.w+hr*0.4,s.y+hr*0.4);
+  ctx.moveTo(s.x+s.w+hr*0.4,s.y-hr*0.4); ctx.lineTo(s.x+s.w-hr*0.4,s.y+hr*0.4);
+ctx.stroke();
+  ctx.restore();
+}
 }
 function drawAnnotation(ctx,a,ws){
   if(a.type==='pen'||a.type==='highlight'){
@@ -1971,10 +2305,15 @@ function drawAnnotation(ctx,a,ws){
     ctx.fillStyle='#fff';
     ctx.fillRect(boxX,boxY,boxW,boxH);
     ctx.fillStyle='#111827';
-    ctx.textBaseline='alphabetic';
-    ctx.fillText(a.text,a.x,baseY);
-    ctx.restore();
-  }
+ ctx.textBaseline='alphabetic';
+ ctx.fillText(a.text,a.x,baseY);
+ ctx.restore();
+}else if(a.type==='sig'){
+ const im=getSigImage(a.src);
+ if(im&&im.complete&&im.naturalWidth){
+   ctx.save();ctx.drawImage(im,a.x,a.y,a.w,a.h);ctx.restore();
+ }
+}
 }
 function findTextItemAt(x,y,items){
   if(!items) return null;
@@ -2018,8 +2357,6 @@ function clearHighlightGuide(){
   if(g) g.classList.remove('is-on');
   if(b) b.classList.add('is-hidden');
 }
-
-/* pointer handlers */
 function onStageDown(e){
   if(e.target.closest('.editor-zoom-bar')||e.target.closest('.pdf-text-input')) return;
   if(e.target.closest('.pdf-text-item')&&ed.tool==='text'&&!ed.panMode) return;
@@ -2044,6 +2381,29 @@ function onStageDown(e){
   }
 
   const p=srcCoords(e.clientX,e.clientY);
+
+const ws=Math.max(0.5,ed.baseCanvas.width/800), hr=Math.max(14,18*ws);
+if(ed.selectedSigIdx>=0&&ed.annotations[ed.selectedSigIdx]&&ed.annotations[ed.selectedSigIdx].type==='sig'){
+  const s=ed.annotations[ed.selectedSigIdx];
+  if(Math.hypot(p.x-(s.x+s.w),p.y-s.y)<=hr){
+    ed.annotations.splice(ed.selectedSigIdx,1);
+    ed.selectedSigIdx=-1; redrawEditor(); toast('TTD dihapus'); return;
+  }
+  if(Math.hypot(p.x-(s.x+s.w),p.y-(s.y+s.h))<=hr){
+    ed.sigDrag={mode:'resize',idx:ed.selectedSigIdx,sx:p.x,sy:p.y,orig:Object.assign({},s)};
+    return;
+  }
+}
+for(let i=ed.annotations.length-1;i>=0;i--){
+  const a=ed.annotations[i];
+  if(a.type==='sig'&&p.x>=a.x&&p.x<=a.x+a.w&&p.y>=a.y&&p.y<=a.y+a.h){
+    ed.selectedSigIdx=i;
+    ed.sigDrag={mode:'move',idx:i,sx:p.x,sy:p.y,orig:Object.assign({},a)};
+    redrawEditor(); return;
+  }
+}
+if(ed.selectedSigIdx>=0){ed.selectedSigIdx=-1;redrawEditor();}
+if(ed.tool==='sign'){openSignModal(p);return;}
 
   if(ed.tool==='highlight'&&ed.textLayer&&ed.textLayer.length){
     const hit=findTextItemAt(p.x,p.y,ed.textLayer);
@@ -2102,6 +2462,16 @@ function onStageMove(e){
     applyEdTransform();
     return;
   }
+  if(ed.sigDrag){
+  const p=srcCoords(e.clientX,e.clientY);
+  const a=ed.annotations[ed.sigDrag.idx], o=ed.sigDrag.orig;
+  if(a){
+    if(ed.sigDrag.mode==='move'){a.x=o.x+(p.x-ed.sigDrag.sx);a.y=o.y+(p.y-ed.sigDrag.sy);}
+    else{const nw=Math.max(32,o.w+(p.x-ed.sigDrag.sx));a.w=nw;a.h=nw*(o.h/Math.max(1,o.w));}
+    redrawEditor();
+  }
+  return;
+}
   if(ed.drawing&&ed.stroke){
     const p=srcCoords(e.clientX,e.clientY);
     ed.stroke.points.push(p);
@@ -2119,6 +2489,7 @@ function onStageUp(e){
   ed.pointers.delete(e.pointerId);
   if(ed.pointers.size<2) ed.pinch=null;
   if(ed.pointers.size===0) ed.dragPan=null;
+ed.sigDrag=null;
 
   if(ed.drawing&&ed.stroke){
     if(ed.stroke.points.length>1) ed.annotations.push(ed.stroke);
@@ -2234,9 +2605,10 @@ function setupEditor(){
   $$('.edit-tool').forEach(btn=>{
     btn.addEventListener('click',()=>{
       const t=btn.dataset.tool;
-      if(t==='undo'){ed.annotations.pop();renderPdfTextLayer();redrawEditor();return;}
-      if(t==='clear'){ed.annotations=[];renderPdfTextLayer();redrawEditor();return;}
-      ed.tool=t;
+if(t==='undo'){ed.selectedSigIdx=-1;ed.annotations.pop();renderPdfTextLayer();redrawEditor();return;}
+   if(t==='clear'){ed.selectedSigIdx=-1;ed.annotations=[];renderPdfTextLayer();redrawEditor();return;}
+   ed.tool=t;
+   if(t==='sign') openSignModal();
       ed.panMode=false;
       $$('.edit-tool').forEach(b=>{
         if(b.dataset.tool==='undo'||b.dataset.tool==='clear') return;
@@ -2295,12 +2667,15 @@ function drawAnnotations(baseCanvas,annotations){
   return c;
 }
 
-/* ---------- STUDIO FOTO & IKON (Hapus BG + Kompres Foto + Buat Ikon) ---------- */
+/* ---------- STUDIO FOTO, GANTI BG, TEMPLATE CETAK & IKON ---------- */
 const studio={
   pageIdx:-1, canvas:null, ctx:null,
   workCanvas:null, origData:null, undoStack:[],
   origFileBytes:0, previewBg:'checker', tab:'bg',
   bgTool:'wand', tol:34, feather:1, brushSize:24, drawing:false, lastPt:null,
+replaceBg:'transparent', replaceColor:'#dc2626', replaceImg:null, replaceBgBlur:0, faceGuide:false,
+  printPaper:'a4', printOrient:'portrait', printSize:'3x4', printCount:0,
+  printGap:3, printCutLines:true, printAlign:'top', printPhotos:[], printZoom:100,
   compFormat:'image/webp', compTarget:'optimal', compKb:150, compBlob:null,
   iconShape:'trim', iconBg:'transparent', iconColor:'#2563eb', iconPad:8, iconSize:256
 };
@@ -2334,8 +2709,18 @@ function loadCanvasIntoStudio(srcCanvas,origBytes){
   studio.workCanvas=wc;
   studio.origData=wc.getContext('2d').getImageData(0,0,w,h);
   studio.undoStack=[];
-  studio.origFileBytes=origBytes||0;
+studio.origFileBytes=origBytes||0;
   studio.compBlob=null;
+  studio.replaceBg='transparent';
+  studio.replaceImg=null;
+  studio.replaceBgBlur=0;
+  studio.printPhotos=[];
+  const br=$('#st-rbg-blur'), bro=$('#out-st-rbg-blur'), brw=$('#st-rbg-blur-row');
+  if(br){br.value=0;updateSliderFill(br);}
+  if(bro) bro.textContent='0 px';
+  if(brw) brw.classList.add('hidden');
+  $$('[data-rbg]').forEach(x=>x.classList.toggle('is-active',x.dataset.rbg==='transparent'));
+if(typeof renderPrintThumbsUI==='function') renderPrintThumbsUI();
 
   $('#studio-empty').classList.add('hidden');
   $('#studio-canvas').classList.remove('hidden');
@@ -2354,6 +2739,37 @@ function pushStudioUndo(){
   studio.undoStack.push(ctx.getImageData(0,0,studio.workCanvas.width,studio.workCanvas.height));
   if(studio.undoStack.length>12) studio.undoStack.shift();
 }
+function getStudioFinalCanvas(){
+  if(!studio.workCanvas) return null;
+  if(studio.replaceBg==='transparent') return studio.workCanvas;
+  const w=studio.workCanvas.width, h=studio.workCanvas.height;
+  const out=document.createElement('canvas'); out.width=w; out.height=h;
+  const ctx=out.getContext('2d');
+  if(studio.replaceBg==='red'){ctx.fillStyle='#dc2626';ctx.fillRect(0,0,w,h);}
+  else if(studio.replaceBg==='blue'){ctx.fillStyle='#1d4ed8';ctx.fillRect(0,0,w,h);}
+  else if(studio.replaceBg==='white'){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);}
+  else if(studio.replaceBg==='gray'){ctx.fillStyle='#cbd5e1';ctx.fillRect(0,0,w,h);}
+  else if(studio.replaceBg==='gradient'){
+    const g=ctx.createLinearGradient(0,0,w,h);
+    g.addColorStop(0,'#2563eb'); g.addColorStop(1,'#7c3aed');
+    ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+  }else if(studio.replaceBg==='custom'){
+    ctx.fillStyle=studio.replaceColor||'#dc2626'; ctx.fillRect(0,0,w,h);
+  }else if(studio.replaceBg==='image'&&studio.replaceImg){
+    const bg=studio.replaceImg;
+    const sc=Math.max(w/bg.width,h/bg.height);
+    const dw=bg.width*sc, dh=bg.height*sc;
+    ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+    const b=studio.replaceBgBlur||0;
+ctx.save();
+if(b>0&&'filter' in ctx){ctx.filter='blur('+b+'px)';}
+const pad=b*2;
+ctx.drawImage(bg,(w-dw)/2-pad,(h-dh)/2-pad,dw+pad*2,dh+pad*2);
+ctx.restore();
+  }
+  ctx.drawImage(studio.workCanvas,0,0);
+  return out;
+}
 function renderStudioPreview(){
   if(!studio.workCanvas||!studio.canvas) return;
   const c=studio.canvas, ctx=studio.ctx;
@@ -2362,21 +2778,33 @@ function renderStudioPreview(){
     c.width=iconC.width; c.height=iconC.height;
     ctx.clearRect(0,0,c.width,c.height);
     ctx.drawImage(iconC,0,0);
-  }else{
-    c.width=studio.workCanvas.width; c.height=studio.workCanvas.height;
+  }else if(studio.tab==='print'){
+    const sheet=renderPrintSheetCanvas(110);
+    c.width=sheet.width; c.height=sheet.height;
     ctx.clearRect(0,0,c.width,c.height);
-    ctx.drawImage(studio.workCanvas,0,0);
+    ctx.drawImage(sheet,0,0);
+}else{
+    const finalC=getStudioFinalCanvas();
+    c.width=finalC.width; c.height=finalC.height;
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.drawImage(finalC,0,0);
+  }
+  if(studio.faceGuide&&(studio.tab==='bg'||studio.tab==='print')){
+    drawFaceGuideOverlay(ctx,c.width,c.height);
   }
   updateStudioInfo();
 }
 function updateStudioInfo(){
   const inf=$('#studio-info'); if(!inf||!studio.workCanvas) return;
   if(studio.tab==='icon'){
-    inf.textContent='Pratinjau Ikon '+studio.iconSize+'×'+studio.iconSize+' px · '+studio.iconShape.toUpperCase();
+    inf.textContent='Ikon '+studio.iconSize+'×'+studio.iconSize+' px · '+studio.iconShape.toUpperCase();
+  }else if(studio.tab==='print'){
+    const lay=computePrintLayout();
+    const p=PAPER_FORMATS[studio.printPaper];
+    inf.textContent=p.name+' ('+Math.round(lay.pw)+'×'+Math.round(lay.ph)+' mm) · '+lay.summary;
   }else{
     const baseTxt=studio.workCanvas.width+'×'+studio.workCanvas.height+' px';
-    const origTxt=studio.
-	origFileBytes?' · Asli '+formatBytes(studio.origFileBytes):'';
+    const origTxt=studio.origFileBytes?' · Asli '+formatBytes(studio.origFileBytes):'';
     const compTxt=studio.tab==='compress'&&studio.compBlob?' → '+formatBytes(studio.compBlob.size):'';
     inf.textContent=baseTxt+origTxt+compTxt;
   }
@@ -2546,7 +2974,7 @@ async function autoRemoveBackground(){
   ctx.putImageData(img,0,0);
   hideLoading();
   renderStudioPreview();
-  toast('Background berhasil dihapus','success');
+  toast('Background dihapus — pilih warna BG jika ingin mengganti','success');
 }
 function wandRemoveAt(px,py){
   if(!studio.workCanvas) return;
@@ -2636,6 +3064,135 @@ function studioCoords(clientX,clientY){
   };
 }
 
+/* --- Photo Print Sheet Template (Pas Foto & Multi-Ukuran) --- */
+function packMixTiles(usableW,usableH,gap){
+  const isLarge=(usableW*usableH)>=24000;
+  const plan=isLarge
+    ?[{w:40,h:60,n:4,lbl:'4×6'},{w:30,h:40,n:6,lbl:'3×4'},{w:20,h:30,n:16,lbl:'2×3'}]
+    :[{w:40,h:60,n:2,lbl:'4×6'},{w:30,h:40,n:3,lbl:'3×4'},{w:20,h:30,n:8,lbl:'2×3'}];
+  const tiles=[];
+  let cx=0, cy=0, rowH=0;
+  for(const item of plan){
+    for(let k=0;k<item.n;k++){
+      let tw=item.w, th=item.h;
+      if(cx>0&&cx+tw>usableW){
+        cx=0; cy+=rowH+gap; rowH=0;
+      }
+      if(cy+th>usableH){
+        if(th<=usableW-cx&&tw<=usableH-cy){
+          const tmp=tw; tw=th; th=tmp;
+        }else break;
+      }
+      if(cx+tw<=usableW&&cy+th<=usableH){
+        tiles.push({x:cx,y:cy,w:tw,h:th,lbl:item.lbl});
+        cx+=tw+gap;
+        if(th>rowH) rowH=th;
+      }else break;
+    }
+  }
+  return tiles;
+}
+function computePrintLayout(){
+  const paper=PAPER_FORMATS[studio.printPaper]||PAPER_FORMATS.a4;
+  const pw=studio.printOrient==='landscape'?paper.h:paper.w;
+  const ph=studio.printOrient==='landscape'?paper.w:paper.h;
+  const gap=studio.printGap;
+
+if(studio.printSize==='mix'){
+    const margin=pw<120?2.5:Math.min(6,Math.max(3,pw*0.03));
+    const uw=pw-margin*2, uh=ph-margin*2;
+    let tiles=packMixTiles(uw,uh,gap).map(t=>({x:margin+t.x,y:margin+t.y,w:t.w,h:t.h,lbl:t.lbl}));
+    if(studio.printCount>0) tiles=tiles.slice(0,studio.printCount);
+    const counts={};
+    tiles.forEach(t=>{counts[t.lbl]=(counts[t.lbl]||0)+1;});
+    const parts=Object.keys(counts).map(k=>counts[k]+'×('+k+')');
+    return {pw,ph,tiles,maxTiles:tiles.length,summary:parts.length?parts.join(' + '):'Kertas terlalu kecil'};
+  }
+
+  const ps=PHOTO_SIZES[studio.printSize]||PHOTO_SIZES['3x4'];
+  const tight=(ps.w>pw-10||ps.h>ph-10);
+  const margin=tight?0:5;
+  const uw=Math.max(1,pw-margin*2), uh=Math.max(1,ph-margin*2);
+
+  const calcGrid=(tw,th)=>{
+    if(tw>uw+0.2||th>uh+0.2) return {cols:0,rows:0,total:0,tw,th};
+    const cols=Math.max(1,Math.floor((uw+gap+0.05)/(tw+gap)));
+    const rows=Math.max(1,Math.floor((uh+gap+0.05)/(th+gap)));
+    return {cols,rows,total:cols*rows,tw,th};
+  };
+  const g1=calcGrid(ps.w,ps.h);
+  const g2=calcGrid(ps.h,ps.w);
+  let best=g2.total>g1.total?g2:g1;
+
+  if(best.total===0){
+    const sc=Math.min(uw/ps.w,uh/ps.h);
+    best={cols:1,rows:1,total:1,tw:ps.w*sc,th:ps.h*sc,scaled:true};
+  }
+  const limit=studio.printCount>0?Math.min(studio.printCount,best.total):best.total;
+  const gridW=best.cols*best.tw+(best.cols-1)*gap;
+  const gridH=best.rows*best.th+(best.rows-1)*gap;
+  const startX=(pw-gridW)/2;
+  const startY=margin;
+  const tiles=[];
+  for(let r=0;r<best.rows&&tiles.length<limit;r++){
+    for(let c=0;c<best.cols&&tiles.length<limit;c++){
+      tiles.push({
+        x:startX+c*(best.tw+gap),
+        y:startY+r*(best.th+gap),
+        w:best.tw,
+        h:best.th,
+        lbl:ps.name
+      });
+    }
+  }
+  const sum=best.scaled
+    ?'1 foto '+ps.name+' (disesuaikan ke '+paper.name+')'
+    :tiles.length+' foto '+ps.name;
+  return {pw,ph,tiles,maxTiles:best.total,summary:sum};
+}
+function renderPrintSheetCanvas(dpi){
+  const lay=computePrintLayout();
+  const pxPerMm=dpi/25.4;
+  const cw=Math.max(1,Math.round(lay.pw*pxPerMm));
+  const ch=Math.max(1,Math.round(lay.ph*pxPerMm));
+  const out=document.createElement('canvas'); out.width=cw; out.height=ch;
+  const ctx=out.getContext('2d');
+  ctx.fillStyle='#ffffff';
+  ctx.fillRect(0,0,cw,ch);
+
+  const photos=(studio.printPhotos&&studio.printPhotos.length)?studio.printPhotos:[getStudioFinalCanvas()].filter(Boolean);
+if(!photos.length) return out;
+const group=Math.max(1,Math.ceil(lay.tiles.length/photos.length));
+const alignFactor=studio.printAlign==='top'?0.16:(studio.printAlign==='bottom'?0.84:0.5);
+const z=Math.max(1,(studio.printZoom||100)/100);
+ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+
+lay.tiles.forEach((t,idx)=>{
+  const src=photos[Math.min(photos.length-1,Math.floor(idx/group))];
+  const sw=src.width, sh=src.height;
+  const tx=t.x*pxPerMm, ty=t.y*pxPerMm, tw=t.w*pxPerMm, th=t.h*pxPerMm;
+  ctx.save(); ctx.beginPath(); ctx.rect(tx,ty,tw,th); ctx.clip();
+  const tileAspect=tw/th, srcAspect=sw/sh;
+  let sx=0, sy=0, sWidth=sw, sHeight=sh;
+  if(srcAspect>tileAspect){sWidth=(sh*tileAspect)/z;sHeight=sh/z;sx=(sw-sWidth)*0.5;sy=(sh-sHeight)*alignFactor;}
+  else{sWidth=sw/z;sHeight=(sw/tileAspect)/z;sx=(sw-sWidth)*0.5;sy=(sh-sHeight)*alignFactor;}
+  ctx.drawImage(src,sx,sy,sWidth,sHeight,tx,ty,tw,th);
+  ctx.restore();
+  if(studio.printCutLines){
+    ctx.save();ctx.strokeStyle='rgba(100,116,139,0.65)';ctx.lineWidth=Math.max(1,pxPerMm*0.25);
+    ctx.setLineDash([Math.max(3,pxPerMm*1.5),Math.max(2,pxPerMm*1.2)]);ctx.strokeRect(tx,ty,tw,th);ctx.restore();
+  }
+});
+  return out;
+}
+function updatePrintCountUI(){
+  const lay=computePrintLayout();
+  const autoBtn=$('#st-pcount-auto');
+  const valEl=$('#st-pcount-val');
+  if(autoBtn) autoBtn.classList.toggle('is-active',studio.printCount===0);
+  if(valEl) valEl.textContent=studio.printCount===0?'Auto ('+lay.maxTiles+')':String(studio.printCount);
+}
+
 /* --- Smart Photo Compression (Without Losing Quality) --- */
 function canvasToBlobAsync(canvas,mime,quality){
   return new Promise(res=>canvas.toBlob(b=>res(b),mime,quality));
@@ -2723,7 +3280,8 @@ async function runPhotoCompression(){
   const st=$('#st-comp-stats');
   if(st) st.textContent='Menghitung ukuran optimal…';
   const kb=Math.max(20,parseFloat($('#st-comp-kb').value)||150);
-  const res=await compressPhotoToTarget(studio.workCanvas,studio.compFormat,studio.compTarget,kb);
+  const finalC=getStudioFinalCanvas();
+  const res=await compressPhotoToTarget(finalC,studio.compFormat,studio.compTarget,kb);
   if(id!==compJobId||!res||!res.blob) return;
   studio.compBlob=res.blob;
   const orig=studio.origFileBytes||res.blob.size;
@@ -2778,6 +3336,7 @@ function renderIconCanvas(size){
   const out=document.createElement('canvas'); out.width=size; out.height=size;
   const ctx=out.getContext('2d');
   if(!studio.workCanvas) return out;
+  const src=(studio.iconBg==='transparent'&&studio.replaceBg!=='transparent')?getStudioFinalCanvas():studio.workCanvas;
 
   ctx.save();
   if(studio.iconShape!=='trim') drawIconShapePath(ctx,size,studio.iconShape);
@@ -2795,22 +3354,16 @@ function renderIconCanvas(size){
     ctx.fillStyle=studio.iconColor||'#2563eb'; ctx.fillRect(0,0,size,size);
   }
 
-  const bbox=getOpaqueBBox(studio.workCanvas);
+  const bbox=getOpaqueBBox(src);
   const pad=size*(studio.iconPad/100);
   const avail=Math.max(1,size-pad*2);
   ctx.imageSmoothingEnabled=true;
   ctx.imageSmoothingQuality='high';
 
-  if(studio.iconShape==='square'||studio.iconShape==='circle'||studio.iconShape==='rounded'||studio.iconShape==='squircle'){
-    const cover=studio.iconBg==='transparent'&&studio.iconPad===0&&bbox.w===studio.workCanvas.width&&bbox.h===studio.workCanvas.height;
-    const sc=cover?Math.max(avail/bbox.w,avail/bbox.h):Math.min(avail/bbox.w,avail/bbox.h);
-    const dw=bbox.w*sc, dh=bbox.h*sc;
-    ctx.drawImage(studio.workCanvas,bbox.x,bbox.y,bbox.w,bbox.h,(size-dw)/2,(size-dh)/2,dw,dh);
-  }else{
-    const sc=Math.min(avail/bbox.w,avail/bbox.h);
-    const dw=bbox.w*sc, dh=bbox.h*sc;
-    ctx.drawImage(studio.workCanvas,bbox.x,bbox.y,bbox.w,bbox.h,(size-dw)/2,(size-dh)/2,dw,dh);
-  }
+  const cover=(studio.iconShape!=='trim')&&studio.iconBg==='transparent'&&studio.iconPad===0&&bbox.w===src.width&&bbox.h===src.height;
+  const sc=cover?Math.max(avail/bbox.w,avail/bbox.h):Math.min(avail/bbox.w,avail/bbox.h);
+  const dw=bbox.w*sc, dh=bbox.h*sc;
+  ctx.drawImage(src,bbox.x,bbox.y,bbox.w,bbox.h,(size-dw)/2,(size-dh)/2,dw,dh);
   ctx.restore();
   return out;
 }
@@ -2900,9 +3453,10 @@ function setupStudio(){
   $('#studio-apply-page').addEventListener('click',()=>{
     if(studio.pageIdx<0||!studio.workCanvas) return;
     const page=state.pages[studio.pageIdx]; if(!page) return;
+    const finalC=getStudioFinalCanvas();
     const out=document.createElement('canvas');
-    out.width=studio.workCanvas.width; out.height=studio.workCanvas.height;
-    out.getContext('2d').drawImage(studio.workCanvas,0,0);
+    out.width=finalC.width; out.height=finalC.height;
+    out.getContext('2d').drawImage(finalC,0,0);
     page.filteredCanvas=out;
     page.rotation=0;
     page.annotations=[];
@@ -2926,7 +3480,7 @@ function setupStudio(){
     updateStudioTabsUI();
   }));
 
-  /* Tab BG controls */
+  /* Tab 1: Hapus & Ganti BG */
   $('#st-auto-bg').addEventListener('click',autoRemoveBackground);
   $$('[data-bgtool]').forEach(b=>b.addEventListener('click',()=>{
     studio.bgTool=b.dataset.bgtool;
@@ -2942,9 +3496,40 @@ function setupStudio(){
     if(!studio.workCanvas||!studio.origData) return;
     pushStudioUndo();
     studio.workCanvas.getContext('2d').putImageData(studio.origData,0,0);
+    studio.replaceBg='transparent';
+    $$('[data-rbg]').forEach(x=>x.classList.toggle('is-active',x.dataset.rbg==='transparent'));
     renderStudioPreview();
     toast('Foto dikembalikan ke asli');
   });
+
+$$('[data-rbg]').forEach(b=>b.addEventListener('click',()=>{
+    studio.replaceBg=b.dataset.rbg;
+    $$('[data-rbg]').forEach(x=>x.classList.toggle('is-active',x===b));
+    $('#st-rbg-blur-row').classList.toggle('hidden',studio.replaceBg!=='image');
+    renderStudioPreview();
+  }));
+  $('#st-rbg-color').addEventListener('input',e=>{
+    studio.replaceColor=e.target.value;
+    studio.replaceBg='custom';
+    $$('[data-rbg]').forEach(x=>x.classList.remove('is-active'));
+    $('#st-rbg-blur-row').classList.add('hidden');
+    renderStudioPreview();
+  });
+  $('#st-rbg-img-btn').addEventListener('click',()=>$('#studio-bg-img-input').click());
+  $('#studio-bg-img-input').addEventListener('change',async e=>{
+    const f=e.target.files&&e.target.files[0]; e.target.value='';
+    if(!f) return;
+    try{
+      const img=await loadImage(f);
+      studio.replaceImg=imageToCanvas(img,MAX_DIM);
+      studio.replaceBg='image';
+      $$('[data-rbg]').forEach(x=>x.classList.remove('is-active'));
+      $('#st-rbg-blur-row').classList.remove('hidden');
+      renderStudioPreview();
+      toast('Gambar background diterapkan','success');
+    }catch(err){toast('Gagal memuat gambar background','error');}
+  });
+
   const bindStRange=(id,outId,suffix,cb)=>{
     const el=$(id), out=$(outId); if(!el) return;
     updateSliderFill(el);
@@ -2978,7 +3563,114 @@ function setupStudio(){
   sc.addEventListener('pointerup',endBrush);
   sc.addEventListener('pointercancel',endBrush);
 
-  /* Tab Compress controls */
+  /* Tab 2: Template Cetak Foto */
+  $$('[data-paper]').forEach(b=>b.addEventListener('click',()=>{
+    studio.printPaper=b.dataset.paper;
+    $$('[data-paper]').forEach(x=>x.classList.toggle('is-active',x===b));
+    studio.printCount=0;
+    updatePrintCountUI();
+    renderStudioPreview();
+  }));
+  $$('[data-orient]').forEach(b=>b.addEventListener('click',()=>{
+    studio.printOrient=b.dataset.orient;
+    $$('[data-orient]').forEach(x=>x.classList.toggle('is-active',x===b));
+    studio.printCount=0;
+    updatePrintCountUI();
+    renderStudioPreview();
+  }));
+  $$('[data-psize]').forEach(b=>b.addEventListener('click',()=>{
+    studio.printSize=b.dataset.psize;
+    $$('[data-psize]').forEach(x=>x.classList.toggle('is-active',x===b));
+    studio.printCount=0;
+    updatePrintCountUI();
+    renderStudioPreview();
+  }));
+  $('#st-pcount-auto').addEventListener('click',()=>{
+    studio.printCount=0;
+    updatePrintCountUI();
+    renderStudioPreview();
+  });
+  $('#st-pcount-dec').addEventListener('click',()=>{
+    const lay=computePrintLayout();
+    const cur=studio.printCount===0?lay.maxTiles:studio.printCount;
+    studio.printCount=Math.max(1,cur-1);
+    updatePrintCountUI();
+    renderStudioPreview();
+  });
+  $('#st-pcount-inc').addEventListener('click',()=>{
+    const lay=computePrintLayout();
+    const cur=studio.printCount===0?lay.maxTiles:studio.printCount;
+    studio.printCount=Math.min(lay.maxTiles,cur+1);
+    if(studio.printCount>=lay.maxTiles) studio.printCount=0;
+    updatePrintCountUI();
+    renderStudioPreview();
+  });
+  $$('[data-pgap]').forEach(b=>b.addEventListener('click',()=>{
+    studio.printGap=+b.dataset.pgap;
+    $$('[data-pgap]').forEach(x=>x.classList.toggle('is-active',x===b));
+    studio.printCount=0;
+    updatePrintCountUI();
+    renderStudioPreview();
+  }));
+  $('#st-pcut').addEventListener('click',()=>{
+    studio.printCutLines=!studio.printCutLines;
+    $('#st-pcut').classList.toggle('is-active',studio.printCutLines);
+    renderStudioPreview();
+  });
+  $$('[data-palign]').forEach(b=>b.addEventListener('click',()=>{
+    studio.printAlign=b.dataset.palign;
+    $$('[data-palign]').forEach(x=>x.classList.toggle('is-active',x===b));
+    renderStudioPreview();
+  }));
+  $('#st-print-pdf').addEventListener('click',async()=>{
+    if(!studio.workCanvas){toast('Pilih foto terlebih dahulu','warning');return;}
+    showLoading('Membuat PDF cetak 300 DPI…','Ukuran kertas & foto presisi'); await tick();
+    try{
+      const lay=computePrintLayout();
+      const dpi=Math.min(300,Math.floor(3500*25.4/Math.max(lay.pw,lay.ph)));
+      const sheet=renderPrintSheetCanvas(dpi);
+      const wPt=Math.round(lay.pw*72/25.4);
+      const hPt=Math.round(lay.ph*72/25.4);
+      const bytes=buildPdf([{dataUrl:sheet.toDataURL('image/jpeg',0.94),imgW:sheet.width,imgH:sheet.height,width:wPt,height:hPt}]);
+      const pName=(PAPER_FORMATS[studio.printPaper]||PAPER_FORMATS.a4).name;
+      downloadBlob(new Blob([bytes],{type:'application/pdf'}),safeName(state.docName||'SmartScan')+'-cetak-'+pName+'.pdf');
+      hideLoading();
+      toast('PDF cetak '+pName+' ('+lay.summary+') diunduh','success');
+    }catch(err){hideLoading();console.error(err);toast('Gagal membuat PDF cetak','error');}
+  });
+  $('#st-print-jpg').addEventListener('click',async()=>{
+    if(!studio.workCanvas){toast('Pilih foto terlebih dahulu','warning');return;}
+    showLoading('Membuat JPG cetak 300 DPI…',''); await tick();
+    try{
+      const lay=computePrintLayout();
+      const dpi=Math.min(300,Math.floor(3500*25.4/Math.max(lay.pw,lay.ph)));
+      const sheet=renderPrintSheetCanvas(dpi);
+      const blob=await canvasToBlobAsync(sheet,'image/jpeg',0.95);
+      const pName=(PAPER_FORMATS[studio.printPaper]||PAPER_FORMATS.a4).name;
+      downloadBlob(blob,safeName(state.docName||'SmartScan')+'-cetak-'+pName+'.jpg');
+      hideLoading();
+      toast('JPG cetak '+pName+' ('+sheet.width+'×'+sheet.height+' px) diunduh','success');
+    }catch(err){hideLoading();toast('Gagal membuat JPG cetak','error');}
+  });
+  $('#st-print-addpage').addEventListener('click',async()=>{
+    if(!studio.workCanvas){toast('Pilih foto terlebih dahulu','warning');return;}
+    showLoading('Menambahkan lembar cetak ke halaman…',''); await tick();
+    const lay=computePrintLayout();
+    const dpi=Math.min(240,Math.floor(2400*25.4/Math.max(lay.pw,lay.ph)));
+    const sheet=renderPrintSheetCanvas(dpi);
+    const pg=createPage(sheet);
+    pg.croppedCanvas=sheet;
+    state.pages.push(pg);
+    state.current=state.pages.length-1;
+    updatePagesChip();
+	scheduleSaveDraft();
+    hideLoading();
+    closeStudio();
+    goPages();
+    toast('Lembar cetak ditambahkan ke Halaman '+state.pages.length,'success');
+  });
+
+  /* Tab 3: Kompres Foto */
   $$('[data-cformat]').forEach(b=>b.addEventListener('click',()=>{
     studio.compFormat=b.dataset.cformat;
     $$('[data-cformat]').forEach(x=>x.classList.toggle('is-active',x===b));
@@ -3001,7 +3693,7 @@ function setupStudio(){
     toast('Foto diunduh ('+formatBytes(studio.compBlob.size)+')','success');
   });
 
-  /* Tab Icon controls */
+  /* Tab 4: Ikon */
   $$('[data-shape]').forEach(b=>b.addEventListener('click',()=>{
     studio.iconShape=b.dataset.shape;
     $$('[data-shape]').forEach(x=>x.classList.toggle('is-active',x===b));
@@ -3027,7 +3719,223 @@ function setupStudio(){
   $('#st-icon-dl-ico').addEventListener('click',()=>exportIconAs('ico'));
   $('#st-icon-dl-png').addEventListener('click',()=>exportIconAs('png'));
   $('#st-icon-dl-svg').addEventListener('click',()=>exportIconAs('svg'));
-  $('#st-icon-dl-webp').addEventListener('click',()=>exportIconAs('webp'));
+$('#st-icon-dl-webp').addEventListener('click',()=>exportIconAs('webp'));
+
+  /* Panduan Wajah, Blur BG, Multi-Foto Print */
+  const toggleGuide=()=>{
+    studio.faceGuide=!studio.faceGuide;
+    $('#st-face-guide').classList.toggle('is-active',studio.faceGuide);
+    $('#st-print-guide').classList.toggle('is-active',studio.faceGuide);
+    renderStudioPreview();
+  };
+  $('#st-face-guide').addEventListener('click',toggleGuide);
+  $('#st-print-guide').addEventListener('click',toggleGuide);
+  bindStRange('#st-rbg-blur','#out-st-rbg-blur',' px',v=>{studio.replaceBgBlur=v;renderStudioPreview();});
+  bindStRange('#st-print-zoom','#out-st-pzoom','%',v=>{studio.printZoom=v;renderStudioPreview();});
+
+  $('#st-print-add-photo').addEventListener('click',()=>$('#studio-print-multi-input').click());
+  $('#studio-print-multi-input').addEventListener('change',async e=>{
+    const files=Array.from(e.target.files||[]); e.target.value='';
+    if(!files.length) return;
+    if(!studio.printPhotos.length&&studio.workCanvas) studio.printPhotos.push(getStudioFinalCanvas());
+    for(const f of files){
+      try{const img=await loadImage(f);studio.printPhotos.push(imageToCanvas(img,MAX_DIM));}catch(err){}
+    }
+    renderPrintThumbsUI(); renderStudioPreview();
+    toast(files.length+' foto ditambahkan ke template cetak','success');
+  });
+  $('#st-print-from-pages').addEventListener('click',()=>{
+    if(!state.pages.length){toast('Belum ada halaman dokumen','warning');return;}
+    if(!studio.printPhotos.length&&studio.workCanvas) studio.printPhotos.push(getStudioFinalCanvas());
+    state.pages.forEach(p=>studio.printPhotos.push(pageFinalCanvas(p)));
+    renderPrintThumbsUI(); renderStudioPreview();
+    toast('Foto dari halaman ditambahkan ke cetak','success');
+  });
+}
+
+function renderPrintThumbsUI(){
+  const wrap=$('#st-print-thumbs'); if(!wrap) return;
+  if(!studio.printPhotos||!studio.printPhotos.length){wrap.classList.add('hidden');wrap.innerHTML='';return;}
+  wrap.classList.remove('hidden'); wrap.innerHTML='';
+  studio.printPhotos.forEach((c,i)=>{
+    const div=document.createElement('div'); div.className='st-pthumb';
+    let url=''; try{url=c.toDataURL('image/jpeg',0.5);}catch(e){}
+    div.innerHTML=(url?'<img src="'+url+'">':'')+'<span class="st-pthumb-num">'+(i+1)+'</span><button type="button" class="st-pthumb-del" title="Hapus">×</button>';
+    div.querySelector('.st-pthumb-del').addEventListener('click',()=>{
+      studio.printPhotos.splice(i,1);
+      renderPrintThumbsUI(); renderStudioPreview();
+    });
+    wrap.appendChild(div);
+  });
+}
+function drawFaceGuideOverlay(ctx,w,h){
+  ctx.save();
+  ctx.strokeStyle='rgba(59,130,246,0.78)';
+  ctx.lineWidth=Math.max(2,Math.min(w,h)*0.004);
+  ctx.setLineDash([8,6]);
+  ctx.beginPath(); ctx.ellipse(w*0.5,h*0.36,w*0.21,h*0.22,0,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(w*0.25,h*0.35); ctx.lineTo(w*0.75,h*0.35); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(w*0.12,h*0.86); ctx.quadraticCurveTo(w*0.5,h*0.63,w*0.88,h*0.86); ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- SIGNATURE PAD MODAL ---------- */
+let signPt=null, signColor='#111827', signDrawing=false, signHasInk=false, signSetup=false;
+function openSignModal(pt){
+  signPt=pt||{x:ed.baseCanvas.width*0.35,y:ed.baseCanvas.height*0.65};
+  $('#sign-modal').classList.remove('hidden');
+  renderSavedSigsUI();
+  const pad=$('#sign-pad'), rect=pad.getBoundingClientRect();
+  pad.width=Math.max(300,Math.round(rect.width*2));
+  pad.height=340;
+  clearSignPad();
+}
+function closeSignModal(){$('#sign-modal').classList.add('hidden');signDrawing=false;}
+function clearSignPad(){
+  const pad=$('#sign-pad'); if(!pad) return;
+  pad.getContext('2d').clearRect(0,0,pad.width,pad.height);
+  signHasInk=false; $('#sign-hint').classList.remove('hidden');
+}
+function placeSignatureDataUrl(url){
+  const im=getSigImage(url);
+  const place=()=>{
+    const w=Math.max(100,ed.baseCanvas.width*0.28);
+    const ratio=(im.naturalHeight&&im.naturalWidth)?(im.naturalHeight/im.naturalWidth):0.45;
+    const h=w*ratio;
+    const x=Math.max(0,Math.min(ed.baseCanvas.width-w,(signPt?signPt.x:ed.baseCanvas.width/2)-w/2));
+    const y=Math.max(0,Math.min(ed.baseCanvas.height-h,(signPt?signPt.y:ed.baseCanvas.height/2)-h/2));
+    ed.annotations.push({type:'sig',src:url,x,y,w,h});
+    ed.selectedSigIdx=ed.annotations.length-1;
+    ed.tool='sign';
+    $$('.edit-tool').forEach(b=>{if(b.dataset.tool==='undo'||b.dataset.tool==='clear')return;b.classList.toggle('is-active',b.dataset.tool==='sign');});
+    closeSignModal(); redrawEditor();
+    toast('Seret TTD untuk pindah · tarik titik biru untuk ubah ukuran','success');
+  };
+  if(im.complete&&im.naturalWidth) place(); else im.onload=place;
+}
+function renderSavedSigsUI(){
+  const list=loadSavedSigs(), wrap=$('#sign-saved-wrap'), box=$('#sign-saved-list');
+  if(!list.length){wrap.classList.add('hidden');box.innerHTML='';return;}
+  wrap.classList.remove('hidden'); box.innerHTML='';
+  list.forEach((url,idx)=>{
+    const d=document.createElement('div'); d.className='sign-item';
+    d.innerHTML='<img src="'+url+'" alt="TTD"><button type="button" class="sign-item-del" title="Hapus">×</button>';
+    d.addEventListener('click',e=>{
+      if(e.target.closest('.sign-item-del')){
+        list.splice(idx,1); saveSavedSigs(list); renderSavedSigsUI(); return;
+      }
+      placeSignatureDataUrl(url);
+    });
+    box.appendChild(d);
+  });
+}
+function setupSignatureModal(){
+  if(signSetup) return; signSetup=true;
+  const pad=$('#sign-pad'), ctx=pad.getContext('2d');
+  const pt=e=>{const r=pad.getBoundingClientRect();return {x:(e.clientX-r.left)*(pad.width/r.width),y:(e.clientY-r.top)*(pad.height/r.height)};};
+  pad.addEventListener('pointerdown',e=>{
+    signDrawing=true; signHasInk=true; $('#sign-hint').classList.add('hidden');
+    pad.setPointerCapture(e.pointerId);
+    const p=pt(e); ctx.beginPath(); ctx.moveTo(p.x,p.y);
+    ctx.strokeStyle=signColor; ctx.lineWidth=6; ctx.lineCap='round'; ctx.lineJoin='round';
+  });
+  pad.addEventListener('pointermove',e=>{
+    if(!signDrawing) return;
+    const p=pt(e); ctx.lineTo(p.x,p.y); ctx.stroke();
+  });
+  const end=()=>{signDrawing=false;};
+  pad.addEventListener('pointerup',end); pad.addEventListener('pointercancel',end);
+
+  $$('[data-scolor]').forEach(b=>b.addEventListener('click',()=>{
+    signColor=b.dataset.scolor;
+    $$('[data-scolor]').forEach(x=>x.style.borderColor=x===b?'var(--brand)':'var(--line)');
+  }));
+  $('#sign-clear').addEventListener('click',clearSignPad);
+  $('#sign-close').addEventListener('click',closeSignModal);
+  $('#sign-cancel').addEventListener('click',closeSignModal);
+  $('#sign-modal').addEventListener('click',e=>{if(e.target===$('#sign-modal')) closeSignModal();});
+  $('#sign-use').addEventListener('click',()=>{
+    if(!signHasInk){toast('Gambar tanda tangan terlebih dahulu','warning');return;}
+    const bb=getOpaqueBBox(pad);
+    const out=document.createElement('canvas'); out.width=bb.w+12; out.height=bb.h+12;
+    out.getContext('2d').drawImage(pad,bb.x,bb.y,bb.w,bb.h,6,6,bb.w,bb.h);
+    const url=out.toDataURL('image/png');
+    const sigs=loadSavedSigs(); sigs.unshift(url); saveSavedSigs(sigs);
+    placeSignatureDataUrl(url);
+  });
+  $('#sign-import-btn').addEventListener('click',()=>$('#sign-img-input').click());
+  $('#sign-img-input').addEventListener('change',async e=>{
+    const f=e.target.files&&e.target.files[0]; e.target.value='';
+    if(!f) return;
+    try{
+      const img=await loadImage(f);
+      const c=imageToCanvas(img,800), cx=c.getContext('2d');
+      const id=cx.getImageData(0,0,c.width,c.height), d=id.data;
+      for(let i=0;i<d.length;i+=4){
+        const lum=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+        if(lum>195) d[i+3]=0;
+        else{d[i+3]=Math.min(255,Math.round((200-lum)*3));d[i]*=0.6;d[i+1]*=0.6;d[i+2]*=0.6;}
+      }
+      cx.putImageData(id,0,0);
+      const bb=getOpaqueBBox(c);
+      const out=document.createElement('canvas'); out.width=bb.w+12; out.height=bb.h+12;
+      out.getContext('2d').drawImage(c,bb.x,bb.y,bb.w,bb.h,6,6,bb.w,bb.h);
+      const url=out.toDataURL('image/png');
+      const sigs=loadSavedSigs(); sigs.unshift(url); saveSavedSigs(sigs);
+      placeSignatureDataUrl(url);
+    }catch(err){toast('Gagal mengimpor foto TTD','error');}
+  });
+}
+
+/* ---------- SPLIT HALAMAN & WATERMARK ---------- */
+function parsePageRange(spec,total){
+  const s=String(spec||'').trim();
+  if(!s) return Array.from({length:total},(_,i)=>i);
+  const out=[], seen=new Set();
+  s.split(/[,;]+/).forEach(part=>{
+    const p=part.trim(); if(!p) return;
+    const m=/^(\d+)\s*-\s*(\d+)$/.exec(p);
+    if(m){
+      let a=Math.max(1,Math.min(total,+m[1])), b=Math.max(1,Math.min(total,+m[2]));
+      const step=a<=b?1:-1;
+      for(let k=a;k!==b+step;k+=step){if(!seen.has(k-1)){seen.add(k-1);out.push(k-1);}}
+    }else if(/^\d+$/.test(p)){
+      const k=+p; if(k>=1&&k<=total&&!seen.has(k-1)){seen.add(k-1);out.push(k-1);}
+    }
+  });
+  return out.length?out:Array.from({length:total},(_,i)=>i);
+}
+function updateExportRangeUI(){
+  const inp=$('#export-range'), inf=$('#export-range-info');
+  if(!inp||!inf) return;
+  const n=state.pages.length;
+  if(!n){inf.textContent='0 halaman';return;}
+  if(!inp.value.trim()){inf.textContent='Semua ('+n+')';return;}
+  const idxs=parsePageRange(inp.value,n);
+  inf.textContent=idxs.length+' dari '+n+' hal';
+}
+function applyWatermarkToCanvas(src,text,opacityPct){
+  const t=String(text||'').trim();
+  if(!t) return src;
+  const c=document.createElement('canvas'); c.width=src.width; c.height=src.height;
+  const ctx=c.getContext('2d'); ctx.drawImage(src,0,0);
+  const alpha=Math.max(0.06,Math.min(0.6,(opacityPct||20)/100));
+  const fs=Math.max(24,Math.round(Math.min(c.width,c.height)*0.11));
+  ctx.save();
+  ctx.translate(c.width/2,c.height/2);
+  ctx.rotate(-32*Math.PI/180);
+  ctx.font='800 '+fs+'px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle='rgba(71,85,105,'+alpha+')';
+  ctx.fillText(t,0,0);
+  ctx.restore();
+  return c;
+}
+function getExportCanvases(){
+  const idxs=parsePageRange($('#export-range')?$('#export-range').value:'',state.pages.length);
+  const wm=$('#export-wm-text')?$('#export-wm-text').value:'';
+  const op=$('#wm-opacity')?+$('#wm-opacity').value:20;
+  return idxs.map(i=>applyWatermarkToCanvas(pageFinalCanvas(state.pages[i]),wm,op));
 }
 
 /* ---------- smart PDF compression & export ---------- */
@@ -3182,7 +4090,7 @@ function searchQuality(canvases,origDims,scale,qMin,qMax,goal){
   return {bytes:best,quality:bestQ,scale};
 }
 async function generatePdfBytes(onProgress){
-  const baseCanvases=state.pages.map(p=>pageFinalCanvas(p));
+  const baseCanvases=getExportCanvases();
   const origDims=baseCanvases.map(c=>({w:c.width,h:c.height}));
   const targetBytes=getTargetPdfBytes();
 
@@ -3242,10 +4150,11 @@ async function exportPdf(){
 }
 async function exportJpg(){
   if(!state.pages.length) return;
-  showLoading('Membuat JPG…',state.pages.length+' halaman'); await tick();
+  const list=getExportCanvases();
+  showLoading('Membuat JPG…',list.length+' halaman'); await tick();
   try{
-    for(let i=0;i<state.pages.length;i++){
-      const c=pageFinalCanvas(state.pages[i]);
+    for(let i=0;i<list.length;i++){
+      const c=list[i];
       const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));
       downloadBlob(blob,safeName(state.docName)+'-'+(i+1)+'.jpg');
       await new Promise(r=>setTimeout(r,140));
@@ -3514,8 +4423,36 @@ function init(){
     renderPages(); setStep(1,'input'); toast('Dokumen baru siap');
   });
 
-  setupEditor();
+setupEditor();
   setupStudio();
+  setupSignatureModal();
+  updatePrintCountUI();
+  updateExportRangeUI();
+
+  const er=$('#export-range');
+  if(er) er.addEventListener('input',()=>{updateExportRangeUI();scheduleSaveDraft();});
+  const ewm=$('#export-wm-text');
+  if(ewm) ewm.addEventListener('input',()=>{
+    $$('#wm-presets .wm-chip').forEach(x=>x.classList.toggle('is-active',x.dataset.wm===ewm.value));
+    scheduleSaveDraft();
+  });
+  $$('#wm-presets .wm-chip').forEach(b=>b.addEventListener('click',()=>{
+    if(ewm) ewm.value=b.dataset.wm;
+    $$('#wm-presets .wm-chip').forEach(x=>x.classList.toggle('is-active',x===b));
+    scheduleSaveDraft();
+  }));
+  const wmo=$('#wm-opacity');
+  if(wmo){
+    updateSliderFill(wmo);
+    wmo.addEventListener('input',()=>{
+      updateSliderFill(wmo);
+      $('#out-wm-op').textContent=wmo.value+'%';
+      scheduleSaveDraft();
+    });
+  }
+  if(dn) dn.addEventListener('input',()=>scheduleSaveDraft());
+  if(bca) bca.addEventListener('click',()=>saveDraftNow());
+  if(bn) bn.addEventListener('click',()=>saveDraftNow());
 
   const mc=$('#move-close'); if(mc) mc.addEventListener('click',closeMoveModal);
   const mca=$('#move-cancel'); if(mca) mca.addEventListener('click',closeMoveModal);
@@ -3549,9 +4486,10 @@ function init(){
   const lb=$('#lightbox');
   if(lb) lb.addEventListener('click',e=>{if(e.target===lb) lb.classList.add('hidden');});
 
-  document.addEventListener('keydown',e=>{
+document.addEventListener('keydown',e=>{
     if(e.key!=='Escape') return;
-    if(!$('#insert-modal').classList.contains('hidden')) closeInsertModal();
+    if(!$('#sign-modal').classList.contains('hidden')) closeSignModal();
+    else if(!$('#insert-modal').classList.contains('hidden')) closeInsertModal();
     else if(!$('#move-modal').classList.contains('hidden')) closeMoveModal();
     else if(!$('#studio-modal').classList.contains('hidden')) closeStudio();
     else if(!$('#editor-modal').classList.contains('hidden')){closeEditor();renderPages();}
@@ -3571,9 +4509,10 @@ function init(){
     },180);
   });
 
-  setStep(1,'input');
+setStep(1,'input');
   updatePagesChip();
   updateCompressUI();
+  restoreDraftIfAny();
 }
 function boot(){
   if(window.pdfjsLib){
@@ -3587,3 +4526,4 @@ else boot();
 </script>
 </body>
 </html>
+  
