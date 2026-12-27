@@ -562,6 +562,7 @@ html.dark .pdf-badge{color:#c4b5fd}
           <button data-aspect="a4" type="button">A4</button>
           <button data-aspect="1" type="button">1:1</button>
           <button data-aspect="3:4" type="button">3:4</button>
+		  <button data-aspect="ktp" type="button">KTP/SIM</button>
         </div>
       </div>
       <div class="actionbar">
@@ -901,6 +902,7 @@ html.dark .pdf-badge{color:#c4b5fd}
         <button type="button" class="st-btn" data-psize="3r">3R</button>
         <button type="button" class="st-btn" data-psize="4r">4R</button>
         <button type="button" class="st-btn" data-psize="5r">5R</button>
+		<button type="button" class="st-btn" data-psize="ktp">KTP/SIM</button>
         <button type="button" class="st-btn" data-psize="mix">Mix Pas Foto</button>
       </div>
       <div class="st-row">
@@ -1162,6 +1164,7 @@ const PHOTO_SIZES={
   '3r':{name:'3R',w:89,h:127},
   '4r':{name:'4R',w:102,h:152},
   '5r':{name:'5R',w:127,h:178},
+  'ktp':{name:'KTP/SIM',w:85.6,h:53.98},
   'mix':{name:'Mix Pas Foto',w:0,h:0}
 };
 const state={
@@ -1235,7 +1238,7 @@ async function saveDraftNow(){
       const srcBlob=await canvasToDraftBlob(p.sourceCanvas);
       const cropBlob=p.croppedCanvas?await canvasToDraftBlob(p.croppedCanvas):null;
       const filtBlob=p.filteredCanvas?await canvasToDraftBlob(p.filteredCanvas):null;
-      pagesData.push({
+      pagesData.push({physMm:p.physMm||null,
         id:p.id,rotation:p.rotation,annotations:p.annotations,
         isPdf:p.isPdf,pdfTextLayer:p.pdfTextLayer,
         filterParams:p.filterParams,cropQuad:p.cropQuad,
@@ -1284,7 +1287,7 @@ async function loadPayloadIntoState(data){
       }
     }
     if(dp.filterParams) pg.filterParams=dp.filterParams;
-    if(dp.cropQuad) pg.cropQuad=dp.cropQuad;
+    if(dp.cropQuad) pg.cropQuad=dp.cropQuad; if(dp.physMm) pg.physMm=dp.physMm;
     if(dp.cropBlob) pg.croppedCanvas=await blobToCanvas(dp.cropBlob);
     if(dp.filtBlob) pg.filteredCanvas=await blobToCanvas(dp.filtBlob);
     restored.push(pg);
@@ -1924,7 +1927,10 @@ async function applyCrop(){
   else if(aspect==='a4'){if(avgW>=avgH){outW=Math.max(avgW,avgH);outH=outW/1.414;}else{outH=Math.max(avgW,avgH);outW=outH/1.414;}}
   else if(aspect==='1'){outW=outH=Math.min(avgW,avgH);}
   else if(aspect==='3:4'){outW=avgW;outH=outW*4/3;}
-  else {outW=avgW;outH=avgH;}
+  else if(aspect==='ktp'){
+    if(avgW>=avgH){outW=Math.max(avgW,avgH);outH=outW*(53.98/85.6);}
+    else{outH=Math.max(avgW,avgH);outW=outH*(53.98/85.6);}
+  }else {outW=avgW;outH=avgH;}
   const sc=Math.min(1,MAX_DIM/Math.max(outW,outH));
   outW=Math.max(1,Math.round(outW*sc)); outH=Math.max(1,Math.round(outH*sc));
 
@@ -1948,6 +1954,7 @@ async function applyCrop(){
       });
     });
   }
+  page.physMm=aspect==='ktp'?(outW>=outH?{w:85.6,h:53.98}:{w:53.98,h:85.6}):null;
   page.croppedCanvas=warpPerspective(page.sourceCanvas,q,outW,outH);
   page.filteredCanvas=null; page.annotations=[]; page.thumbUrl='';
   hideLoading();
@@ -3388,9 +3395,15 @@ lay.tiles.forEach((t,idx)=>{
   ctx.save(); ctx.beginPath(); ctx.rect(tx,ty,tw,th); ctx.clip();
   const tileAspect=tw/th, srcAspect=sw/sh;
   let sx=0, sy=0, sWidth=sw, sHeight=sh;
-  if(srcAspect>tileAspect){sWidth=(sh*tileAspect)/z;sHeight=sh/z;sx=(sw-sWidth)*0.5;sy=(sh-sHeight)*alignFactor;}
-  else{sWidth=sw/z;sHeight=(sw/tileAspect)/z;sx=(sw-sWidth)*0.5;sy=(sh-sHeight)*alignFactor;}
-  ctx.drawImage(src,sx,sy,sWidth,sHeight,tx,ty,tw,th);
+  if(studio.printSize==='ktp'){
+    const sc=Math.min(tw/sw,th/sh);
+    const dw=sw*sc, dh=sh*sc;
+    ctx.drawImage(src,0,0,sw,sh,tx+(tw-dw)/2,ty+(th-dh)/2,dw,dh);
+  }else{
+    if(srcAspect>tileAspect){sWidth=(sh*tileAspect)/z;sHeight=sh/z;sx=(sw-sWidth)*0.5;sy=(sh-sHeight)*alignFactor;}
+    else{sWidth=sw/z;sHeight=(sw/tileAspect)/z;sx=(sw-sWidth)*0.5;sy=(sh-sHeight)*alignFactor;}
+    ctx.drawImage(src,sx,sy,sWidth,sHeight,tx,ty,tw,th);
+  }
   ctx.restore();
   if(studio.printCutLines){
     ctx.save();ctx.strokeStyle='rgba(100,116,139,0.65)';ctx.lineWidth=Math.max(1,pxPerMm*0.25);
@@ -4333,8 +4346,17 @@ function searchQuality(canvases,origDims,scale,qMin,qMax,goal){
   return {bytes:best,quality:bestQ,scale};
 }
 async function generatePdfBytes(onProgress){
+  const idxs=parsePageRange($('#export-range')?$('#export-range').value:'',state.pages.length);
   const baseCanvases=getExportCanvases();
-  const origDims=baseCanvases.map(c=>({w:c.width,h:c.height}));
+  const origDims=baseCanvases.map((c,i)=>{
+    const pg=state.pages[idxs[i]];
+    if(pg&&pg.physMm){
+      const rot=(pg.rotation===90||pg.rotation===270);
+      const mmW=rot?pg.physMm.h:pg.physMm.w, mmH=rot?pg.physMm.w:pg.physMm.h;
+      return {w:Math.round(mmW*72/25.4),h:Math.round(mmH*72/25.4)};
+    }
+    return {w:c.width,h:c.height};
+  });
   const targetBytes=getTargetPdfBytes();
 
   if(!targetBytes){
