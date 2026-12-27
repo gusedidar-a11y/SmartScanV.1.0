@@ -798,9 +798,14 @@ html.dark .pdf-badge{color:#c4b5fd}
       <button class="size-btn is-active" data-size="4" type="button">M</button>
       <button class="size-btn" data-size="8" type="button">L</button>
     </div>
-    <div class="editor-options hidden" id="editor-hl-opts">
+   <div class="editor-options hidden" id="editor-hl-opts">
+      <span class="opt-label">Arah</span>
+      <button type="button" class="size-btn is-active" data-hlmode="auto" title="Otomatis baris teks &amp; bebas">Auto</button>
+      <button type="button" class="size-btn" data-hlmode="horiz" title="Stabilo horisontal lurus">Horisontal</button>
+      <button type="button" class="size-btn" data-hlmode="vert" title="Stabilo vertikal lurus">Vertikal</button>
+      <button type="button" class="size-btn" data-hlmode="box" title="Kotak stabilo dinamis">Kotak</button>
       <span class="opt-label">Kecerahan</span>
-      <input type="range" id="hl-brightness" min="20" max="90" value="70" style="width:140px;flex:0 0 auto">
+      <input type="range" id="hl-brightness" min="20" max="90" value="70" style="width:110px;flex:0 0 auto">
       <output id="out-hl-brightness" class="opt-val">70%</output>
       <span class="hl-preview" id="hl-color-preview" title="Hasil warna stabilo"></span>
     </div>
@@ -2215,7 +2220,7 @@ function openLightbox(idx){
 const ed={
   pageIdx:-1, baseCanvas:null, canvas:null, ctx:null,
   annotations:[], textLayer:null,
-  tool:'pen', color:'#e11d48', size:4, hlBrightness:70,
+  tool:'pen', color:'#e11d48', size:4, hlBrightness:70, hlMode:'auto', hlBox:null,
   drawing:false, stroke:null,
   baseScale:1, zoom:1, panX:0, panY:0,
   panMode:false,
@@ -2236,6 +2241,21 @@ function highlightColor(hex,brightness){
 }
 function getHighlightPadMult(){
   return ed.size<=2?0.12:ed.size>=8?0.45:0.25;
+}
+function getHlDefaultThick(){
+  const ws=ed.baseCanvas?Math.max(0.5,ed.baseCanvas.width/800):1;
+  return Math.max(12,Math.round(ed.size*ws*5.5));
+}
+function computeDynamicHlBox(x0,y0,x1,y1,mode,thick){
+  if(mode==='horiz'){
+    const dy=Math.abs(y1-y0), useDy=dy>thick*0.75;
+    return {x:Math.min(x0,x1),y:useDy?Math.min(y0,y1):(y0-thick/2),w:Math.abs(x1-x0),h:useDy?dy:thick};
+  }
+  if(mode==='vert'){
+    const dx=Math.abs(x1-x0), useDx=dx>thick*0.75;
+    return {x:useDx?Math.min(x0,x1):(x0-thick/2),y:Math.min(y0,y1),w:useDx?dx:thick,h:Math.abs(y1-y0)};
+  }
+  return {x:Math.min(x0,x1),y:Math.min(y0,y1),w:Math.abs(x1-x0),h:Math.abs(y1-y0)};
 }
 function buildLineHighlightRects(line,padMult){
   const sorted=line.slice().sort((a,b)=>a.x-b.x);
@@ -2258,6 +2278,7 @@ function buildLineHighlightRects(line,padMult){
 function updateHighlightOptionsUI(){
   const row=$('#editor-hl-opts');
   if(row) row.classList.toggle('hidden',ed.tool!=='highlight');
+  $$('[data-hlmode]').forEach(b=>b.classList.toggle('is-active',b.dataset.hlmode===ed.hlMode));
   const sl=$('#hl-brightness'), out=$('#out-hl-brightness'), prev=$('#hl-color-preview');
   if(sl){sl.value=ed.hlBrightness;updateSliderFill(sl);}
   if(out) out.textContent=ed.hlBrightness+'%';
@@ -2464,16 +2485,22 @@ function redrawEditor(){
   renderAnnotationList(ctx,ed.annotations,ws);
   if(ed.stroke) drawAnnotation(ctx,ed.stroke,ws);
   const selA=ed.selectedSigIdx>=0?ed.annotations[ed.selectedSigIdx]:null;
-  if(selA&&(selA.type==='sig'||selA.type==='text')){
-    const s=selA.type==='sig'?selA:getTextAnnBox(ctx,selA,ws);
+  if(selA&&(selA.type==='sig'||selA.type==='text'||selA.type==='rect')){
+    const s=(selA.type==='sig'||selA.type==='rect')?selA:getTextAnnBox(ctx,selA,ws);
     const hr=Math.max(10,13*ws);
     ctx.save();
     ctx.strokeStyle='#3b82f6'; ctx.lineWidth=Math.max(2,2*ws);
     ctx.setLineDash([6*ws,4*ws]); ctx.strokeRect(s.x,s.y,s.w,s.h); ctx.setLineDash([]);
-    ctx.fillStyle='#2563eb'; ctx.beginPath(); ctx.arc(s.x+s.w,s.y+s.h,hr,0,Math.PI*2); ctx.fill();
-    ctx.strokeStyle='#fff'; ctx.lineWidth=2*ws; ctx.stroke();
-    ctx.fillStyle='#e11d48'; ctx.beginPath(); ctx.arc(s.x+s.w,s.y,hr,0,Math.PI*2); ctx.fill();
-    ctx.strokeStyle='#fff'; ctx.stroke();
+    const drawDot=(hx,hy,fill)=>{
+      ctx.fillStyle=fill; ctx.beginPath(); ctx.arc(hx,hy,hr,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=2*ws; ctx.stroke();
+    };
+    drawDot(s.x+s.w,s.y+s.h,'#2563eb');
+    if(selA.type==='rect'){
+      drawDot(s.x+s.w,s.y+s.h/2,'#0284c7');
+      drawDot(s.x+s.w/2,s.y+s.h,'#0284c7');
+    }
+    drawDot(s.x+s.w,s.y,'#e11d48');
     ctx.beginPath();
     ctx.moveTo(s.x+s.w-hr*0.4,s.y-hr*0.4); ctx.lineTo(s.x+s.w+hr*0.4,s.y+hr*0.4);
     ctx.moveTo(s.x+s.w+hr*0.4,s.y-hr*0.4); ctx.lineTo(s.x+s.w-hr*0.4,s.y+hr*0.4);
@@ -2544,8 +2571,28 @@ function getLineItems(hit,items){
     return Math.abs(b-hitBase)<tol;
   });
 }
+function showHlCursorBox(x,y,w,h,labelText){
+  const guide=$('#pdf-hl-guide'), badge=$('#pdf-snap-badge');
+  guide.style.left=x+'px';
+  guide.style.top=y+'px';
+  guide.style.width=Math.max(4,w)+'px';
+  guide.style.height=Math.max(4,h)+'px';
+  guide.style.borderColor=ed.color;
+  guide.style.background=highlightColor(ed.color,ed.hlBrightness);
+  guide.classList.add('is-on');
+  if(labelText){badge.textContent=labelText;badge.classList.remove('is-hidden');}
+  else badge.classList.add('is-hidden');
+}
 function updateHighlightGuide(sx,sy){
   const guide=$('#pdf-hl-guide'), badge=$('#pdf-snap-badge');
+  if(ed.hlMode!=='auto'){
+    const thick=getHlDefaultThick();
+    let gw=thick*4, gh=thick;
+    if(ed.hlMode==='vert'){gw=thick;gh=thick*4;}
+    else if(ed.hlMode==='box'){gw=thick*2.5;gh=thick*2.5;}
+    showHlCursorBox(sx-gw/2,sy-gh/2,gw,gh,'Tarik untuk atur panjang/tinggi · '+Math.round(gw)+'×'+Math.round(gh));
+    return;
+  }
   if(!ed.textLayer||!ed.textLayer.length){guide.classList.remove('is-on');badge.classList.add('is-hidden');return;}
   const hit=findTextItemAt(sx,sy,ed.textLayer);
   if(!hit){guide.classList.remove('is-on');badge.classList.add('is-hidden');return;}
@@ -2556,14 +2603,7 @@ function updateHighlightGuide(sx,sy){
     minX=Math.min(minX,s.x); minY=Math.min(minY,s.y);
     maxX=Math.max(maxX,s.x+s.w); maxY=Math.max(maxY,s.y+s.h);
   });
-  guide.style.left=minX+'px';
-  guide.style.top=minY+'px';
-  guide.style.width=(maxX-minX)+'px';
-  guide.style.height=(maxY-minY)+'px';
-  guide.style.borderColor=ed.color;
-  guide.style.background=highlightColor(ed.color,ed.hlBrightness);
-  guide.classList.add('is-on');
-  badge.classList.remove('is-hidden');
+  showHlCursorBox(minX,minY,maxX-minX,maxY-minY,'Sejajar baris teks');
 }
 function clearHighlightGuide(){
   const g=$('#pdf-hl-guide'), b=$('#pdf-snap-badge');
@@ -2596,9 +2636,9 @@ function onStageDown(e){
   const p=srcCoords(e.clientX,e.clientY);
 
 const ws=Math.max(0.5,ed.baseCanvas.width/800), hr=Math.max(14,18*ws);
-  const selObj=ed.selectedSigIdx>=0?ed.annotations[ed.selectedSigIdx]:null;
-  if(selObj&&(selObj.type==='sig'||selObj.type==='text')){
-    const s=selObj.type==='sig'?selObj:getTextAnnBox(ed.ctx,selObj,ws);
+ const selObj=ed.selectedSigIdx>=0?ed.annotations[ed.selectedSigIdx]:null;
+  if(selObj&&(selObj.type==='sig'||selObj.type==='text'||selObj.type==='rect')){
+    const s=(selObj.type==='sig'||selObj.type==='rect')?selObj:getTextAnnBox(ed.ctx,selObj,ws);
     if(Math.hypot(p.x-(s.x+s.w),p.y-s.y)<=hr){
       pushEdState(); ed.annotations.splice(ed.selectedSigIdx,1);
       ed.selectedSigIdx=-1; redrawEditor(); toast('Objek dihapus'); return;
@@ -2607,11 +2647,22 @@ const ws=Math.max(0.5,ed.baseCanvas.width/800), hr=Math.max(14,18*ws);
       ed.sigDrag={mode:'resize',idx:ed.selectedSigIdx,sx:p.x,sy:p.y,orig:Object.assign({},selObj)};
       return;
     }
+    if(selObj.type==='rect'){
+      if(Math.hypot(p.x-(s.x+s.w),p.y-(s.y+s.h/2))<=hr){
+        ed.sigDrag={mode:'resize-r',idx:ed.selectedSigIdx,sx:p.x,sy:p.y,orig:Object.assign({},selObj)};
+        return;
+      }
+      if(Math.hypot(p.x-(s.x+s.w/2),p.y-(s.y+s.h))<=hr){
+        ed.sigDrag={mode:'resize-b',idx:ed.selectedSigIdx,sx:p.x,sy:p.y,orig:Object.assign({},selObj)};
+        return;
+      }
+    }
   }
+  const canPickRect=(ed.tool==='highlight'&&ed.hlMode!=='auto');
   for(let i=ed.annotations.length-1;i>=0;i--){
     const a=ed.annotations[i];
-    if(a.type==='sig'||a.type==='text'){
-      const b=a.type==='sig'?a:getTextAnnBox(ed.ctx,a,ws);
+    if(a.type==='sig'||a.type==='text'||(canPickRect&&a.type==='rect')){
+      const b=(a.type==='sig'||a.type==='rect')?a:getTextAnnBox(ed.ctx,a,ws);
       if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){
         if(a.type==='text'&&ed.selectedSigIdx===i&&(Date.now()-(ed.lastTxtTap||0))<450){
           const nt=prompt('Ubah teks:',a.text);
@@ -2626,8 +2677,15 @@ const ws=Math.max(0.5,ed.baseCanvas.width/800), hr=Math.max(14,18*ws);
     }
   }
   if(ed.selectedSigIdx>=0){ed.selectedSigIdx=-1;redrawEditor();}
-if(ed.tool==='sign'){openSignModal(p);return;}
+  if(ed.tool==='sign'){openSignModal(p);return;}
   if(ed.tool==='stamp'){openStampModal(p);return;}
+  if(ed.tool==='highlight'&&ed.hlMode!=='auto'){
+    ed.hlBox={x0:p.x,y0:p.y,x1:p.x,y1:p.y};
+    const thick=getHlDefaultThick();
+    const box=computeDynamicHlBox(p.x,p.y,p.x,p.y,ed.hlMode,thick);
+    showHlCursorBox(box.x,box.y,box.w,box.h,Math.round(box.w)+' × '+Math.round(box.h)+' px');
+    return;
+  }
   if(ed.tool==='text'){
     const txt=prompt('Teks:');
     if(txt&&txt.trim()){
@@ -2687,6 +2745,16 @@ if(ed.sigDrag){
     }
     return;
   }
+  if(ed.hlBox){
+    const p=srcCoords(e.clientX,e.clientY);
+    ed.hlBox.x1=p.x; ed.hlBox.y1=p.y;
+    const thick=getHlDefaultThick();
+    const box=computeDynamicHlBox(ed.hlBox.x0,ed.hlBox.y0,p.x,p.y,ed.hlMode,thick);
+    ed.stroke={type:'rect',x:box.x,y:box.y,w:Math.max(4,box.w),h:Math.max(4,box.h),color:highlightColor(ed.color,ed.hlBrightness),blend:'multiply'};
+    showHlCursorBox(box.x,box.y,box.w,box.h,Math.round(box.w)+' × '+Math.round(box.h)+' px');
+    redrawEditor();
+    return;
+  }
   if(ed.drawing&&ed.stroke){
     const p=srcCoords(e.clientX,e.clientY);
     ed.stroke.points.push(p);
@@ -2705,7 +2773,25 @@ function onStageUp(e){
   if(ed.pointers.size<2) ed.pinch=null;
   if(ed.pointers.size===0) ed.dragPan=null;
 ed.sigDrag=null;
-
+if(ed.sigDrag){clearHighlightGuide();}
+  ed.sigDrag=null;
+  if(ed.hlBox){
+    const thick=getHlDefaultThick();
+    const box=computeDynamicHlBox(ed.hlBox.x0,ed.hlBox.y0,ed.hlBox.x1,ed.hlBox.y1,ed.hlMode,thick);
+    ed.hlBox=null; ed.stroke=null;
+    clearHighlightGuide();
+    if(box.w>=6||box.h>=6){
+      pushEdState();
+      ed.annotations.push({
+        type:'rect',x:box.x,y:box.y,w:Math.max(8,box.w),h:Math.max(8,box.h),
+        color:highlightColor(ed.color,ed.hlBrightness),blend:'multiply'
+      });
+      ed.selectedSigIdx=ed.annotations.length-1;
+      toast('Tarik titik biru untuk atur panjang/tinggi stabilo','success');
+    }
+    redrawEditor();
+    return;
+  }
   if(ed.drawing&&ed.stroke){
     if(ed.stroke.points.length>1) ed.annotations.push(ed.stroke);
     ed.stroke=null; ed.drawing=false;
@@ -2854,10 +2940,21 @@ $$('.color-swatch').forEach(sw=>{
       $$('.size-btn').forEach(b=>b.classList.toggle('is-active',b===btn));
     });
   });
+ $$('[data-hlmode]').forEach(btn=>btn.addEventListener('click',()=>{
+    ed.hlMode=btn.dataset.hlmode;
+    ed.selectedSigIdx=-1;
+    updateHighlightOptionsUI();
+    clearHighlightGuide();
+    redrawEditor();
+  }));
   const hlSl=$('#hl-brightness');
   if(hlSl){
     hlSl.addEventListener('input',()=>{
       ed.hlBrightness=+hlSl.value;
+      if(ed.selectedSigIdx>=0&&ed.annotations[ed.selectedSigIdx]&&ed.annotations[ed.selectedSigIdx].type==='rect'){
+        ed.annotations[ed.selectedSigIdx].color=highlightColor(ed.color,ed.hlBrightness);
+        redrawEditor();
+      }
       updateHighlightOptionsUI();
     });
     updateSliderFill(hlSl);
