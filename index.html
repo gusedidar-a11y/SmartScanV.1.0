@@ -429,6 +429,9 @@ body[data-step="2"] .toast-stack,body[data-step="3"] .toast-stack{bottom:calc(84
 .pdf-badge{font-size:8.5px;font-weight:800;letter-spacing:.04em;padding:2px 5px;border-radius:5px;background:rgba(139,92,246,.14);color:#7c3aed;flex:none}
 html.dark .pdf-badge{color:#c4b5fd}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+.action-icon.amber{background:var(--warn-soft);color:var(--warn)}
+.cam-ktp-btn{width:auto!important;padding:0 11px!important;gap:5px;font-size:11.5px;font-weight:800}
+.cam-dot-locked{background:#10b981!important;box-shadow:0 0 0 4px rgba(16,185,129,.35)!important}
 </style>
 </head>
 <body data-step="1">
@@ -509,7 +512,7 @@ html.dark .pdf-badge{color:#c4b5fd}
     <section id="stage-input" class="stage is-active">
       <div class="hero">
         <div class="hero-badges"><span class="badge badge-brand">Offline</span><span class="badge">Tanpa server</span><span class="badge badge-success">Privasi terjaga</span></div>
-        <h1>Pindai dokumen &amp; olah foto jadi rapi.</h1>
+        <h1>Pindai Doku &amp; Olah Foto</h1>
         <p>Pindai &amp; edit PDF, hapus &amp; ganti background foto, template cetak pas foto, kompres ukuran tanpa turun kualitas, serta ubah ke ikon — 100% di perangkat.</p>
         <div class="privacy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check-circle"/></svg>100% diproses di perangkat</div>
       </div>
@@ -523,6 +526,11 @@ html.dark .pdf-badge{color:#c4b5fd}
           <span class="action-icon green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-upload"/></svg></span>
           <span class="action-body"><span class="action-title">Pilih file</span><span class="action-sub">Gambar atau PDF dari galeri / penyimpanan</span></span>
           <span class="action-chip">Galeri</span>
+        </button>
+		<button class="action-row" id="act-ktp" type="button">
+          <span class="action-icon amber"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.2"/><line x1="13" y1="10" x2="19" y2="10"/><line x1="13" y1="14" x2="18" y2="14"/></svg></span>
+          <span class="action-body"><span class="action-title">Scan KTP / SIM</span><span class="action-sub">Deteksi 4 sudut kartu otomatis + ukuran cetak presisi</span></span>
+          <span class="action-chip">KTP/SIM</span>
         </button>
         <button class="action-row" id="act-studio" type="button">
           <span class="action-icon purple"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-wand"/></svg></span>
@@ -554,6 +562,7 @@ html.dark .pdf-badge{color:#c4b5fd}
         <div class="toolbar-row">
           <button class="tool-btn tool-pen" id="crop-edit" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pen"/></svg>Pena</button>
           <button class="tool-btn tool-primary" id="crop-auto" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sparkles"/></svg>Auto</button>
+		  <button class="tool-btn tool-primary" id="crop-ktp" type="button" title="Deteksi khusus 4 sudut KTP/SIM"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="13" y1="10" x2="19" y2="10"/><line x1="13" y1="14" x2="18" y2="14"/></svg>KTP/SIM</button>
           <button class="tool-btn" id="crop-reset" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-reset"/></svg>Reset</button>
           <button class="tool-btn" id="crop-rotate" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-rotate-cw"/></svg>Putar</button>
         </div>
@@ -714,6 +723,7 @@ html.dark .pdf-badge{color:#c4b5fd}
   <div class="camera-top">
     <div class="camera-status"><span class="status-dot" id="cam-dot"></span><span id="cam-status-text">Arahkan kamera ke dokumen</span></div>
     <div class="cam-tools">
+	<button class="cam-icon cam-ktp-btn" id="btn-camera-ktp" type="button" aria-label="Mode KTP/SIM" title="Mode Bingkai & Deteksi KTP/SIM">KTP/SIM</button>
 	<button class="cam-icon is-active" id="btn-camera-grid" type="button" aria-label="Grid kamera" title="Garis bantu 3×3"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-grid"/></svg></button>
       <button class="cam-icon" id="btn-camera-torch" type="button" aria-label="Flash kamera" title="Lampu Flash"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sun"/></svg></button>
       <button class="cam-icon" id="btn-camera-flip" type="button" aria-label="Balik kamera"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-flip"/></svg></button>
@@ -1646,9 +1656,12 @@ async function handleFiles(files){
     }
   }catch(err){hideLoading();console.error(err);toast('Gagal memproses file','error');}
 }
+
 async function addImageFile(file){
   const img=await loadImage(file);
-  state.pages.push(createPage(imageToCanvas(img,MAX_DIM)));
+  const pg=createPage(imageToCanvas(img,MAX_DIM));
+  if(state.nextPreferCard){pg.preferCard=true;state.nextPreferCard=false;}
+  state.pages.push(pg);
 }
 function loadImage(file){
   return new Promise((res,rej)=>{
@@ -1707,23 +1720,31 @@ async function addPdfFile(file){
   if(pages.length) state.pages.push(...pages);
 }
 
-/* ---------- crop ---------- */
-const cropState={img:null,quad:null,displayScale:1,dragging:null,dragStart:null};
+/* ---------- crop & deteksi KTP/SIM tingkat lanjut ---------- */
+const cropState={img:null,quad:null,displayScale:1,dragging:null,dragStart:null,preferCard:false};
+
+function setCropAspectUI(aspect){
+  $$('#crop-aspect button').forEach(b=>b.classList.toggle('is-active',b.dataset.aspect===aspect));
+}
+
 function startCropFor(index){
   const page=state.pages[index]; if(!page) return;
   state.current=index;
   cropState.img=page.sourceCanvas;
+  cropState.preferCard=!!page.preferCard;
   cropState.quad=page.cropQuad.map(p=>({x:p.x,y:p.y}));
+  setCropAspectUI(page.preferCard?'ktp':(page.aspectMode||'auto'));
   setStep(2,'crop');
   const q=$('#crop-queue'); if(q) q.textContent='Halaman '+(index+1);
   setTimeout(()=>{
     renderCrop();
     if(!page.croppedCanvas&&!page.isPdf){
-      const auto=autoDetectQuad(page.sourceCanvas);
+      const auto=autoDetectQuad(page.sourceCanvas,{preferCard:!!page.preferCard});
       if(auto){cropState.quad=auto;renderCrop();}
     }
   },60);
 }
+
 function renderCrop(){
   const canvas=$('#crop-canvas'); if(!canvas) return;
   const wrap=canvas.parentElement, img=cropState.img;
@@ -1774,6 +1795,7 @@ function renderCrop(){
   }
   cropState.displayScale=sc;
 }
+
 function pointInQuad(x,y,q){
   let inside=false;
   for(let i=0,j=3;i<4;j=i++){
@@ -1782,6 +1804,7 @@ function pointInQuad(x,y,q){
   }
   return inside;
 }
+
 function setupCrop(){
   const canvas=$('#crop-canvas'); if(!canvas) return;
   canvas.addEventListener('pointerdown',e=>{
@@ -1825,39 +1848,425 @@ function setupCrop(){
   canvas.addEventListener('pointerup',end);
   canvas.addEventListener('pointercancel',end);
 }
-function autoDetectQuad(canvas){
-  try{
-    const maxDim=400;
-    const sc=Math.min(1,maxDim/Math.max(canvas.width,canvas.height));
-    const w=Math.max(1,Math.round(canvas.width*sc)), h=Math.max(1,Math.round(canvas.height*sc));
-    const c=document.createElement('canvas'); c.width=w; c.height=h;
-    const ctx=c.getContext('2d'); ctx.drawImage(canvas,0,0,w,h);
-    const d=ctx.getImageData(0,0,w,h).data;
-    const gray=new Float32Array(w*h);
-    for(let i=0;i<w*h;i++) gray[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];
-    const edges=new Uint8Array(w*h);
-    for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++){
-      const i=y*w+x;
-      const gx=-gray[(y-1)*w+(x-1)]+gray[(y-1)*w+(x+1)]-2*gray[y*w+(x-1)]+2*gray[y*w+(x+1)]-gray[(y+1)*w+(x-1)]+gray[(y+1)*w+(x+1)];
-      const gy=-gray[(y-1)*w+(x-1)]-2*gray[(y-1)*w+x]-gray[(y-1)*w+(x+1)]+gray[(y+1)*w+(x-1)]+2*gray[(y+1)*w+x]+gray[(y+1)*w+(x+1)];
-      if(Math.sqrt(gx*gx+gy*gy)>70) edges[i]=1;
-    }
-    let tl=null,tr=null,br=null,bl=null;
-    let minS=Infinity,maxS=-Infinity,minD=Infinity,maxD=-Infinity;
-    for(let y=0;y<h;y++) for(let x=0;x<w;x++){
-      if(!edges[y*w+x]) continue;
-      const s=x+y, df=x-y;
-      if(s<minS){minS=s;tl={x,y};}
-      if(s>maxS){maxS=s;br={x,y};}
-      if(df>maxD){maxD=df;tr={x,y};}
-      if(df<minD){minD=df;bl={x,y};}
-    }
-    if(!tl||!tr||!br||!bl) return null;
-    const quad=[tl,tr,br,bl].map(p=>({x:p.x/sc,y:p.y/sc}));
-    if(quadArea(quad)<canvas.width*canvas.height*0.2) return null;
-    return quad;
-  }catch(e){return null;}
+
+function otsuThreshold(hist,total){
+  let sum=0; for(let i=0;i<256;i++) sum+=i*hist[i];
+  let sumB=0, wB=0, maxVar=-1, threshold=128;
+  for(let t=0;t<256;t++){
+    wB+=hist[t]; if(wB===0) continue;
+    const wF=total-wB; if(wF===0) break;
+    sumB+=t*hist[t];
+    const mB=sumB/wB, mF=(sum-sumB)/wF;
+    const v=wB*wF*(mB-mF)*(mB-mF);
+    if(v>maxVar){maxVar=v;threshold=t;}
+  }
+  return threshold;
 }
+
+function convexHullPts(points){
+  if(points.length<=3) return points.slice();
+  const pts=points.slice().sort((a,b)=>(a.x===b.x?a.y-b.y:a.x-b.x));
+  const cross=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);
+  const lower=[], upper=[];
+  for(let i=0;i<pts.length;i++){
+    while(lower.length>=2&&cross(lower[lower.length-2],lower[lower.length-1],pts[i])<=0) lower.pop();
+    lower.push(pts[i]);
+  }
+  for(let i=pts.length-1;i>=0;i--){
+    while(upper.length>=2&&cross(upper[upper.length-2],upper[upper.length-1],pts[i])<=0) upper.pop();
+    upper.push(pts[i]);
+  }
+  lower.pop(); upper.pop();
+  return lower.concat(upper);
+}
+
+function reduceHullTo4(hull){
+  if(hull.length<4) return null;
+  const pts=hull.slice();
+  while(pts.length>4){
+    let minA=Infinity, minI=0, n=pts.length;
+    for(let i=0;i<n;i++){
+      const p0=pts[(i-1+n)%n], p1=pts[i], p2=pts[(i+1)%n];
+      const a=Math.abs((p1.x-p0.x)*(p2.y-p0.y)-(p2.x-p0.x)*(p1.y-p0.y));
+      if(a<minA){minA=a;minI=i;}
+    }
+    pts.splice(minI,1);
+  }
+  return pts;
+}
+
+function orderQuadClockwise(pts){
+  let cx=0, cy=0;
+  for(let i=0;i<4;i++){cx+=pts[i].x;cy+=pts[i].y;}
+  cx/=4; cy/=4;
+  const sorted=pts.slice().sort((a,b)=>Math.atan2(a.y-cy,a.x-cx)-Math.atan2(b.y-cy,b.x-cx));
+  let tl=0, minS=Infinity;
+  for(let i=0;i<4;i++){
+    const s=sorted[i].x+sorted[i].y;
+    if(s<minS){minS=s;tl=i;}
+  }
+  return [sorted[tl],sorted[(tl+1)%4],sorted[(tl+2)%4],sorted[(tl+3)%4]];
+}
+
+function scoreQuadCandidate(quad,w,h,grad,preferCard){
+  if(!quad||quad.length!==4) return null;
+  const ord=orderQuadClockwise(quad);
+  let sign=0;
+  for(let i=0;i<4;i++){
+    const a=ord[i], b=ord[(i+1)%4], c=ord[(i+2)%4];
+    const cp=(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);
+    if(Math.abs(cp)<1e-2) return null;
+    const s=cp>0?1:-1;
+    if(sign===0) sign=s; else if(sign!==s) return null;
+  }
+  let angDev=0;
+  for(let i=0;i<4;i++){
+    const prev=ord[(i+3)%4], cur=ord[i], nxt=ord[(i+1)%4];
+    const v1x=prev.x-cur.x, v1y=prev.y-cur.y, v2x=nxt.x-cur.x, v2y=nxt.y-cur.y;
+    const l1=Math.hypot(v1x,v1y), l2=Math.hypot(v2x,v2y);
+    if(l1<w*0.09||l2<h*0.09) return null;
+    const deg=Math.acos(Math.max(-1,Math.min(1,(v1x*v2x+v1y*v2y)/(l1*l2))))*(180/Math.PI);
+    if(deg<40||deg>140) return null;
+    angDev+=Math.abs(90-deg);
+  }
+  const area=quadArea(ord), ratio=area/(w*h);
+  if(ratio<0.06||ratio>0.97) return null;
+
+  // Cek keparalelan sisi berhadapan (trapesium wajar)
+  const ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
+  const diffAng=(a1,a2)=>{let d=Math.abs(a1-a2)%(Math.PI*2);if(d>Math.PI)d=Math.PI*2-d;return Math.min(d,Math.abs(Math.PI-d));};
+  if(diffAng(ang(ord[0],ord[1]),ang(ord[3],ord[2]))>0.62) return null;
+  if(diffAng(ang(ord[0],ord[3]),ang(ord[1],ord[2]))>0.62) return null;
+
+  // Skor gradien sepanjang 4 sisi (melewati 12% ujung sudut melengkung KTP/SIM)
+  let edgeSum=0, samples=16;
+  for(let i=0;i<4;i++){
+    const a=ord[i], b=ord[(i+1)%4];
+    for(let s=0;s<samples;s++){
+      const t=0.12+(0.76*s)/(samples-1);
+      const px=Math.round(a.x+(b.x-a.x)*t), py=Math.round(a.y+(b.y-a.y)*t);
+      let mx=0;
+      for(let dy=-2;dy<=2;dy++){
+        const yy=py+dy; if(yy<0||yy>=h) continue;
+        for(let dx=-2;dx<=2;dx++){
+          const xx=px+dx; if(xx<0||xx>=w) continue;
+          const gv=grad[yy*w+xx]; if(gv>mx) mx=gv;
+        }
+      }
+      edgeSum+=Math.min(255,mx)/255;
+    }
+  }
+  const edgeScore=edgeSum/(4*samples);
+
+  const avgW=(Math.hypot(ord[1].x-ord[0].x,ord[1].y-ord[0].y)+Math.hypot(ord[2].x-ord[3].x,ord[2].y-ord[3].y))*0.5;
+  const avgH=(Math.hypot(ord[3].x-ord[0].x,ord[3].y-ord[0].y)+Math.hypot(ord[2].x-ord[1].x,ord[2].y-ord[1].y))*0.5;
+  const cardAspect=Math.max(avgW,avgH)/Math.max(1,Math.min(avgW,avgH));
+  const aspDiff=Math.abs(cardAspect-1.5858); // Rasio fisik KTP/SIM: 85.6 / 53.98 mm
+
+  let cardBonus=0;
+  if(preferCard){
+    if(aspDiff<=0.22) cardBonus=0.75*(1-aspDiff/0.26);
+    else if(aspDiff<=0.42) cardBonus=0.22;
+    else cardBonus=-0.32;
+  }else if(aspDiff<=0.18){
+    cardBonus=0.25;
+  }
+
+  const areaBonus=(ratio>=0.12&&ratio<=0.88)?0.35:(ratio>0.88?0.15:0.1);
+  const rectBonus=Math.max(0,0.28-(angDev/4)*0.005);
+  return {quad:ord,score:edgeScore*2.3+areaBonus+rectBonus+cardBonus,edgeScore,isCardLike:aspDiff<=0.28};
+}
+
+function fitWeightedLinePCA(pts){
+  if(pts.length<4) return null;
+  let sw=0, sx=0, sy=0;
+  for(const p of pts){sw+=p.w;sx+=p.x*p.w;sy+=p.y*p.w;}
+  if(sw<=0) return null;
+  const mx=sx/sw, my=sy/sw;
+  let cxx=0, cyy=0, cxy=0;
+  for(const p of pts){
+    const dx=p.x-mx, dy=p.y-my;
+    cxx+=p.w*dx*dx; cyy+=p.w*dy*dy; cxy+=p.w*dx*dy;
+  }
+  const theta=0.5*Math.atan2(2*cxy,cxx-cyy);
+  const nx=-Math.sin(theta), ny=Math.cos(theta);
+  return {nx,ny,c:nx*mx+ny*my,mx,my};
+}
+
+function refineQuadWithEdgeLines(quad,grad,w,h,preferCard){
+  const lines=[];
+  const rad=Math.max(5,Math.min(13,Math.round(Math.min(w,h)*0.045)));
+
+  for(let e=0;e<4;e++){
+    const A=quad[e], B=quad[(e+1)%4];
+    const dx=B.x-A.x, dy=B.y-A.y, len=Math.hypot(dx,dy);
+    if(len<18) return quad;
+    const nx=-dy/len, ny=dx/len;
+    const pts=[];
+    const steps=24;
+    for(let s=0;s<steps;s++){
+      const t=0.14+(0.72*s)/(steps-1);
+      const bx=A.x+dx*t, by=A.y+dy*t;
+      let bestScore=-1, bestD=0, bestG=0;
+      for(let d=-rad;d<=rad;d++){
+        const px=Math.round(bx+nx*d), py=Math.round(by+ny*d);
+        if(px<0||px>=w||py<0||py>=h) continue;
+        const g=grad[py*w+px];
+        const sc=g-Math.abs(d)*0.45;
+        if(sc>bestScore){bestScore=sc;bestD=d;bestG=g;}
+      }
+      if(bestG>20) pts.push({x:bx+nx*bestD,y:by+ny*bestD,w:bestG});
+    }
+    let line=fitWeightedLinePCA(pts);
+    if(line&&pts.length>=8){
+      const inliers=pts.filter(p=>Math.abs(line.nx*p.x+line.ny*p.y-line.c)<=2.6);
+      if(inliers.length>=5) line=fitWeightedLinePCA(inliers)||line;
+    }
+    if(!line){
+      line={nx,ny,c:nx*A.x+ny*A.y};
+    }
+    lines.push(line);
+  }
+
+  // Potongkan 4 garis tepi: (L3∩L0, L0∩L1, L1∩L2, L2∩L3)
+  const intersect=(l1,l2)=>{
+    const det=l1.nx*l2.ny-l1.ny*l2.nx;
+    if(Math.abs(det)<0.15) return null;
+    return {x:(l1.c*l2.ny-l1.ny*l2.c)/det,y:(l1.nx*l2.c-l1.c*l2.nx)/det};
+  };
+  const corners=[
+    intersect(lines[3],lines[0]),
+    intersect(lines[0],lines[1]),
+    intersect(lines[1],lines[2]),
+    intersect(lines[2],lines[3])
+  ];
+  for(const p of corners){
+    if(!p||!isFinite(p.x)||!isFinite(p.y)) return quad;
+    if(p.x<-w*0.08||p.x>w*1.08||p.y<-h*0.08||p.y>h*1.08) return quad;
+    p.x=Math.max(0,Math.min(w,p.x));
+    p.y=Math.max(0,Math.min(h,p.y));
+  }
+  const origSc=scoreQuadCandidate(quad,w,h,grad,preferCard);
+  const refSc=scoreQuadCandidate(corners,w,h,grad,preferCard);
+  if(refSc&&(!origSc||refSc.score>=origSc.score*0.95)) return refSc.quad;
+  return quad;
+}
+
+function morphCloseMask(mask,w,h,passes){
+  let cur=mask;
+  const total=w*h;
+  for(let p=0;p<(passes||1);p++){
+    const dil=new Uint8Array(total), ero=new Uint8Array(total);
+    for(let y=1;y<h-1;y++){
+      const r=y*w;
+      for(let x=1;x<w-1;x++){
+        const i=r+x;
+        if(cur[i]||cur[i-1]||cur[i+1]||cur[i-w]||cur[i+w]||cur[i-w-1]||cur[i-w+1]||cur[i+w-1]||cur[i+w+1]) dil[i]=1;
+      }
+    }
+    for(let y=1;y<h-1;y++){
+      const r=y*w;
+      for(let x=1;x<w-1;x++){
+        const i=r+x;
+        if(dil[i]&&dil[i-1]&&dil[i+1]&&dil[i-w]&&dil[i+w]) ero[i]=1;
+      }
+    }
+    cur=ero;
+  }
+  return cur;
+}
+
+function extractQuadsFromMask(mask,w,h,grad,preferCard,outList){
+  const total=w*h, visited=new Uint8Array(total), queue=new Int32Array(total);
+  const minComp=Math.floor(total*0.055);
+  const comps=[];
+
+  for(let i=0;i<total;i++){
+    if(!mask[i]||visited[i]) continue;
+    let head=0, tail=0;
+    queue[tail++]=i; visited[i]=1;
+    const boundary=[];
+    while(head<tail){
+      const idx=queue[head++], x=idx%w, y=(idx-x)/w;
+      let isB=(x===0||x===w-1||y===0||y===h-1);
+      if(x>0){const n=idx-1;if(!mask[n])isB=true;else if(!visited[n]){visited[n]=1;queue[tail++]=n;}}
+      if(x<w-1){const n=idx+1;if(!mask[n])isB=true;else if(!visited[n]){visited[n]=1;queue[tail++]=n;}}
+      if(y>0){const n=idx-w;if(!mask[n])isB=true;else if(!visited[n]){visited[n]=1;queue[tail++]=n;}}
+      if(y<h-1){const n=idx+w;if(!mask[n])isB=true;else if(!visited[n]){visited[n]=1;queue[tail++]=n;}}
+      if(isB) boundary.push({x,y});
+    }
+    if(tail>=minComp&&tail<=total*0.95&&boundary.length>=4){
+      comps.push({count:tail,boundary});
+    }
+  }
+  comps.sort((a,b)=>b.count-a.count);
+  for(let k=0;k<Math.min(2,comps.length);k++){
+    const hull=convexHullPts(comps[k].boundary);
+    const quad=reduceHullTo4(hull);
+    const sc=scoreQuadCandidate(quad,w,h,grad,preferCard);
+    if(sc) outList.push(sc);
+  }
+}
+
+function detectCardOrDoc(sourceEl,opts){
+  opts=opts||{};
+  const maxDim=opts.maxDim||280, preferCard=!!opts.preferCard;
+  const srcW=sourceEl.videoWidth||sourceEl.naturalWidth||sourceEl.width;
+  const srcH=sourceEl.videoHeight||sourceEl.naturalHeight||sourceEl.height;
+  if(!srcW||!srcH) return null;
+
+  const sc=Math.min(1,maxDim/Math.max(srcW,srcH));
+  const w=Math.max(36,Math.round(srcW*sc)), h=Math.max(36,Math.round(srcH*sc));
+  const wc=opts.workCanvas||document.createElement('canvas');
+  wc.width=w; wc.height=h;
+  const ctx=wc.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(sourceEl,0,0,w,h);
+  const d=ctx.getImageData(0,0,w,h).data;
+  const total=w*h;
+
+  const L=new Uint8Array(total), RG=new Uint8Array(total), YB=new Uint8Array(total);
+  for(let i=0,p=0;i<total;i++,p+=4){
+    const r=d[p], g=d[p+1], b=d[p+2];
+    L[i]=(r*77+g*150+b*29)>>8;
+    RG[i]=Math.max(0,Math.min(255,(r-g)+128));
+    YB[i]=Math.max(0,Math.min(255,(((r+g)>>1)-b)+128));
+  }
+  const blur3=(arr)=>{
+    const out=new Uint8Array(total);
+    for(let y=0;y<h;y++){
+      const y0=Math.max(0,y-1), y2=Math.min(h-1,y+1);
+      for(let x=0;x<w;x++){
+        const x0=Math.max(0,x-1), x2=Math.min(w-1,x+1);
+        out[y*w+x]=((arr[y0*w+x0]+arr[y0*w+x]+arr[y0*w+x2]+arr[y*w+x0]+arr[y*w+x]+arr[y*w+x2]+arr[y2*w+x0]+arr[y2*w+x]+arr[y2*w+x2])/9)|0;
+      }
+    }
+    return out;
+  };
+  const bL=blur3(L), bRG=blur3(RG), bYB=blur3(YB);
+
+  // Gradien Sobel multi-kanal (Luminance + RG + YB) agar tepi e-KTP biru di atas meja putih tetap tajam
+  const grad=new Uint8Array(total), gradHist=new Int32Array(256);
+  const sobelAt=(arr,row,x)=>{
+    const gx=-arr[row-w+x-1]+arr[row-w+x+1]-2*arr[row+x-1]+2*arr[row+x+1]-arr[row+w+x-1]+arr[row+w+x+1];
+    const gy=-arr[row-w+x-1]-2*arr[row-w+x]-arr[row-w+x+1]+arr[row+w+x-1]+2*arr[row+w+x]+arr[row+w+x+1];
+    return (Math.abs(gx)+Math.abs(gy))>>1;
+  };
+  for(let y=1;y<h-1;y++){
+    const row=y*w;
+    for(let x=1;x<w-1;x++){
+      const g1=sobelAt(bL,row,x);
+      const g2=Math.round(sobelAt(bRG,row,x)*1.2);
+      const g3=Math.round(sobelAt(bYB,row,x)*1.3);
+      const m=Math.min(255,Math.max(g1,g2,g3));
+      grad[row+x]=m; gradHist[m]++;
+    }
+  }
+
+  // Median warna & kroma tepi foto (latar belakang)
+  const sL=[], sRG=[], sYB=[];
+  for(let x=0;x<w;x+=2){
+    for(const y of [1,3,h-4,h-2]){const idx=y*w+x;sL.push(bL[idx]);sRG.push(bRG[idx]);sYB.push(bYB[idx]);}
+  }
+  for(let y=0;y<h;y+=2){
+    for(const x of [1,3,w-4,w-2]){const idx=y*w+x;sL.push(bL[idx]);sRG.push(bRG[idx]);sYB.push(bYB[idx]);}
+  }
+  sL.sort((a,b)=>a-b); sRG.sort((a,b)=>a-b); sYB.sort((a,b)=>a-b);
+  const mid=sL.length>>1, bgL=sL[mid], bgRG=sRG[mid], bgYB=sYB[mid];
+
+  const candidates=[];
+
+  // Strategi 1: Otsu Jarak Warna Perseptual terhadap latar tepi
+  const cDist=new Uint8Array(total), cHist=new Int32Array(256);
+  for(let i=0;i<total;i++){
+    const dL=bL[i]-bgL, dR=(bRG[i]-bgRG)*1.35, dY=(bYB[i]-bgYB)*1.35;
+    const dist=Math.min(255,Math.round(Math.sqrt(dL*dL+dR*dR+dY*dY)*0.65));
+    cDist[i]=dist; cHist[dist]++;
+  }
+  const cThresh=Math.max(12,otsuThreshold(cHist,total));
+  const m1=new Uint8Array(total);
+  for(let i=0;i<total;i++) m1[i]=cDist[i]>cThresh?1:0;
+  extractQuadsFromMask(morphCloseMask(m1,w,h,2),w,h,grad,preferCard,candidates);
+
+  // Strategi 2: Otsu Luminance (kartu terang di meja gelap)
+  const lHist=new Int32Array(256);
+  for(let i=0;i<total;i++) lHist[bL[i]]++;
+  const lThresh=otsuThreshold(lHist,total);
+  const m2=new Uint8Array(total);
+  for(let i=0;i<total;i++) m2[i]=bL[i]>lThresh?1:0;
+  extractQuadsFromMask(morphCloseMask(m2,w,h,2),w,h,grad,preferCard,candidates);
+
+  // Strategi 3: Otsu Kroma murni (e-KTP biru muda / kartu berwarna di atas meja/kertas putih)
+  const chDist=new Uint8Array(total), chHist=new Int32Array(256);
+  for(let i=0;i<total;i++){
+    const dR=(bRG[i]-bgRG)*1.6, dY=(bYB[i]-bgYB)*1.6;
+    const dist=Math.min(255,Math.round(Math.sqrt(dR*dR+dY*dY)));
+    chDist[i]=dist; chHist[dist]++;
+  }
+  const chThresh=Math.max(14,otsuThreshold(chHist,total));
+  const m3=new Uint8Array(total);
+  for(let i=0;i<total;i++) m3[i]=chDist[i]>chThresh?1:0;
+  extractQuadsFromMask(morphCloseMask(m3,w,h,2),w,h,grad,preferCard,candidates);
+
+  // Strategi 4: Gradien Sobel Multi-Kanal + Border Flood-Fill
+  const gThresh=Math.max(18,Math.round(otsuThreshold(gradHist,total)*0.68));
+  const edge=new Uint8Array(total);
+  for(let y=1;y<h-1;y++){
+    const row=y*w;
+    for(let x=1;x<w-1;x++){
+      const idx=row+x;
+      if(grad[idx]>gThresh){edge[idx]=edge[idx-1]=edge[idx+1]=edge[idx-w]=edge[idx+w]=1;}
+    }
+  }
+  const bgF=new Uint8Array(total), fQ=new Int32Array(total);
+  let fh=0, ft=0;
+  for(let x=0;x<w;x++){
+    if(!edge[x]&&!bgF[x]){bgF[x]=1;fQ[ft++]=x;}
+    const bi=(h-1)*w+x; if(!edge[bi]&&!bgF[bi]){bgF[bi]=1;fQ[ft++]=bi;}
+  }
+  for(let y=1;y<h-1;y++){
+    const li=y*w, ri=y*w+w-1;
+    if(!edge[li]&&!bgF[li]){bgF[li]=1;fQ[ft++]=li;}
+    if(!edge[ri]&&!bgF[ri]){bgF[ri]=1;fQ[ft++]=ri;}
+  }
+  while(fh<ft){
+    const idx=fQ[fh++], x=idx%w, y=(idx-x)/w;
+    if(x>0&&!edge[idx-1]&&!bgF[idx-1]){bgF[idx-1]=1;fQ[ft++]=idx-1;}
+    if(x<w-1&&!edge[idx+1]&&!bgF[idx+1]){bgF[idx+1]=1;fQ[ft++]=idx+1;}
+    if(y>0&&!edge[idx-w]&&!bgF[idx-w]){bgF[idx-w]=1;fQ[ft++]=idx-w;}
+    if(y<h-1&&!edge[idx+w]&&!bgF[idx+w]){bgF[idx+w]=1;fQ[ft++]=idx+w;}
+  }
+  const m4=new Uint8Array(total);
+  for(let i=0;i<total;i++) m4[i]=bgF[i]===0?1:0;
+  extractQuadsFromMask(m4,w,h,grad,preferCard,candidates);
+
+  if(!candidates.length){
+    if(!opts.workCanvas){wc.width=0;wc.height=0;}
+    return null;
+  }
+
+  candidates.sort((a,b)=>b.score-a.score);
+  const top=candidates[0];
+  if(top.score<0.42){
+    if(!opts.workCanvas){wc.width=0;wc.height=0;}
+    return null;
+  }
+
+  // Sempurnakan 4 sudut dengan memotongkan garis lurus tiap sisi (atasi sudut KTP melengkung)
+  const refined=opts.skipRefine?top.quad:refineQuadWithEdgeLines(top.quad,grad,w,h,preferCard);
+  if(!opts.workCanvas){wc.width=0;wc.height=0;}
+
+  return {
+    quad:refined.map(p=>({x:Math.max(0,Math.min(srcW,p.x/sc)),y:Math.max(0,Math.min(srcH,p.y/sc))})),
+    score:top.score,
+    isCardLike:top.isCardLike
+  };
+}
+
+function autoDetectQuad(canvas,opts){
+  const res=detectCardOrDoc(canvas,opts);
+  return res?res.quad:null;
+}
+
 function quadArea(q){let a=0;for(let i=0;i<4;i++){const j=(i+1)%4;a+=q[i].x*q[j].y-q[j].x*q[i].y;}return Math.abs(a)/2;}
 
 function solveLinear(A,b){
@@ -1895,26 +2304,28 @@ function applyH(H,x,y){
 function warpPerspective(img,srcQuad,outW,outH){
   const sw=img.width, sh=img.height;
   const sd=img.getContext('2d').getImageData(0,0,sw,sh).data;
-  const dq=[{x:0,y:0},{x:outW,y:0},{x:outW,y:outH},{x:0,y:outH}];
+  const dq=[{x:0,y:0},{x:outW-1,y:0},{x:outW-1,y:outH-1},{x:0,y:outH-1}];
   const Hinv=solveHomography(dq,srcQuad);
   const out=document.createElement('canvas'); out.width=outW; out.height=outH;
   const octx=out.getContext('2d');
   const oimg=octx.createImageData(outW,outH); const od=oimg.data;
+  const maxX=sw-1, maxY=sh-1;
   for(let y=0;y<outH;y++) for(let x=0;x<outW;x++){
     const w=Hinv[2][0]*x+Hinv[2][1]*y+Hinv[2][2];
     if(Math.abs(w)<1e-9) continue;
-    const sx=(Hinv[0][0]*x+Hinv[0][1]*y+Hinv[0][2])/w;
-    const sy=(Hinv[1][0]*x+Hinv[1][1]*y+Hinv[1][2])/w;
-    if(sx<0||sx>sw-1||sy<0||sy>sh-1) continue;
+    let sx=(Hinv[0][0]*x+Hinv[0][1]*y+Hinv[0][2])/w;
+    let sy=(Hinv[1][0]*x+Hinv[1][1]*y+Hinv[1][2])/w;
+    if(sx<0) sx=0; else if(sx>maxX) sx=maxX;
+    if(sy<0) sy=0; else if(sy>maxY) sy=maxY;
     const x0=sx|0, y0=sy|0;
-    const x1=Math.min(x0+1,sw-1), y1=Math.min(y0+1,sh-1);
+    const x1=x0<maxX?x0+1:maxX, y1=y0<maxY?y0+1:maxY;
     const fx=sx-x0, fy=sy-y0;
     const i00=(y0*sw+x0)*4, i10=(y0*sw+x1)*4;
     const i01=(y1*sw+x0)*4, i11=(y1*sw+x1)*4;
     const o=(y*outW+x)*4;
-    od[o]=sd[i00]*(1-fx)*(1-fy)+sd[i10]*fx*(1-fy)+sd[i01]*(1-fx)*fy+sd[i11]*fx*fy;
-    od[o+1]=sd[i00+1]*(1-fx)*(1-fy)+sd[i10+1]*fx*(1-fy)+sd[i01+1]*(1-fx)*fy+sd[i11+1]*fx*fy;
-    od[o+2]=sd[i00+2]*(1-fx)*(1-fy)+sd[i10+2]*fx*(1-fy)+sd[i01+2]*(1-fx)*fy+sd[i11+2]*fx*fy;
+    od[o]=(sd[i00]*(1-fx)*(1-fy)+sd[i10]*fx*(1-fy)+sd[i01]*(1-fx)*fy+sd[i11]*fx*fy+0.5)|0;
+    od[o+1]=(sd[i00+1]*(1-fx)*(1-fy)+sd[i10+1]*fx*(1-fy)+sd[i01+1]*(1-fx)*fy+sd[i11+1]*fx*fy+0.5)|0;
+    od[o+2]=(sd[i00+2]*(1-fx)*(1-fy)+sd[i10+2]*fx*(1-fy)+sd[i01+2]*(1-fx)*fy+sd[i11+2]*fx*fy+0.5)|0;
     od[o+3]=255;
   }
   octx.putImageData(oimg,0,0);
@@ -1922,7 +2333,8 @@ function warpPerspective(img,srcQuad,outW,outH){
 }
 async function applyCrop(){
   const page=state.pages[state.current]; if(!page) return;
-  const q=cropState.quad;
+  const q=orderQuadClockwise(cropState.quad);
+  cropState.quad=q;
   const avgW=(Math.hypot(q[1].x-q[0].x,q[1].y-q[0].y)+Math.hypot(q[2].x-q[3].x,q[2].y-q[3].y))/2;
   const avgH=(Math.hypot(q[3].x-q[0].x,q[3].y-q[0].y)+Math.hypot(q[2].x-q[1].x,q[2].y-q[1].y))/2;
   let outW,outH;
@@ -1960,12 +2372,13 @@ async function applyCrop(){
     });
   }
   page.physMm=aspect==='ktp'?(outW>=outH?{w:85.6,h:53.98}:{w:53.98,h:85.6}):null;
+  page.preferCard=(aspect==='ktp');
+  page.aspectMode=aspect;
   page.croppedCanvas=warpPerspective(page.sourceCanvas,q,outW,outH);
   page.filteredCanvas=null; page.annotations=[]; page.thumbUrl='';
   hideLoading();
   scheduleSaveDraft();
   startFilterFor(state.current);
-
 }
 
 /* ---------- filter ---------- */
@@ -2741,6 +3154,10 @@ if(ed.sigDrag){
       if(ed.sigDrag.mode==='move'){a.x=o.x+(p.x-ed.sigDrag.sx);a.y=o.y+(p.y-ed.sigDrag.sy);}
       else if(a.type==='sig'){const nw=Math.max(32,o.w+(p.x-ed.sigDrag.sx));a.w=nw;a.h=nw*(o.h/Math.max(1,o.w));}
       else if(a.type==='text'){a.size=Math.max(1,Math.min(18,+(o.size+(p.x-ed.sigDrag.sx)/16).toFixed(2)));}
+	  else if(a.type==='rect'){
+        if(ed.sigDrag.mode==='resize'||ed.sigDrag.mode==='resize-r') a.w=Math.max(12,o.w+(p.x-ed.sigDrag.sx));
+        if(ed.sigDrag.mode==='resize'||ed.sigDrag.mode==='resize-b') a.h=Math.max(12,o.h+(p.y-ed.sigDrag.sy));
+      }
       redrawEditor();
     }
     return;
@@ -2772,7 +3189,6 @@ function onStageUp(e){
   ed.pointers.delete(e.pointerId);
   if(ed.pointers.size<2) ed.pinch=null;
   if(ed.pointers.size===0) ed.dragPan=null;
-ed.sigDrag=null;
 if(ed.sigDrag){clearHighlightGuide();}
   ed.sigDrag=null;
   if(ed.hlBox){
@@ -4543,57 +4959,174 @@ async function shareExport(){
   }catch(err){hideLoading();if(err&&err.name!=='AbortError') toast('Gagal berbagi','error');}
 }
 
-/* ---------- camera ---------- */
-const cam={stream:null,facing:'environment',grid:true,torch:false};
-function drawCamGrid(){
-  const ov=$('#camera-overlay'); if(!ov) return;
-  ov.width=ov.clientWidth||window.innerWidth;
-  ov.height=ov.clientHeight||window.innerHeight;
-  const ctx=ov.getContext('2d');
-  ctx.clearRect(0,0,ov.width,ov.height);
-  if(!cam.grid) return;
-  ctx.save();
-  ctx.strokeStyle='rgba(255,255,255,0.28)';
-  ctx.lineWidth=1;
-  for(let i=1;i<=2;i++){
-    const x=(ov.width/3)*i, y=(ov.height/3)*i;
-    ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,ov.height);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(ov.width,y);ctx.stroke();
+/* ---------- camera (dengan pelacak 4 sudut KTP/SIM & bingkai panduan) ---------- */
+const cam={
+  stream:null,facing:'environment',grid:true,torch:false,
+  ktpMode:false,active:false,trackTimer:null,smoothedQuad:null,locked:false,
+  workCanvas:document.createElement('canvas')
+};
+
+function drawCamOverlay(){
+  const ov=$('#camera-overlay'), v=$('#camera-video');
+  if(!ov) return;
+  const cw=ov.clientWidth||window.innerWidth, ch=ov.clientHeight||window.innerHeight;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  if(ov.width!==Math.round(cw*dpr)||ov.height!==Math.round(ch*dpr)){
+    ov.width=Math.round(cw*dpr); ov.height=Math.round(ch*dpr);
   }
-  ctx.restore();
+  const ctx=ov.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,cw,ch);
+
+  // 1. Bingkai panduan KTP/SIM (85.6 : 53.98) atau Grid 3x3
+  if(cam.ktpMode){
+    const padX=cw*0.08, padY=ch*0.18;
+    const maxW=cw-padX*2, maxH=ch-padY*2;
+    const ratio=85.6/53.98;
+    let fw=maxW, fh=fw/ratio;
+    if(fh>maxH){fh=maxH;fw=fh*ratio;}
+    const fx=(cw-fw)/2, fy=(ch-fh)/2, r=Math.max(8,fw*0.035), bl=Math.max(16,fw*0.08);
+
+    ctx.save();
+    ctx.fillStyle='rgba(0,0,0,0.42)';
+    ctx.beginPath(); ctx.rect(0,0,cw,ch); ctx.roundRect?ctx.roundRect(fx,fy,fw,fh,r):ctx.rect(fx,fy,fw,fh);
+    ctx.fill('evenodd');
+
+    ctx.strokeStyle='rgba(255,255,255,0.45)'; ctx.lineWidth=1.5;
+    ctx.setLineDash([6,5]);
+    ctx.strokeRect(fx,fy,fw,fh);
+    ctx.setLineDash([]);
+
+    // Siku panduan KTP/SIM
+    ctx.strokeStyle=cam.locked?'#10b981':'#60a5fa';
+    ctx.lineWidth=3.5;
+    const corners=[[fx,fy,1,1],[fx+fw,fy,-1,1],[fx+fw,fy+fh,-1,-1],[fx,fy+fh,1,-1]];
+    corners.forEach(([x,y,sx,sy])=>{
+      ctx.beginPath();
+      ctx.moveTo(x,y+sy*bl); ctx.lineTo(x,y); ctx.lineTo(x+sx*bl,y);
+      ctx.stroke();
+    });
+    // Ikon siluet foto di sisi kanan (khas e-KTP/SIM)
+    ctx.strokeStyle='rgba(255,255,255,0.28)'; ctx.lineWidth=1.5;
+    ctx.strokeRect(fx+fw*0.72,fy+fh*0.24,fw*0.21,fh*0.46);
+    ctx.restore();
+  }else if(cam.grid){
+    ctx.save();
+    ctx.strokeStyle='rgba(255,255,255,0.28)';
+    ctx.lineWidth=1;
+    for(let i=1;i<=2;i++){
+      const x=(cw/3)*i, y=(ch/3)*i;
+      ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,ch);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cw,y);ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 2. Poligon pelacak 4 sudut real-time
+  if(cam.smoothedQuad&&v&&v.videoWidth&&v.videoHeight){
+    const vr=v.videoWidth/v.videoHeight, cr=cw/ch;
+    let dw,dh,ox,oy;
+    if(vr>cr){dw=cw;dh=cw/vr;ox=0;oy=(ch-dh)/2;}
+    else{dh=ch;dw=ch*vr;ox=(cw-dw)/2;oy=0;}
+    const pts=cam.smoothedQuad.map(p=>({x:ox+(p.x/v.videoWidth)*dw,y:oy+(p.y/v.videoHeight)*dh}));
+
+    ctx.save();
+    ctx.fillStyle=cam.locked?'rgba(16,185,129,0.22)':'rgba(59,130,246,0.20)';
+    ctx.strokeStyle=cam.locked?'#10b981':'#3b82f6';
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x,pts[0].y);
+    for(let i=1;i<4;i++) ctx.lineTo(pts[i].x,pts[i].y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle='#ffffff';
+    ctx.strokeStyle=cam.locked?'#059669':'#2563eb';
+    ctx.lineWidth=2.5;
+    pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,6.5,0,Math.PI*2);ctx.fill();ctx.stroke();});
+    ctx.restore();
+  }
 }
-async function openCamera(){
+
+function runCamTracker(){
+  if(!cam.active) return;
+  const v=$('#camera-video');
+  if(v&&v.readyState>=2&&v.videoWidth>0){
+    const det=detectCardOrDoc(v,{maxDim:170,preferCard:cam.ktpMode,skipRefine:true,workCanvas:cam.workCanvas});
+    if(det&&det.quad){
+      if(!cam.smoothedQuad) cam.smoothedQuad=det.quad;
+      else{
+        const a=0.38;
+        cam.smoothedQuad=cam.smoothedQuad.map((p,i)=>({
+          x:p.x*(1-a)+det.quad[i].x*a,
+          y:p.y*(1-a)+det.quad[i].y*a
+        }));
+      }
+      cam.locked=cam.ktpMode?(det.isCardLike&&det.score>=0.9):(det.score>=0.85);
+      $('#cam-dot').classList.toggle('cam-dot-locked',cam.locked);
+      $('#cam-status-text').textContent=cam.locked
+        ?(cam.ktpMode?'4 sudut KTP/SIM terkunci — tekan jepret':'4 sudut dokumen terkunci')
+        :(cam.ktpMode?'Paskan KTP/SIM di bingkai':'Menyesuaikan batas dokumen…');
+    }else{
+      cam.smoothedQuad=null;
+      cam.locked=false;
+      $('#cam-dot').classList.remove('cam-dot-locked');
+      $('#cam-status-text').textContent=cam.ktpMode?'Posisikan KTP/SIM di dalam bingkai':'Arahkan kamera ke dokumen';
+    }
+    drawCamOverlay();
+  }
+  cam.trackTimer=setTimeout(runCamTracker,160);
+}
+
+async function openCamera(ktpMode){
+  if(typeof ktpMode==='boolean') cam.ktpMode=ktpMode;
   $('#camera-modal').classList.remove('hidden');
-  cam.torch=false;
+  cam.torch=false; cam.smoothedQuad=null; cam.locked=false;
   $('#btn-camera-torch').classList.remove('is-active');
   $('#btn-camera-grid').classList.toggle('is-active',cam.grid);
+  $('#btn-camera-ktp').classList.toggle('is-active',cam.ktpMode);
   const video=$('#camera-video');
   try{
     cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:cam.facing,width:{ideal:1920},height:{ideal:1080}},audio:false});
     video.srcObject=cam.stream; await video.play();
+    cam.active=true;
     $('#camera-fallback').classList.add('hidden');
     $('#cam-dot').classList.remove('is-searching');
-    $('#cam-status-text').textContent='Siap memotret';
-    requestAnimationFrame(drawCamGrid);
-  }catch(err){$('#camera-fallback').classList.remove('hidden');}
+    $('#cam-status-text').textContent=cam.ktpMode?'Posisikan KTP/SIM di dalam bingkai':'Siap memotret';
+    requestAnimationFrame(drawCamOverlay);
+    runCamTracker();
+  }catch(err){
+    cam.active=false;
+    $('#camera-fallback').classList.remove('hidden');
+  }
 }
+
 function closeCamera(){
+  cam.active=false;
+  if(cam.trackTimer){clearTimeout(cam.trackTimer);cam.trackTimer=null;}
   if(cam.stream){cam.stream.getTracks().forEach(t=>t.stop());cam.stream=null;}
   const v=$('#camera-video'); if(v) v.srcObject=null;
-  cam.torch=false;
+  cam.torch=false; cam.smoothedQuad=null; cam.locked=false;
   $('#camera-modal').classList.add('hidden');
 }
+
 async function capturePhoto(){
+state.nextPreferCard=false;
   const v=$('#camera-video'); if(!v.videoWidth){toast('Kamera belum siap','warning');return;}
   const c=document.createElement('canvas');
   const sc=Math.min(1,MAX_DIM/Math.max(v.videoWidth,v.videoHeight));
   c.width=Math.round(v.videoWidth*sc); c.height=Math.round(v.videoHeight*sc);
   c.getContext('2d').drawImage(v,0,0,c.width,c.height);
-  state.pages.push(createPage(c));
+  const isKtp=cam.ktpMode;
+  const pg=createPage(c);
+  pg.preferCard=isKtp;
+  state.pages.push(pg);
   updatePagesChip();
   closeCamera();
   startCropFor(state.pages.length-1);
 }
+
 /* ---------- STAMP (TANGGAL & QR CODE), OCR LOKAL, & BATCH ZIP ---------- */
 let stampPt=null, stampSetup=false, ocrCanvas=null, ocrSetup=false;
 const batch={items:[],format:'image/webp',rmbg:false,setup:false};
@@ -4833,7 +5366,12 @@ function init(){
   const fe=$('#filter-edit'); if(fe) fe.addEventListener('click',openEditorCurrent);
   const pe=$('#pages-edit'); if(pe) pe.addEventListener('click',openEditorCurrent);
 
-  const ac=$('#act-camera'); if(ac) ac.addEventListener('click',openCamera);
+  const ac=$('#act-camera'); if(ac) ac.addEventListener('click',()=>openCamera(false));
+  const aktp=$('#act-ktp');
+  if(aktp) aktp.addEventListener('click',()=>{
+    state.nextPreferCard=true;
+    openCamera(true);
+  });
   const af=$('#act-files'); if(af) af.addEventListener('click',()=>$('#file-input').click());
   const ast=$('#act-studio');
   if(ast) ast.addEventListener('click',()=>openStudio(state.pages.length&&state.current>=0?state.current:-1));
@@ -4858,13 +5396,24 @@ function init(){
     const page=state.pages[state.current];
     if(page&&(page.croppedCanvas||page.isPdf)) goPages(); else setStep(1,'input');
   });
-  const cn=$('#crop-next'); if(cn) cn.addEventListener('click',applyCrop);
+const cn=$('#crop-next'); if(cn) cn.addEventListener('click',applyCrop);
   const ca=$('#crop-auto');
   if(ca) ca.addEventListener('click',()=>{
     const page=state.pages[state.current]; if(!page) return;
-    const auto=autoDetectQuad(page.sourceCanvas);
-    if(auto){cropState.quad=auto;renderCrop();toast('Sudut terdeteksi','success');}
+    const isKtp=($('#crop-aspect .is-active')?.dataset.aspect==='ktp')||cropState.preferCard;
+    const auto=autoDetectQuad(page.sourceCanvas,{preferCard:isKtp});
+    if(auto){cropState.quad=auto;renderCrop();toast(isKtp?'4 sudut KTP/SIM terdeteksi':'Sudut terdeteksi','success');}
     else toast('Sudut tidak terdeteksi — geser manual','warning');
+  });
+  const ck=$('#crop-ktp');
+  if(ck) ck.addEventListener('click',()=>{
+    const page=state.pages[state.current]; if(!page) return;
+    cropState.preferCard=true;
+    page.preferCard=true;
+    setCropAspectUI('ktp');
+    const auto=autoDetectQuad(page.sourceCanvas,{preferCard:true});
+    if(auto){cropState.quad=auto;renderCrop();toast('4 sudut KTP/SIM terdeteksi otomatis','success');}
+    else toast('KTP/SIM kurang kontras — geser 4 sudut manual','warning');
   });
   const cr=$('#crop-reset');
   if(cr) cr.addEventListener('click',()=>{
@@ -4876,12 +5425,28 @@ function init(){
   const cro=$('#crop-rotate');
   if(cro) cro.addEventListener('click',()=>{
     const page=state.pages[state.current]; if(!page) return;
-    const rot=rotateCanvas(page.sourceCanvas,90);
+    const oldC=page.sourceCanvas;
+    const rot=rotateCanvas(oldC,90);
+    const m=cropState.quad.map(p=>({x:oldC.height-p.y,y:p.x}));
+    cropState.quad=[m[3],m[0],m[1],m[2]];
     page.sourceCanvas=rot; cropState.img=rot;
-    cropState.quad=[{x:0,y:0},{x:rot.width,y:0},{x:rot.width,y:rot.height},{x:0,y:rot.height}];
     renderCrop();
   });
-  $$('#crop-aspect button').forEach(b=>b.addEventListener('click',()=>$$('#crop-aspect button').forEach(x=>x.classList.toggle('is-active',x===b))));
+$$('#crop-aspect button').forEach(b=>b.addEventListener('click',()=>{
+    $$('#crop-aspect button').forEach(x=>x.classList.toggle('is-active',x===b));
+    const page=state.pages[state.current];
+    if(b.dataset.aspect==='ktp'){
+      cropState.preferCard=true;
+      if(page){
+        page.preferCard=true;
+        const auto=autoDetectQuad(page.sourceCanvas,{preferCard:true});
+        if(auto){cropState.quad=auto;renderCrop();toast('Sudut disesuaikan ke KTP/SIM','success');}
+      }
+    }else{
+      cropState.preferCard=false;
+      if(page) page.preferCard=false;
+    }
+  }));
 
   $$('.preset-btn').forEach(btn=>btn.addEventListener('click',()=>{
     const name=btn.dataset.preset;
@@ -5003,10 +5568,17 @@ setupEditor();
   $('#exp-date-stamp').addEventListener('click',()=>{
     $('#exp-date-stamp').classList.toggle('is-active'); scheduleSaveDraft();
   });
-  $('#btn-camera-grid').addEventListener('click',()=>{
+ $('#btn-camera-grid').addEventListener('click',()=>{
     cam.grid=!cam.grid;
     $('#btn-camera-grid').classList.toggle('is-active',cam.grid);
-    drawCamGrid();
+    drawCamOverlay();
+  });
+  $('#btn-camera-ktp').addEventListener('click',()=>{
+    cam.ktpMode=!cam.ktpMode;
+    $('#btn-camera-ktp').classList.toggle('is-active',cam.ktpMode);
+    cam.smoothedQuad=null; cam.locked=false;
+    drawCamOverlay();
+    toast(cam.ktpMode?'Mode deteksi KTP/SIM aktif':'Mode dokumen umum aktif','info');
   });
   $('#btn-camera-torch').addEventListener('click',async()=>{
     const track=cam.stream&&cam.stream.getVideoTracks()[0];
@@ -5061,16 +5633,17 @@ setupEditor();
   const icf=$('#insert-choose-file'); if(icf) icf.addEventListener('click',()=>$('#pdf-insert-input').click());
 
   const sh=$('#btn-shutter'); if(sh) sh.addEventListener('click',capturePhoto);
-  const cc=$('#btn-camera-close'); if(cc) cc.addEventListener('click',closeCamera);
+const cc=$('#btn-camera-close'); if(cc) cc.addEventListener('click',()=>{state.nextPreferCard=false;closeCamera();});
   const cf=$('#btn-camera-flip');
   if(cf) cf.addEventListener('click',async()=>{
     cam.facing=cam.facing==='environment'?'user':'environment';
     closeCamera(); await openCamera();
   });
   const cfu=$('#btn-camera-fallback-upload');
-  if(cfu) cfu.addEventListener('click',()=>{closeCamera();$('#file-input').click();});
+  if(cfu) cfu.addEventListener('click',()=>{state.nextPreferCard=cam.ktpMode;closeCamera();$('#file-input').click();});
   const cfc=$('#btn-camera-fallback-close');
-  if(cfc) cfc.addEventListener('click',closeCamera);
+  if(cfc) cfc.addEventListener('click',()=>{state.nextPreferCard=false;closeCamera();});
+  window.addEventListener('pagehide',closeCamera);
 
   const lc=$('#lightbox-close');
   if(lc) lc.addEventListener('click',()=>$('#lightbox').classList.add('hidden'));
@@ -5113,6 +5686,7 @@ if(e.key!=='Escape') return;
     rz=setTimeout(()=>{
       if(state.stage==='crop'&&cropState.img) renderCrop();
       if(state.stage==='filter') renderFilterPreview();
+      if(!$('#camera-modal').classList.contains('hidden')) drawCamOverlay();
       if(!$('#editor-modal').classList.contains('hidden')&&ed.baseCanvas){
         if(ed.zoom<=1.02) fitEditor(); else applyEdTransform();
       }
