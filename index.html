@@ -69,7 +69,7 @@ main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overfl
   #stage-crop.is-active,#stage-filter.is-active{padding:16px 26px 0}
 }
 .bottomnav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:40;width:100%;max-width:1180px;display:flex;gap:2px;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--surface);background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border-top:1px solid var(--line)}
-body[data-step="2"] .bottomnav,body[data-step="3"] .bottomnav{display:none}
+body[data-step="2"] .bottomnav{display:none}
 .svg-sprite{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
 .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border-radius:14px;color:var(--text-3);font-size:10.5px;font-weight:700}
 .nav-item.is-active{color:var(--brand-ink);background:var(--brand-soft)}
@@ -621,8 +621,8 @@ html.dark .pdf-badge{color:#c4b5fd}
       <div class="section-head">
         <div><h2>Halaman &amp; ekspor</h2><p>Atur urutan, sisipkan PDF, olah foto/cetak/ikon, &amp; unduh</p></div>
         <div class="head-actions">
-          <button class="btn btn-secondary btn-sm" id="pages-edit" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pen"/></svg>Pena</button>
-          <button class="btn btn-secondary btn-sm" id="btn-studio-pages" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-wand"/></svg>Studio Foto</button>
+          <button class="btn btn-secondary btn-sm" id="btn-add-camera" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-camera"/></svg>Kamera</button>
+          <button class="btn btn-secondary btn-sm" id="btn-add-more" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-plus"/></svg>Galeri</button>
           <button class="btn btn-insert btn-sm" id="btn-insert-pdf" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-file-plus"/></svg>Sisipkan PDF</button>
           <button class="btn btn-secondary btn-sm" id="btn-add-more" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-plus"/></svg>Tambah</button>
         </div>
@@ -5530,7 +5530,7 @@ $$('#crop-aspect button').forEach(b=>b.addEventListener('click',()=>{
   if(be) be.addEventListener('click',()=>{if(state.exportFormat==='jpg') exportJpg(); else exportPdf();});
   const bs=$('#btn-share'); if(bs) bs.addEventListener('click',shareExport);
   const bip=$('#btn-insert-pdf'); if(bip) bip.addEventListener('click',()=>openInsertModal());
-  const bam=$('#btn-add-more'); if(bam) bam.addEventListener('click',()=>$('#file-input').click());
+  const bam=$('#btn-add-more'); if(bam) bam.addEventListener('click',()=>$('#file-input').click()); const bac=$('#btn-add-camera'); if(bac) bac.addEventListener('click',()=>openCamera(false));
   const bea=$('#btn-empty-add'); if(bea) bea.addEventListener('click',()=>$('#file-input').click());
   const bca=$('#btn-clear-all');
   if(bca) bca.addEventListener('click',()=>{
