@@ -432,6 +432,11 @@ html.dark .pdf-badge{color:#c4b5fd}
 
 .cam-ktp-btn{width:auto!important;padding:0 11px!important;gap:5px;font-size:11.5px;font-weight:800}
 .cam-dot-locked{background:#10b981!important;box-shadow:0 0 0 4px rgba(16,185,129,.35)!important}
+.cam-autoshutter{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#e2e8f0;font-size:11.5px;font-weight:700;backdrop-filter:blur(6px)}
+.cam-autoshutter.is-active{background:rgba(16,185,129,.28);border-color:#34d399;color:#ecfdf5}
+.cam-autoshutter-dot{width:7px;height:7px;border-radius:50%;background:#94a3b8}
+.cam-autoshutter.is-active .cam-autoshutter-dot{background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.3)}
+
 </style>
 </head>
 <body data-step="1">
@@ -735,9 +740,13 @@ html.dark .pdf-badge{color:#c4b5fd}
       <button class="cam-icon" id="btn-camera-close" type="button" aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-close"/></svg></button>
     </div>
   </div>
-  <div class="camera-bottom">
+<div class="camera-bottom">
+    <button class="cam-autoshutter" id="btn-cam-autoshutter" type="button" aria-pressed="false">
+      <span class="cam-autoshutter-dot"></span>
+      <span>Auto-Jepret</span>
+    </button>
     <button class="shutter" id="btn-shutter" type="button" aria-label="Ambil foto"><span class="shutter-inner"></span></button>
-    <span class="camera-hint">Ketuk untuk mengambil foto</span>
+    <span class="camera-hint" id="camera-hint">Ketuk untuk mengambil foto</span>
   </div>
   <div class="camera-fallback hidden" id="camera-fallback">
     <div class="cf-card">
@@ -2120,7 +2129,22 @@ function extractQuadsFromMask(mask,w,h,grad,preferCard,outList){
     if(sc) outList.push(sc);
   }
 }
-
+function classifyPaperFromQuad(ord){
+  const topW=Math.hypot(ord[1].x-ord[0].x,ord[1].y-ord[0].y);
+  const botW=Math.hypot(ord[2].x-ord[3].x,ord[2].y-ord[3].y);
+  const leftH=Math.hypot(ord[3].x-ord[0].x,ord[3].y-ord[0].y);
+  const rightH=Math.hypot(ord[2].x-ord[1].x,ord[2].y-ord[1].y);
+  const w=(topW+botW)*0.5, h=(leftH+rightH)*0.5;
+  const orient=w>h*1.08?'Landscape':'Portrait';
+  const r=Math.max(w,h)/Math.max(1,Math.min(w,h));
+  if(Math.abs(r-1.5858)<=0.13) return {label:'Kartu / KTP '+orient,aspect:'ktp',ratio:r};
+  if(Math.abs(r-1.4142)<=0.14) return {label:'A4 / A5 '+orient,aspect:'a4',ratio:r};
+  if(Math.abs(r-1.2941)<=0.09) return {label:'Letter '+orient,aspect:'auto',ratio:r};
+  if(r>=1.50&&r<=1.65) return {label:'F4 / Legal '+orient,aspect:'auto',ratio:r};
+  if(Math.abs(r-1.0)<=0.11) return {label:'Persegi 1:1',aspect:'1',ratio:r};
+  if(r>1.72) return {label:'Nota / Panjang',aspect:'auto',ratio:r};
+  return {label:'Dokumen '+orient,aspect:'auto',ratio:r};
+}
 function detectCardOrDoc(sourceEl,opts){
   opts=opts||{};
   const maxDim=opts.maxDim||280, preferCard=!!opts.preferCard;
