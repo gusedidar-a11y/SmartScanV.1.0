@@ -118,9 +118,6 @@ html.dark .action-icon.purple{background:rgba(167,139,250,.18);color:#c4b5fd}
 .dropzone.is-drag{border-color:var(--brand);background:var(--brand-soft)}
 .dropzone .dz-title{font-size:13px;font-weight:700}
 .dropzone .dz-sub{font-size:11.5px;color:var(--text-3)}
-.demo-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(120deg,color-mix(in srgb,var(--warn) 12%,var(--surface)),var(--surface));border:1px solid var(--line)}
-.demo-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--warn-soft);color:var(--warn);flex:none}
-.demo-text{flex:1;min-width:0}.demo-text strong{display:block;font-size:12.5px;font-weight:750}.demo-text span{font-size:11.5px;color:var(--text-3)}
 @media(max-width:420px){.pages-chip{display:none}}
 @media(max-width:400px){.brand-sub{display:none}.brand-name{font-size:16px}.brand-mark{width:34px;height:34px}.action-chip{display:none}}
 /* ===== EDITOR HEAD ===== */
@@ -144,7 +141,7 @@ html.dark .canvas-wrap{background:#05080f}
 html.dark .tool-pen{background:rgba(52,211,153,.16);color:#34d399;border-color:rgba(52,211,153,.3)}
 .aspect-seg{width:100%;flex:none}
 .aspect-seg button{min-height:36px;font-size:11.5px;padding:0 9px}
-.actionbar{position:sticky;bottom:0;z-index:6;display:flex;align-items:center;gap:10px;flex:none;padding:12px 0 calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 68%,transparent)}
+.actionbar{position:sticky;bottom:0;z-index:6;display:flex;align-items:center;gap:8px;flex:none;padding:12px 0 calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 68%,transparent)}
 /* ===== FILTER ===== */
 .preview-wrap{position:relative;flex:1 1 auto;min-height:240px;border-radius:20px;border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center;padding:10px;background-color:var(--surface-2);background-image:linear-gradient(45deg,var(--checker) 25%,transparent 25%,transparent 75%,var(--checker) 75%),linear-gradient(45deg,var(--checker) 25%,transparent 25%,transparent 75%,var(--checker) 75%);background-size:18px 18px;background-position:0 0,9px 9px}
 #filter-preview-canvas{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.16);background:#fff}
@@ -157,8 +154,9 @@ html.dark .tool-pen{background:rgba(52,211,153,.16);color:#34d399;border-color:r
 .preset-btn.is-active{border-color:var(--brand);background:var(--brand-soft)}
 .preset-btn.is-active span{color:var(--brand-ink)}
 .adjust-grid{display:grid;grid-template-columns:1fr;gap:10px;padding-top:10px;border-top:1px solid var(--line)}
-@media(min-width:560px){.adjust-grid{grid-template-columns:1fr 1fr;gap:14px}}
+@media(min-width:560px){.adjust-grid{grid-template-columns:1fr 1fr;gap:12px 14px}}
 .slider-field{display:flex;flex-direction:column;gap:6px}
+.slider-field.is-full{grid-column:1 / -1}
 .slider-head{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--text-2)}
 .slider-head output{font-variant-numeric:tabular-nums;color:var(--brand-ink);font-weight:800;font-size:12px}
 input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;margin:0;cursor:pointer}
@@ -236,21 +234,26 @@ body[data-step="2"] .toast-stack,body[data-step="3"] .toast-stack{bottom:calc(84
 @keyframes spin{to{transform:rotate(360deg)}}
 .loading-card h3{font-size:14.5px;font-weight:800}
 .loading-card p{font-size:12px;color:var(--text-3)}
-@keyframes fadeIn{from{opacity:0}}
 /* ===== CAMERA ===== */
 .camera-modal{position:fixed;inset:0;z-index:78;background:#000;display:flex;flex-direction:column}
 .camera-modal video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 #camera-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.camera-top{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:linear-gradient(to bottom,rgba(0,0,0,.65),transparent)}
-.camera-status{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(10,15,25,.6);color:#fff;font-size:11px;font-weight:600}
+.cam-flash{position:absolute;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none;transition:opacity .14s ease-out}
+.cam-flash.is-on{opacity:.75;transition:none}
+.cam-focus-ring{position:absolute;z-index:4;width:62px;height:62px;margin:-31px 0 0 -31px;border:2px solid #60a5fa;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.45);pointer-events:none;opacity:0;transform:scale(1.3);transition:opacity .25s,transform .25s}
+.cam-focus-ring.is-show{opacity:1;transform:scale(1)}
+.camera-top{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:linear-gradient(to bottom,rgba(0,0,0,.65),transparent)}
+.camera-status{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(10,15,25,.6);color:#fff;font-size:11px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .status-dot{width:7px;height:7px;border-radius:50%;background:var(--success);flex:none}
-.cam-tools{display:flex;gap:8px}
-.cam-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.16)}
-.cam-icon .ic{width:20px;height:20px}
-.camera-bottom{position:relative;z-index:3;margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 20px calc(18px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,rgba(0,0,0,.75),transparent)}
+.cam-tools{display:flex;gap:6px;flex:none}
+.cam-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.16)}
+.cam-icon .ic{width:19px;height:19px}
+.camera-bottom{position:relative;z-index:5;margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 20px calc(18px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,rgba(0,0,0,.78),transparent)}
+.cam-bottom-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.cam-done-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:999px;background:#2563eb;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:11.5px;font-weight:800;box-shadow:0 4px 14px rgba(37,99,235,.5)}
 .shutter{position:relative;width:76px;height:76px;border-radius:50%;border:4px solid rgba(255,255,255,.9);background:rgba(255,255,255,.12);display:grid;place-items:center}
 .shutter-inner{width:58px;height:58px;border-radius:50%;background:#fff}
-.camera-hint{font-size:11px;color:rgba(255,255,255,.85);font-weight:600}
+.camera-hint{font-size:11px;color:rgba(255,255,255,.85);font-weight:600;text-align:center}
 .camera-fallback{position:absolute;inset:0;z-index:6;background:rgba(5,8,14,.94);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px}
 .cf-card{max-width:360px;text-align:center;display:flex;flex-direction:column;gap:12px}
 .cf-icon{width:56px;height:56px;border-radius:16px;background:rgba(245,158,11,.16);color:var(--warn);display:grid;place-items:center;margin:0 auto}
@@ -329,7 +332,7 @@ body[data-step="2"] .toast-stack,body[data-step="3"] .toast-stack{bottom:calc(84
 .studio-bg-switch button{height:24px;padding:0 9px;border-radius:999px;font-size:10.5px;font-weight:700;color:#cbd5e1}
 .studio-bg-switch button.is-active{background:#3b82f6;color:#fff}
 .studio-panel{--surface-3:rgba(255,255,255,.22);--brand:#60a5fa;--surface:#0f172a;flex:none;background:#0f172a;border-top:1px solid rgba(255,255,255,.1);padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:9px;max-height:48vh;overflow-y:auto}
-.studio-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.studio-tabs{display:grid;grid-template-columns:repeat(5,1fr)!important;gap:5px}
 .st-tab{height:38px;padding:0 4px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:#cbd5e1;font-size:11.5px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
 .st-tab.is-active{background:rgba(59,130,246,.28);border-color:#60a5fa;color:#fff}
 .st-tab .ic{width:14px;height:14px}
@@ -392,7 +395,6 @@ body[data-step="2"] .toast-stack,body[data-step="3"] .toast-stack{bottom:calc(84
 .proj-meta{font-size:11px;color:var(--text-3);margin-top:2px}
 .proj-acts{display:flex;gap:3px;flex:none}
 .cam-icon.is-active{background:rgba(59,130,246,.65);border-color:#93c5fd}
-.studio-tabs{grid-template-columns:repeat(5,1fr)!important}
 .ocr-box{width:100%;min-height:190px;padding:12px;border-radius:13px;background:var(--surface-2);border:1px solid var(--line);font-size:13.5px;line-height:1.55;resize:vertical;outline:none;color:var(--text)}
 .ocr-box:focus{border-color:var(--brand);box-shadow:var(--ring)}
 .batch-list{display:flex;flex-direction:column;gap:6px;max-height:110px;overflow-y:auto}
@@ -430,7 +432,7 @@ body[data-step="2"] .toast-stack,body[data-step="3"] .toast-stack{bottom:calc(84
 html.dark .pdf-badge{color:#c4b5fd}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
 
-.cam-ktp-btn{width:auto!important;padding:0 11px!important;gap:5px;font-size:11.5px;font-weight:800}
+.cam-ktp-btn{width:auto!important;padding:0 10px!important;gap:4px;font-size:11px;font-weight:800}
 .cam-dot-locked{background:#10b981!important;box-shadow:0 0 0 4px rgba(16,185,129,.35)!important}
 .cam-autoshutter{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#e2e8f0;font-size:11.5px;font-weight:700;backdrop-filter:blur(6px)}
 .cam-autoshutter.is-active{background:rgba(16,185,129,.28);border-color:#34d399;color:#ecfdf5}
@@ -443,7 +445,6 @@ html.dark .pdf-badge{color:#c4b5fd}
 .sign-upload-txt strong{font-size:13px;font-weight:750;color:var(--text)}
 .sign-upload-txt span{font-size:11px;color:var(--text-3);line-height:1.35}
 #sign-rmbg-toggle.is-active{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-ink)}
-
 </style>
 </head>
 <body data-step="1">
@@ -525,7 +526,7 @@ html.dark .pdf-badge{color:#c4b5fd}
       <div class="hero">
         <div class="hero-badges"><span class="badge badge-brand">Offline</span><span class="badge">Tanpa server</span><span class="badge badge-success">Privasi terjaga</span></div>
         <h1>Pindai Doku &amp; Olah Foto</h1>
-        <p>Pindai &amp; edit PDF, hapus &amp; ganti background foto, template cetak pas foto, kompres ukuran tanpa turun kualitas, serta ubah ke ikon — 100% di perangkat.</p>
+        <p>Pindai dokumen anti-bayangan &amp; edit PDF, hapus/ganti background foto, template cetak pas foto, kompres ukuran tanpa turun kualitas, serta ubah ke ikon — 100% di perangkat.</p>
         <div class="privacy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check-circle"/></svg>100% diproses di perangkat</div>
       </div>
       <div class="action-list">
@@ -533,7 +534,7 @@ html.dark .pdf-badge{color:#c4b5fd}
           <span class="action-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-camera"/></svg></span>
           <span class="action-body">
             <span class="action-title">Ambil foto / Scan KTP</span>
-            <span class="action-sub">Pindai dokumen atau kartu KTP/SIM dengan deteksi 4 sudut otomatis</span>
+            <span class="action-sub">Pindai dokumen, multi-halaman, atau KTP/SIM dengan deteksi 4 sudut otomatis</span>
           </span>
           <span class="action-chip">Kamera</span>
         </button>
@@ -559,7 +560,7 @@ html.dark .pdf-badge{color:#c4b5fd}
         <span class="dz-title">Tarik &amp; lepas file di sini</span>
         <span class="dz-sub">JPG, PNG, WebP, atau PDF — multi-file didukung</span>
       </label>
-<div class="projects-sec hidden" id="projects-sec">
+      <div class="projects-sec hidden" id="projects-sec">
         <div class="list-head" style="margin-bottom:0"><span>Proyek tersimpan</span><span id="projects-count" style="color:var(--text-3)">0</span></div>
         <div class="projects-list" id="projects-list"></div>
       </div>
@@ -578,7 +579,7 @@ html.dark .pdf-badge{color:#c4b5fd}
         <div class="toolbar-row">
           <button class="tool-btn tool-pen" id="crop-edit" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pen"/></svg>Pena</button>
           <button class="tool-btn tool-primary" id="crop-auto" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sparkles"/></svg>Auto</button>
-		  <button class="tool-btn tool-primary" id="crop-ktp" type="button" title="Deteksi khusus 4 sudut KTP/SIM"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="13" y1="10" x2="19" y2="10"/><line x1="13" y1="14" x2="18" y2="14"/></svg>KTP/SIM</button>
+          <button class="tool-btn tool-primary" id="crop-ktp" type="button" title="Deteksi khusus 4 sudut KTP/SIM"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="13" y1="10" x2="19" y2="10"/><line x1="13" y1="14" x2="18" y2="14"/></svg>KTP/SIM</button>
           <button class="tool-btn" id="crop-reset" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-reset"/></svg>Reset</button>
           <button class="tool-btn" id="crop-rotate" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-rotate-cw"/></svg>Putar</button>
         </div>
@@ -587,18 +588,19 @@ html.dark .pdf-badge{color:#c4b5fd}
           <button data-aspect="a4" type="button">A4</button>
           <button data-aspect="1" type="button">1:1</button>
           <button data-aspect="3:4" type="button">3:4</button>
-		  <button data-aspect="ktp" type="button">KTP/SIM</button>
+          <button data-aspect="ktp" type="button">KTP/SIM</button>
         </div>
       </div>
       <div class="actionbar">
         <button class="btn btn-ghost" id="crop-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg>Kembali</button>
+        <button class="btn btn-secondary hidden" id="crop-auto-all" type="button" title="Potong & rapikan otomatis semua halaman tersisa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sparkles"/></svg>Auto Semua</button>
         <button class="btn btn-primary btn-lg" id="crop-next" type="button" style="flex:1">Lanjut ke filter<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chevron-right"/></svg></button>
       </div>
     </section>
 
     <section id="stage-filter" class="stage">
       <div class="editor-head">
-        <div class="editor-title"><h2>Sempurnakan hasil</h2><p>Pilih preset atau atur manual</p></div>
+        <div class="editor-title"><h2>Sempurnakan hasil</h2><p>Hapus bayangan &amp; pertajam dokumen</p></div>
         <div class="head-actions">
           <button class="btn btn-secondary btn-sm" id="filter-edit" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pen"/></svg>Pena</button>
           <button class="btn btn-secondary btn-sm" id="filter-compare" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-scan"/></svg>Bandingkan</button>
@@ -614,9 +616,10 @@ html.dark .pdf-badge{color:#c4b5fd}
           <button class="preset-btn" data-preset="auto" type="button"><canvas></canvas><span>Auto</span></button>
           <button class="preset-btn" data-preset="bw" type="button"><canvas></canvas><span>B&amp;W</span></button>
           <button class="preset-btn" data-preset="gray" type="button"><canvas></canvas><span>Abu</span></button>
-          <button class="preset-btn" data-preset="magic" type="button"><canvas></canvas><span>Warna</span></button>
+          <button class="preset-btn" data-preset="magic" type="button"><canvas></canvas><span>Dokumen</span></button>
         </div>
         <div class="adjust-grid">
+          <div class="slider-field is-full"><div class="slider-head"><span>Hapus Bayangan</span><output id="out-shadow">0</output></div><input type="range" id="sl-shadow" min="0" max="100" value="0"></div>
           <div class="slider-field"><div class="slider-head"><span>Kecerahan</span><output id="out-brightness">100</output></div><input type="range" id="sl-brightness" min="50" max="150" value="100"></div>
           <div class="slider-field"><div class="slider-head"><span>Kontras</span><output id="out-contrast">100</output></div><input type="range" id="sl-contrast" min="50" max="200" value="100"></div>
           <div class="slider-field"><div class="slider-head"><span>Saturasi</span><output id="out-saturation">100</output></div><input type="range" id="sl-saturation" min="0" max="200" value="100"></div>
@@ -624,6 +627,7 @@ html.dark .pdf-badge{color:#c4b5fd}
         </div>
         <div class="adjust-actions">
           <button class="btn btn-secondary btn-sm" id="filter-reset" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-reset"/></svg>Reset</button>
+          <button class="btn btn-secondary btn-sm hidden" id="filter-apply-all" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sparkles"/></svg>Terapkan ke semua</button>
           <span class="adjust-note">Filter akan diterapkan ke halaman ini</span>
         </div>
       </div>
@@ -636,13 +640,13 @@ html.dark .pdf-badge{color:#c4b5fd}
     <section id="stage-pages" class="stage">
       <div class="section-head">
         <div><h2>Halaman &amp; ekspor</h2><p>Atur urutan, sisipkan PDF, olah foto/cetak/ikon, &amp; unduh</p></div>
-<div class="head-actions">
+        <div class="head-actions">
           <button class="btn btn-secondary btn-sm" id="pages-edit" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pen"/></svg>Pena</button>
           <button class="btn btn-secondary btn-sm" id="btn-studio-pages" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-wand"/></svg>Studio Foto</button>
           <button class="btn btn-insert btn-sm" id="btn-insert-pdf" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-file-plus"/></svg>Sisipkan PDF</button>
           <button class="btn btn-secondary btn-sm" id="btn-add-camera" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-camera"/></svg>Kamera</button>
           <button class="btn btn-secondary btn-sm" id="btn-add-more" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-plus"/></svg>Galeri</button>
-		  <button class="btn btn-secondary btn-sm" id="btn-add-blank" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-file-plus"/></svg>Hal. Kosong</button>
+          <button class="btn btn-secondary btn-sm" id="btn-add-blank" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-file-plus"/></svg>Hal. Kosong</button>
         </div>
       </div>
       <div class="pages-workspace">
@@ -665,7 +669,7 @@ html.dark .pdf-badge{color:#c4b5fd}
             <button data-format="pdf" class="is-active" type="button"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pdf"/></svg>PDF</button>
             <button data-format="jpg" type="button"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-file-image"/></svg>JPG</button>
           </div>
-		  <div class="seg hidden" id="pdf-pagesize">
+          <div class="seg hidden" id="pdf-pagesize">
             <button data-ps="auto" class="is-active" type="button">Ukuran Asli</button>
             <button data-ps="a4" type="button">Seragam A4</button>
             <button data-ps="f4" type="button">Seragam F4</button>
@@ -693,7 +697,7 @@ html.dark .pdf-badge{color:#c4b5fd}
             <p class="compress-note" id="compress-note">Kualitas penuh (maks. 1000 MB), menjaga kerapatan dokumen 100% asli.</p>
           </div>
 
-<div class="export-extra">
+          <div class="export-extra">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
               <label class="field-label" for="export-range">Ekspor halaman tertentu</label>
               <span id="export-range-info" style="font-size:10.5px;font-weight:700;color:var(--brand-ink)">Semua</span>
@@ -712,10 +716,10 @@ html.dark .pdf-badge{color:#c4b5fd}
               <input type="range" id="wm-opacity" min="8" max="55" value="20" style="width:92px;height:28px;margin-left:auto" aria-label="Opasitas watermark">
             </div>
           </div>
-	<div class="export-toggles" style="margin-top:-2px">
+          <div class="export-toggles" style="margin-top:-2px">
             <button type="button" class="exp-toggle" id="exp-page-nums">No. Halaman</button>
             <button type="button" class="exp-toggle" id="exp-date-stamp">Cap Tanggal</button>
-          </div>	  
+          </div>
           <button class="btn btn-primary btn-lg btn-block" id="btn-export" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-download"/></svg>Unduh</button>
           <div class="export-alt">
             <button class="btn btn-secondary btn-sm" id="btn-share" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-share"/></svg>Bagikan</button>
@@ -740,26 +744,36 @@ html.dark .pdf-badge{color:#c4b5fd}
 <input type="file" id="studio-print-multi-input" accept="image/*" multiple hidden>
 <input type="file" id="sign-img-input" accept="image/*,.svg" multiple hidden>
 <input type="file" id="st-batch-input" accept="image/*" multiple hidden>
+
 <div id="camera-modal" class="camera-modal hidden">
   <video id="camera-video" playsinline autoplay muted></video>
   <canvas id="camera-overlay"></canvas>
+  <div class="cam-flash" id="camera-flash"></div>
+  <div class="cam-focus-ring" id="camera-focus-ring"></div>
   <div class="camera-top">
     <div class="camera-status"><span class="status-dot" id="cam-dot"></span><span id="cam-status-text">Arahkan kamera ke dokumen</span></div>
     <div class="cam-tools">
-	<button class="cam-icon cam-ktp-btn" id="btn-camera-ktp" type="button" aria-label="Mode KTP/SIM" title="Mode Bingkai & Deteksi KTP/SIM">KTP/SIM</button>
-	<button class="cam-icon is-active" id="btn-camera-grid" type="button" aria-label="Grid kamera" title="Garis bantu 3×3"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-grid"/></svg></button>
+      <button class="cam-icon cam-ktp-btn" id="btn-camera-multi" type="button" aria-label="Mode Multi-Halaman" title="Scan banyak halaman sekaligus">Multi</button>
+      <button class="cam-icon cam-ktp-btn" id="btn-camera-ktp" type="button" aria-label="Mode KTP/SIM" title="Mode Bingkai & Deteksi KTP/SIM">KTP</button>
+      <button class="cam-icon is-active" id="btn-camera-grid" type="button" aria-label="Grid kamera" title="Garis bantu 3×3"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-grid"/></svg></button>
       <button class="cam-icon" id="btn-camera-torch" type="button" aria-label="Flash kamera" title="Lampu Flash"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sun"/></svg></button>
       <button class="cam-icon" id="btn-camera-flip" type="button" aria-label="Balik kamera"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-flip"/></svg></button>
       <button class="cam-icon" id="btn-camera-close" type="button" aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-close"/></svg></button>
     </div>
   </div>
-<div class="camera-bottom">
-    <button class="cam-autoshutter" id="btn-cam-autoshutter" type="button" aria-pressed="false">
-      <span class="cam-autoshutter-dot"></span>
-      <span>Auto-Jepret</span>
-    </button>
+  <div class="camera-bottom">
+    <div class="cam-bottom-pills">
+      <button class="cam-autoshutter" id="btn-cam-autoshutter" type="button" aria-pressed="false">
+        <span class="cam-autoshutter-dot"></span>
+        <span>Auto-Jepret</span>
+      </button>
+      <button class="cam-done-btn hidden" id="btn-camera-done" type="button">
+        <span>Selesai (0)</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chevron-right"/></svg>
+      </button>
+    </div>
     <button class="shutter" id="btn-shutter" type="button" aria-label="Ambil foto"><span class="shutter-inner"></span></button>
-    <span class="camera-hint" id="camera-hint">Ketuk untuk mengambil foto</span>
+    <span class="camera-hint" id="camera-hint">Ketuk layar untuk fokus · ketuk tombol untuk ambil foto</span>
   </div>
   <div class="camera-fallback hidden" id="camera-fallback">
     <div class="cf-card">
@@ -792,9 +806,9 @@ html.dark .pdf-badge{color:#c4b5fd}
       <button class="ep-btn" id="ed-page-move-to" type="button" title="Pindah ke nomor halaman tertentu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-move"/></svg>Pindah</button>
       <button class="ep-btn is-brand" id="ed-page-insert" type="button" title="Sisipkan file PDF lain"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-file-plus"/></svg>Sisipkan PDF</button>
       <button class="ep-btn" id="ed-ocr-btn" type="button" title="Ekstrak teks (OCR)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-text"/></svg>OCR</button>
-	  <button class="ep-btn" id="ed-page-dup" type="button" title="Duplikat halaman ini">Duplikat</button>
+      <button class="ep-btn" id="ed-page-dup" type="button" title="Duplikat halaman ini">Duplikat</button>
       <button class="ep-btn" id="ed-page-blank" type="button" title="Sisipkan halaman putih A4 kosong">+ Kosong</button>
-	  <button class="ep-btn danger" id="ed-page-del" type="button" title="Hapus halaman ini"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-trash"/></svg>Hapus</button>
+      <button class="ep-btn danger" id="ed-page-del" type="button" title="Hapus halaman ini"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-trash"/></svg>Hapus</button>
     </div>
   </div>
   <div class="editor-stage" id="editor-stage">
@@ -817,12 +831,11 @@ html.dark .pdf-badge{color:#c4b5fd}
       <button class="edit-tool is-active" data-tool="pen" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pen"/></svg>Pena</button>
       <button class="edit-tool" data-tool="highlight" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-highlight"/></svg>Stabilo</button>
       <button class="edit-tool" data-tool="text" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-text"/></svg>Teks</button>
-<button class="edit-tool" data-tool="sign" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pen"/></svg>TTD</button>
+      <button class="edit-tool" data-tool="sign" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pen"/></svg>TTD</button>
       <button class="edit-tool" data-tool="stamp" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-grid"/></svg>QR/Tgl</button>
-<button class="edit-tool" data-tool="redact" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2" fill="currentColor" fill-opacity="0.3"/></svg>Sensor</button>
+      <button class="edit-tool" data-tool="redact" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2" fill="currentColor" fill-opacity="0.3"/></svg>Sensor</button>
       <button class="edit-tool" data-tool="undo" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-undo"/></svg>Undo</button>
       <button class="edit-tool" data-tool="redo" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-rotate-cw"/></svg>Redo</button>
-
       <button class="edit-tool" data-tool="clear" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-trash"/></svg>Hapus</button>
     </div>
     <div class="editor-options" id="editor-colors">
@@ -838,7 +851,7 @@ html.dark .pdf-badge{color:#c4b5fd}
       <button class="size-btn is-active" data-size="4" type="button">M</button>
       <button class="size-btn" data-size="8" type="button">L</button>
     </div>
-   <div class="editor-options hidden" id="editor-hl-opts">
+    <div class="editor-options hidden" id="editor-hl-opts">
       <span class="opt-label">Arah</span>
       <button type="button" class="size-btn is-active" data-hlmode="auto" title="Otomatis baris teks &amp; bebas">Auto</button>
       <button type="button" class="size-btn" data-hlmode="horiz" title="Stabilo horisontal lurus">Horisontal</button>
@@ -846,10 +859,10 @@ html.dark .pdf-badge{color:#c4b5fd}
       <button type="button" class="size-btn" data-hlmode="box" title="Kotak stabilo dinamis">Kotak</button>
       <span class="opt-label">Kecerahan</span>
       <input type="range" id="hl-brightness" min="20" max="90" value="45" style="width:110px;flex:0 0 auto">
-<output id="out-hl-brightness" class="opt-val">45%</output>
+      <output id="out-hl-brightness" class="opt-val">45%</output>
       <span class="hl-preview" id="hl-color-preview" title="Hasil warna stabilo"></span>
     </div>
-	<div class="editor-options hidden" id="editor-redact-opts">
+    <div class="editor-options hidden" id="editor-redact-opts">
       <span class="opt-label">Mode Sensor</span>
       <button type="button" class="size-btn is-active" data-redactcol="#0f172a">Blok Hitam (Sensor)</button>
       <button type="button" class="size-btn" data-redactcol="#ffffff">Tip-Ex Putih</button>
@@ -864,7 +877,6 @@ html.dark .pdf-badge{color:#c4b5fd}
     <div class="editor-head"><h3>Studio Foto &amp; Cetak</h3><p id="studio-sub">Hapus &amp; ganti BG, template cetak, kompres, &amp; ikon</p></div>
     <button class="reader-btn" id="studio-ocr-btn" type="button" title="Ekstrak teks (OCR)">OCR</button>
     <button class="reader-btn" id="studio-load-btn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-upload"/></svg>Foto</button>
-
     <button class="btn btn-primary hidden" id="studio-apply-page" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check"/></svg>Terapkan</button>
   </div>
   <div class="studio-stage" id="studio-stage">
@@ -890,7 +902,7 @@ html.dark .pdf-badge{color:#c4b5fd}
       <button type="button" class="st-tab" data-tab="print"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-grid"/></svg>Cetak</button>
       <button type="button" class="st-tab" data-tab="compress"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-download"/></svg>Kompres</button>
       <button type="button" class="st-tab" data-tab="icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-layers"/></svg>Ikon</button>
-<button type="button" class="st-tab" data-tab="batch"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pages"/></svg>Batch</button>
+      <button type="button" class="st-tab" data-tab="batch"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pages"/></svg>Batch</button>
     </div>
 
     <!-- TAB 1: HAPUS & GANTI BACKGROUND -->
@@ -911,7 +923,7 @@ html.dark .pdf-badge{color:#c4b5fd}
         <button type="button" class="st-btn bg-chip" data-rbg="white"><span class="bg-dot" style="background:#ffffff"></span>Putih</button>
         <button type="button" class="st-btn bg-chip" data-rbg="gray"><span class="bg-dot" style="background:#cbd5e1"></span>Abu</button>
         <button type="button" class="st-btn bg-chip" data-rbg="gradient"><span class="bg-dot" style="background:linear-gradient(135deg,#2563eb,#7c3aed)"></span>Gradien</button>
-<input type="color" id="st-rbg-color" class="st-color-inp" value="#dc2626" title="Pilih warna background foto">
+        <input type="color" id="st-rbg-color" class="st-color-inp" value="#dc2626" title="Pilih warna background foto">
         <button type="button" class="st-btn" id="st-rbg-img-btn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-image"/></svg>Gambar BG</button>
         <button type="button" class="st-btn" id="st-face-guide">Panduan Wajah</button>
       </div>
@@ -952,7 +964,7 @@ html.dark .pdf-badge{color:#c4b5fd}
         <button type="button" class="st-btn" data-psize="3r">3R</button>
         <button type="button" class="st-btn" data-psize="4r">4R</button>
         <button type="button" class="st-btn" data-psize="5r">5R</button>
-		<button type="button" class="st-btn" data-psize="ktp">KTP/SIM</button>
+        <button type="button" class="st-btn" data-psize="ktp">KTP/SIM</button>
         <button type="button" class="st-btn" data-psize="mix">Mix Pas Foto</button>
       </div>
       <div class="st-row">
@@ -966,7 +978,7 @@ html.dark .pdf-badge{color:#c4b5fd}
         <button type="button" class="st-btn is-active" data-pgap="3">3mm</button>
         <button type="button" class="st-btn" data-pgap="5">5mm</button>
         <button type="button" class="st-btn is-active" id="st-pcut">Garis potong</button>
-<span class="opt-label">Crop</span>
+        <span class="opt-label">Crop</span>
         <button type="button" class="st-btn is-active" data-palign="top">Atas</button>
         <button type="button" class="st-btn" data-palign="center">Tengah</button>
         <button type="button" class="st-btn" id="st-print-guide">Panduan Wajah</button>
@@ -1047,7 +1059,7 @@ html.dark .pdf-badge{color:#c4b5fd}
         <button type="button" class="st-btn is-primary" id="st-icon-dl-ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-download"/></svg>Unduh .ICO</button>
         <button type="button" class="st-btn is-green" id="st-icon-dl-png"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-download"/></svg>Unduh .PNG</button>
         <button type="button" class="st-btn" id="st-icon-dl-svg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-download"/></svg>Unduh .SVG</button>
-      <button type="button" class="st-btn" id="st-icon-dl-webp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-download"/></svg>Unduh .WEBP</button>
+        <button type="button" class="st-btn" id="st-icon-dl-webp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-download"/></svg>Unduh .WEBP</button>
       </div>
     </div>
 
@@ -1069,6 +1081,7 @@ html.dark .pdf-badge{color:#c4b5fd}
     </div>
   </div>
 </div>
+
 <div id="stamp-modal" class="sign-modal hidden" role="dialog" aria-modal="true" aria-labelledby="stamp-title">
   <div class="sign-card">
     <div class="move-head">
@@ -1124,6 +1137,7 @@ html.dark .pdf-badge{color:#c4b5fd}
     </div>
   </div>
 </div>
+
 <div id="sign-modal" class="sign-modal hidden" role="dialog" aria-modal="true" aria-labelledby="sign-title">
   <div class="sign-card">
     <div class="move-head">
@@ -1214,7 +1228,7 @@ html.dark .pdf-badge{color:#c4b5fd}
 'use strict';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
-const MAX_DIM=1800;
+const MAX_DIM=2400;
 const MIN_PDF_BYTES=200*1024;
 const MAX_PDF_BYTES=1000*1024*1024;
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -1315,6 +1329,7 @@ async function saveDraftNow(){
         id:p.id,rotation:p.rotation,annotations:p.annotations,
         isPdf:p.isPdf,pdfTextLayer:p.pdfTextLayer,
         filterParams:p.filterParams,cropQuad:p.cropQuad,
+        preferCard:!!p.preferCard,aspectMode:p.aspectMode||'auto',
         srcBlob,cropBlob,filtBlob
       });
     }
@@ -1353,14 +1368,17 @@ async function loadPayloadIntoState(data){
     pg.id=dp.id||pg.id;
     pg.rotation=dp.rotation||0;
     pg.annotations=Array.isArray(dp.annotations)?dp.annotations:[];
+    pg.preferCard=!!dp.preferCard;
+    pg.aspectMode=dp.aspectMode||'auto';
     for(const a of pg.annotations){
       if(a.type==='sig'&&a.src){
         const im=getSigImage(a.src);
         if(im&&im.decode) try{await im.decode();}catch(e){}
       }
     }
-    if(dp.filterParams) pg.filterParams=dp.filterParams;
-    if(dp.cropQuad) pg.cropQuad=dp.cropQuad; if(dp.physMm) pg.physMm=dp.physMm;
+    if(dp.filterParams) pg.filterParams=Object.assign({preset:'original',brightness:100,contrast:100,saturation:100,grayscale:0,sharpen:0,threshold:0,shadow:0},dp.filterParams);
+    if(dp.cropQuad) pg.cropQuad=dp.cropQuad;
+    if(dp.physMm) pg.physMm=dp.physMm;
     if(dp.cropBlob) pg.croppedCanvas=await blobToCanvas(dp.cropBlob);
     if(dp.filtBlob) pg.filteredCanvas=await blobToCanvas(dp.filtBlob);
     restored.push(pg);
@@ -1511,7 +1529,7 @@ function createPage(sourceCanvas,opts){
     id:uid(), sourceCanvas,
     cropQuad:[{x:0,y:0},{x:sourceCanvas.width,y:0},{x:sourceCanvas.width,y:sourceCanvas.height},{x:0,y:sourceCanvas.height}],
     croppedCanvas:null, filteredCanvas:null,
-    filterParams:{preset:'original',brightness:100,contrast:100,saturation:100,grayscale:0,sharpen:0,threshold:0},
+    filterParams:{preset:'original',brightness:100,contrast:100,saturation:100,grayscale:0,sharpen:0,threshold:0,shadow:0},
     rotation:0, annotations:[],
     isPdf:!!opts.isPdf, pdfTextLayer:opts.textLayer||null,
     thumbUrl:''
@@ -1546,7 +1564,8 @@ function deletePageAt(idx){
   if(idx<0||idx>=state.pages.length) return false;
   state.pages.splice(idx,1);
   if(!state.pages.length) state.current=-1;
-  else if(state.current===idx) state.current=Math.min(idx,state.pages.length-1);
+  else if(state.current===idx) state
+.current=Math.min(idx,state.pages.length-1);
   else if(state.current>idx) state.current--;
   updatePagesChip();
   scheduleSaveDraft();
@@ -1568,6 +1587,8 @@ function duplicatePageAt(idx){
   pg.rotation=src.rotation;
   pg.annotations=JSON.parse(JSON.stringify(src.annotations||[]));
   pg.physMm=src.physMm?Object.assign({},src.physMm):null;
+  pg.preferCard=!!src.preferCard;
+  pg.aspectMode=src.aspectMode||'auto';
   state.pages.splice(idx+1,0,pg);
   updatePagesChip();
   scheduleSaveDraft();
@@ -1706,7 +1727,7 @@ async function handleInsertPdfFiles(files){
     state.pages.splice(insertAt,0,...newPages);
     state.current=insertAt;
     updatePagesChip();
-	scheduleSaveDraft();
+    scheduleSaveDraft();
     if(editorOpen){
       renderPages();
       openEditor(insertAt,true);
@@ -1735,7 +1756,7 @@ async function handleFiles(files){
     hideLoading();
     if(state.pages.length>startLen){
       updatePagesChip();
-	  scheduleSaveDraft();
+      scheduleSaveDraft();
       if(hasNonPdf){
         const i=state.pages.findIndex((p,idx)=>idx>=startLen&&!p.croppedCanvas&&!p.isPdf);
         state.current=i>=0?i:startLen;
@@ -1787,7 +1808,7 @@ async function extractPdfPages(file){
     pctx.fillStyle='#ffffff';
     pctx.fillRect(0,0,canvas.width,canvas.height);
     await page.render({canvasContext:pctx,viewport:vp}).promise;
-    
+
     let textLayer=null;
     try{
       const tc=await page.getTextContent();
@@ -1816,7 +1837,7 @@ async function addPdfFile(file){
   if(pages.length) state.pages.push(...pages);
 }
 
-/* ---------- crop & deteksi KTP/SIM tingkat lanjut ---------- */
+/* ---------- crop & deteksi dokumen / KTP tingkat lanjut ---------- */
 const cropState={img:null,quad:null,displayScale:1,dragging:null,dragStart:null,preferCard:false};
 
 function setCropAspectUI(aspect){
@@ -1831,11 +1852,19 @@ function startCropFor(index){
   cropState.quad=page.cropQuad.map(p=>({x:p.x,y:p.y}));
   setCropAspectUI(page.preferCard?'ktp':(page.aspectMode||'auto'));
   setStep(2,'crop');
-  const q=$('#crop-queue'); if(q) q.textContent='Halaman '+(index+1);
-setTimeout(()=>{
+  const q=$('#crop-queue');
+  if(q) q.textContent='Halaman '+(index+1)+' / '+state.pages.length;
+  const uncroppedCount=state.pages.filter((p,i)=>i>=index&&!p.croppedCanvas&&!p.isPdf).length;
+  const caa=$('#crop-auto-all');
+  if(caa) caa.classList.toggle('hidden',uncroppedCount<2);
+
+  setTimeout(()=>{
     renderCrop();
     if(!page.croppedCanvas&&!page.isPdf){
-      const det=detectCardOrDoc(page.sourceCanvas,{preferCard:!!page.preferCard});
+      const det=detectCardOrDoc(page.sourceCanvas,{
+        preferCard:!!page.preferCard,
+        hintQuad:page.camQuadHint||null
+      });
       if(det&&det.quad){
         cropState.quad=det.quad;
         if(!page.preferCard&&det.isCardLike&&det.score>=1.25){
@@ -1843,13 +1872,13 @@ setTimeout(()=>{
           page.preferCard=true;
           setCropAspectUI('ktp');
         }
-      renderCrop();
-    }else if(page.camQuadHint){
-      cropState.quad=page.camQuadHint.map(p=>({x:p.x,y:p.y}));
-      renderCrop();
+        renderCrop();
+      }else if(page.camQuadHint){
+        cropState.quad=page.camQuadHint.map(p=>({x:p.x,y:p.y}));
+        renderCrop();
+      }
     }
-  }
-},60);
+  },60);
 }
 
 function renderCrop(){
@@ -1954,6 +1983,27 @@ function setupCrop(){
   const end=()=>{cropState.dragging=null;cropState.dragStart=null;renderCrop();};
   canvas.addEventListener('pointerup',end);
   canvas.addEventListener('pointercancel',end);
+}
+
+function buildIntegral(arr,w,h){
+  const w1=w+1, sat=new Float64Array(w1*(h+1));
+  for(let y=0;y<h;y++){
+    let rowSum=0;
+    const rOff=y*w, sCur=(y+1)*w1, sPrev=y*w1;
+    for(let x=0;x<w;x++){
+      rowSum+=arr[rOff+x];
+      sat[sCur+x+1]=sat[sPrev+x+1]+rowSum;
+    }
+  }
+  return sat;
+}
+function queryIntegralMean(sat,w,h,x0,y0,x1,y1){
+  const ax=x0<0?0:x0, ay=y0<0?0:y0;
+  const bx=x1>w?w:x1, by=y1>h?h:y1;
+  const area=(bx-ax)*(by-ay);
+  if(area<=0) return 0;
+  const w1=w+1;
+  return (sat[by*w1+bx]-sat[ay*w1+bx]-sat[by*w1+ax]+sat[ay*w1+ax])/area;
 }
 
 function otsuThreshold(hist,total){
@@ -2078,7 +2128,7 @@ function scoreQuadCandidate(quad,w,h,grad,preferCard,gxArr,gyArr,bL,bRG,bYB){
     angDev+=Math.abs(90-deg);
   }
   const area=quadArea(ord), ratio=area/(w*h);
-  if(ratio<0.06||ratio>0.97) return null;
+  if(ratio<0.06||ratio>0.98) return null;
 
   const ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
   const diffAng=(a1,a2)=>{let d=Math.abs(a1-a2)%(Math.PI*2);if(d>Math.PI)d=Math.PI*2-d;return Math.min(d,Math.abs(Math.PI-d));};
@@ -2087,20 +2137,19 @@ function scoreQuadCandidate(quad,w,h,grad,preferCard,gxArr,gyArr,bL,bRG,bYB){
 
   const cx=(ord[0].x+ord[1].x+ord[2].x+ord[3].x)*0.25;
   const cy=(ord[0].y+ord[1].y+ord[2].y+ord[3].y)*0.25;
-  let edgeSum=0, polBonus=0, weakSides=0;
-  const samples=18;
+  let edgeSum=0, minSideEdge=1, minCov=1, polBonus=0, weakSides=0, bgDiffSum=0, bgDiffCnt=0;
+  const samples=24;
 
   for(let i=0;i<4;i++){
     const a=ord[i], b=ord[(i+1)%4];
     const edx=b.x-a.x, edy=b.y-a.y, elen=Math.hypot(edx,edy)||1;
     let nx=-edy/elen, ny=edx/elen;
     const midX=(a.x+b.x)*0.5, midY=(a.y+b.y)*0.5;
-    // Pastikan (nx, ny) mengarah ke dalam dokumen
     if((cx-midX)*nx+(cy-midY)*ny<0){nx=-nx;ny=-ny;}
 
-    let sideEdge=0, posPol=0, negPol=0, validPol=0;
+    let sideEdge=0, hitCov=0, posPol=0, negPol=0, validPol=0;
     for(let s=0;s<samples;s++){
-      const t=0.10+(0.80*s)/(samples-1);
+      const t=0.08+(0.84*s)/(samples-1);
       const px=Math.round(a.x+edx*t), py=Math.round(a.y+edy*t);
       let mx=0;
       for(let dy=-2;dy<=2;dy++){
@@ -2113,36 +2162,43 @@ function scoreQuadCandidate(quad,w,h,grad,preferCard,gxArr,gyArr,bL,bRG,bYB){
             const gvx=gxArr[idx], gvy=gyArr[idx];
             const gm=Math.hypot(gvx,gvy)||1;
             const align=Math.abs(gvx*nx+gvy*ny)/gm;
-            gv=gv*(0.35+0.65*align);
+            gv=gv*(0.30+0.70*align);
           }
           if(gv>mx) mx=gv;
         }
       }
+      if(mx>=16) hitCov++;
       sideEdge+=Math.min(255,mx)/255;
 
       if(bL){
-        const ix=Math.round(px+nx*4), iy=Math.round(py+ny*4);
-        const ox=Math.round(px-nx*4), oy=Math.round(py-ny*4);
+        const ix=Math.round(px+nx*5), iy=Math.round(py+ny*5);
+        const ox=Math.round(px-nx*5), oy=Math.round(py-ny*5);
         if(ix>=0&&ix<w&&iy>=0&&iy<h&&ox>=0&&ox<w&&oy>=0&&oy<h){
           const ii=iy*w+ix, oi=oy*w+ox;
           const dl=bL[ii]-bL[oi];
           const dc=bRG&&bYB?(Math.abs(bRG[ii]-bRG[oi])+Math.abs(bYB[ii]-bYB[oi])):0;
-          if(dl>7||dc>14) posPol++;
-          else if(dl<-7) negPol++;
+          if(dl>6||dc>12) posPol++;
+          else if(dl<-6) negPol++;
+          bgDiffSum+=Math.min(1,Math.abs(dl)*0.025+dc*0.018);
+          bgDiffCnt++;
           validPol++;
         }
       }
     }
     const sideMean=sideEdge/samples;
-    if(sideMean<0.07) weakSides++;
+    const cov=hitCov/samples;
+    if(sideMean<0.06||cov<0.25) weakSides++;
+    if(sideMean<minSideEdge) minSideEdge=sideMean;
+    if(cov<minCov) minCov=cov;
     edgeSum+=sideMean;
-    if(validPol>=8){
+    if(validPol>=10){
       const cons=Math.max(posPol,negPol)/validPol;
-      if(cons>=0.68) polBonus+=0.14*(cons-0.5)*2;
+      if(cons>=0.65) polBonus+=0.14*(cons-0.5)*2;
     }
   }
   if(weakSides>=2) return null;
   const edgeScore=edgeSum/4;
+  const sepScore=bgDiffCnt>0?(bgDiffSum/bgDiffCnt)*0.45:0;
 
   const avgW=(Math.hypot(ord[1].x-ord[0].x,ord[1].y-ord[0].y)+Math.hypot(ord[2].x-ord[3].x,ord[2].y-ord[3].y))*0.5;
   const avgH=(Math.hypot(ord[3].x-ord[0].x,ord[3].y-ord[0].y)+Math.hypot(ord[2].x-ord[1].x,ord[2].y-ord[1].y))*0.5;
@@ -2155,14 +2211,14 @@ function scoreQuadCandidate(quad,w,h,grad,preferCard,gxArr,gyArr,bL,bRG,bYB){
     else if(aspDiff<=0.42) cardBonus=0.22;
     else cardBonus=-0.35;
   }else if(aspDiff<=0.18){
-    cardBonus=0.22;
+    cardBonus=0.20;
   }
 
-  const areaBonus=(ratio>=0.14&&ratio<=0.88)?0.38:(ratio>0.88?0.18:0.1);
+  const areaBonus=(ratio>=0.16&&ratio<=0.90)?0.40:(ratio>0.90?0.22:0.10);
   const rectBonus=Math.max(0,0.32-(angDev/4)*0.005);
   return {
     quad:ord,
-    score:edgeScore*2.5+polBonus+areaBonus+rectBonus+cardBonus,
+    score:edgeScore*2.2+minSideEdge*0.7+minCov*0.4+polBonus+sepScore+areaBonus+rectBonus+cardBonus,
     edgeScore,
     isCardLike:aspDiff<=0.28
   };
@@ -2194,9 +2250,9 @@ function refineQuadWithEdgeLines(quad,grad,w,h,preferCard,gxArr,gyArr,bL,bRG,bYB
     if(len<18) return quad;
     const nx=-dy/len, ny=dx/len;
     const pts=[];
-    const steps=26;
+    const steps=28;
     for(let s=0;s<steps;s++){
-      const t=0.12+(0.76*s)/(steps-1);
+      const t=0.10+(0.80*s)/(steps-1);
       const bx=A.x+dx*t, by=A.y+dy*t;
       let bestScore=-1, bestD=0, bestG=0;
       for(let d=-rad;d<=rad;d++){
@@ -2211,16 +2267,14 @@ function refineQuadWithEdgeLines(quad,grad,w,h,preferCard,gxArr,gyArr,bL,bRG,bYB
         const sc=g-Math.abs(d)*0.42;
         if(sc>bestScore){bestScore=sc;bestD=d;bestG=g;}
       }
-      if(bestG>14) pts.push({x:bx+nx*bestD,y:by+ny*bestD,w:bestG});
+      if(bestG>12) pts.push({x:bx+nx*bestD,y:by+ny*bestD,w:bestG});
     }
     let line=fitWeightedLinePCA(pts);
     if(line&&pts.length>=8){
       const inliers=pts.filter(p=>Math.abs(line.nx*p.x+line.ny*p.y-line.c)<=2.4);
       if(inliers.length>=5) line=fitWeightedLinePCA(inliers)||line;
     }
-    if(!line){
-      line={nx,ny,c:nx*A.x+ny*A.y};
-    }
+    if(!line) line={nx,ny,c:nx*A.x+ny*A.y};
     lines.push(line);
   }
 
@@ -2310,14 +2364,13 @@ function extractQuadsFromHough(nms,gxArr,gyArr,grad,bL,bRG,bYB,w,h,preferCard,ou
   for(let i=0;i<total;i++){const v=nms[i];if(v>0){nmsHist[v]++;nzCount++;}}
   if(nzCount<24) return;
 
-  // Ambil ambang top 22% titik NMS (sensitif untuk tepi kertas tipis di meja terang)
-  let acc=0, lowThresh=11;
-  const targetNz=Math.floor(nzCount*0.22);
-  for(let v=255;v>=10;v--){
+  let acc=0, lowThresh=9;
+  const targetNz=Math.floor(nzCount*0.24);
+  for(let v=255;v>=8;v--){
     acc+=nmsHist[v];
     if(acc>=targetNz){lowThresh=v;break;}
   }
-  lowThresh=Math.max(10,Math.min(36,lowThresh));
+  lowThresh=Math.max(8,Math.min(34,lowThresh));
 
   const NT=90, NR=128;
   const diag=Math.ceil(Math.hypot(w,h));
@@ -2350,11 +2403,13 @@ function extractQuadsFromHough(nms,gxArr,gyArr,grad,bL,bRG,bYB,w,h,preferCard,ou
     }
   }
 
+  // Ambang puncak Hough dinamis berdasarkan ukuran gambar
+  const minPeak=Math.max(85,Math.min(w,h)*0.95);
   const peaks=[];
   for(let t=0;t<NT;t++){
     for(let r=1;r<NR-1;r++){
       const val=hough[t*NR+r];
-      if(val<180) continue;
+      if(val<minPeak) continue;
       let isMax=true;
       for(let dt=-2;dt<=2&&isMax;dt++){
         let tt=t+dt, flip=false;
@@ -2373,7 +2428,7 @@ function extractQuadsFromHough(nms,gxArr,gyArr,grad,bL,bRG,bYB,w,h,preferCard,ou
   }
   if(peaks.length<4) return;
   peaks.sort((a,b)=>b.val-a.val);
-  const topLines=peaks.slice(0,14);
+  const topLines=peaks.slice(0,16);
 
   const midX=w*0.5, midY=h*0.5, minSep=Math.min(w,h)*0.15;
   const parPairs=[];
@@ -2382,7 +2437,7 @@ function extractQuadsFromHough(nms,gxArr,gyArr,grad,bL,bRG,bYB,w,h,preferCard,ou
       const L1=topLines[i], L2=topLines[j];
       let da=Math.abs(L1.th-L2.th);
       if(da>Math.PI*0.5) da=Math.PI-da;
-      if(da>0.44) continue; // maks ~25 derajat deviasi paralel
+      if(da>0.44) continue;
       const d1=L1.nx*midX+L1.ny*midY-L1.c;
       const d2=L2.nx*midX+L2.ny*midY-L2.c;
       const dot=L1.nx*L2.nx+L1.ny*L2.ny;
@@ -2405,7 +2460,7 @@ function extractQuadsFromHough(nms,gxArr,gyArr,grad,bL,bRG,bYB,w,h,preferCard,ou
       const pA=bestPairs[i], pB=bestPairs[j];
       let da=Math.abs(pA.th-pB.th);
       if(da>Math.PI*0.5) da=Math.PI-da;
-      if(da<0.82) continue; // harus mendekati tegak lurus (~47° - 90°)
+      if(da<0.82) continue;
       const q=[
         intersect(pA.L1,pB.L1),
         intersect(pA.L1,pB.L2),
@@ -2478,10 +2533,8 @@ function detectCardOrDoc(sourceEl,opts){
     return out;
   };
   const bL=blur3(L), bRG=blur3(RG), bYB=blur3(YB);
-  // Penekan teks internal (Google Drive style): hilangkan huruf hitam agar tepi kertas bersih
   const cleanL=morphCloseGraySeparable(bL,w,h,maxDim>=280?3:2);
 
-  // Gradien Sobel bertanda (gx, gy) pada kanal bebas teks + kroma
   const grad=new Uint8Array(total), gxArr=new Int16Array(total), gyArr=new Int16Array(total);
   const gradHist=new Int32Array(256);
   const sobelXY=(arr,row,x)=>{
@@ -2508,7 +2561,6 @@ function detectCardOrDoc(sourceEl,opts){
     }
   }
 
-  // Canny Non-Maximum Suppression -> garis tepi 1px tajam
   const nms=new Uint8Array(total);
   for(let y=1;y<h-1;y++){
     const row=y*w;
@@ -2538,10 +2590,10 @@ function detectCardOrDoc(sourceEl,opts){
 
   const candidates=[];
 
-  // Strategi 0 (Google Drive style): Orientation-Guided Hough Line Quad
+  // Strategi 0: Orientation-Guided Hough Line Quad
   extractQuadsFromHough(nms,gxArr,gyArr,grad,bL,bRG,bYB,w,h,preferCard,candidates);
 
-  // Strategi 1: Otsu jarak warna perseptual terhadap latar tepi (pada citra bebas teks)
+  // Strategi 1: Otsu jarak warna perseptual terhadap latar tepi
   const cDist=new Uint8Array(total), cHist=new Int32Array(256);
   for(let i=0;i<total;i++){
     const dL=cleanL[i]-bgL, dR=(bRG[i]-bgRG)*1.35, dY=(bYB[i]-bgYB)*1.35;
@@ -2553,7 +2605,7 @@ function detectCardOrDoc(sourceEl,opts){
   for(let i=0;i<total;i++) m1[i]=cDist[i]>cThresh?1:0;
   extractQuadsFromMask(morphCloseMask(m1,w,h,2),w,h,grad,preferCard,candidates,gxArr,gyArr,bL,bRG,bYB);
 
-  // Strategi 2: Otsu Luminance bebas teks (kertas putih di meja gelap/sedang)
+  // Strategi 2: Otsu Luminance bebas teks
   const lHist=new Int32Array(256);
   for(let i=0;i<total;i++) lHist[cleanL[i]]++;
   const lThresh=otsuThreshold(lHist,total);
@@ -2561,7 +2613,7 @@ function detectCardOrDoc(sourceEl,opts){
   for(let i=0;i<total;i++) m2[i]=cleanL[i]>lThresh?1:0;
   extractQuadsFromMask(morphCloseMask(m2,w,h,2),w,h,grad,preferCard,candidates,gxArr,gyArr,bL,bRG,bYB);
 
-  // Strategi 3: Otsu Kroma murni (e-KTP / kartu berwarna di meja putih)
+  // Strategi 3: Otsu Kroma murni (KTP / kartu berwarna di meja putih)
   const chDist=new Uint8Array(total), chHist=new Int32Array(256);
   for(let i=0;i<total;i++){
     const dR=(bRG[i]-bgRG)*1.6, dY=(bYB[i]-bgYB)*1.6;
@@ -2573,7 +2625,7 @@ function detectCardOrDoc(sourceEl,opts){
   for(let i=0;i<total;i++) m3[i]=chDist[i]>chThresh?1:0;
   extractQuadsFromMask(morphCloseMask(m3,w,h,2),w,h,grad,preferCard,candidates,gxArr,gyArr,bL,bRG,bYB);
 
-  // Strategi 4: Ambang Gradien Adaptif + Border Flood-Fill (pada citra bebas teks)
+  // Strategi 4: Ambang Gradien Adaptif + Border Flood-Fill
   const gThresh=Math.max(14,Math.min(44,Math.round(otsuThreshold(gradHist,total)*0.55)));
   const edge=new Uint8Array(total);
   for(let y=1;y<h-1;y++){
@@ -2605,12 +2657,24 @@ function detectCardOrDoc(sourceEl,opts){
   for(let i=0;i<total;i++) m4[i]=bgF[i]===0?1:0;
   extractQuadsFromMask(m4,w,h,grad,preferCard,candidates,gxArr,gyArr,bL,bRG,bYB);
 
+  // Strategi 5: Segmentasi Lokal Integral Image (tahan bayangan berat di atas dokumen)
+  const satL=buildIntegral(cleanL,w,h);
+  const locR=Math.max(16,Math.round(Math.min(w,h)*0.18));
+  const m5=new Uint8Array(total);
+  for(let y=0;y<h;y++){
+    const y0=y-locR, y1=y+locR+1, rOff=y*w;
+    for(let x=0;x<w;x++){
+      const lm=queryIntegralMean(satL,w,h,x-locR,y0,x+locR+1,y1);
+      m5[rOff+x]=(cleanL[rOff+x]>lm+4&&cleanL[rOff+x]>bgL*0.65)?1:0;
+    }
+  }
+  extractQuadsFromMask(morphCloseMask(m5,w,h,2),w,h,grad,preferCard,candidates,gxArr,gyArr,bL,bRG,bYB);
+
   if(!candidates.length){
     if(!opts.workCanvas){wc.width=0;wc.height=0;}
     return null;
   }
 
-  // Bonus kontinuitas bila sedang melacak bingkai yang sama di kamera langsung
   if(opts.hintQuad&&opts.hintQuad.length===4){
     const hq=opts.hintQuad.map(p=>({x:p.x*sc,y:p.y*sc}));
     const maxD=Math.max(w,h)*0.12;
@@ -2709,25 +2773,61 @@ function warpPerspective(img,srcQuad,outW,outH){
   octx.putImageData(oimg,0,0);
   return out;
 }
+
+function estimateQuadAspectRatio(q,imgW,imgH){
+  const topW=Math.hypot(q[1].x-q[0].x,q[1].y-q[0].y);
+  const botW=Math.hypot(q[2].x-q[3].x,q[2].y-q[3].y);
+  const leftH=Math.hypot(q[3].x-q[0].x,q[3].y-q[0].y);
+  const rightH=Math.hypot(q[2].x-q[1].x,q[2].y-q[1].y);
+  const maxW=Math.max(topW,botW), maxH=Math.max(leftH,rightH);
+  const naive=maxW/Math.max(1,maxH);
+  const cx=imgW*0.5, cy=imgH*0.5, f=Math.hypot(imgW,imgH);
+  const m1=[q[0].x-cx,q[0].y-cy,f], m2=[q[1].x-cx,q[1].y-cy,f];
+  const m3=[q[3].x-cx,q[3].y-cy,f], m4=[q[2].x-cx,q[2].y-cy,f];
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const c14=cross(m1,m4);
+  const d2=dot(cross(m2,m4),m3), d3=dot(cross(m3,m4),m2);
+  if(Math.abs(d2)<1e-6||Math.abs(d3)<1e-6) return {w:maxW,h:maxH,ratio:naive};
+  const k2=dot(c14,m3)/d2, k3=dot(c14,m2)/d3;
+  if(!isFinite(k2)||!isFinite(k3)||k2<=0.2||k3<=0.2) return {w:maxW,h:maxH,ratio:naive};
+  const n2=[k2*m2[0]-m1[0],k2*m2[1]-m1[1],k2*m2[2]-m1[2]];
+  const n3=[k3*m3[0]-m1[0],k3*m3[1]-m1[1],k3*m3[2]-m1[2]];
+  const l2=Math.hypot(n2[0],n2[1],n2[2]), l3=Math.hypot(n3[0],n3[1],n3[2]);
+  if(l2<1||l3<1) return {w:maxW,h:maxH,ratio:naive};
+  const est=Math.max(naive*0.72,Math.min(naive*1.40,l2/l3));
+  return {w:maxW,h:maxH,ratio:est};
+}
+
+function computeCropOutputSize(q,srcCanvas,aspect){
+  const est=estimateQuadAspectRatio(q,srcCanvas.width,srcCanvas.height);
+  let outW=est.w, outH=est.w/Math.max(0.15,est.ratio);
+  if(outH<est.h){outH=est.h;outW=outH*est.ratio;}
+  if(aspect==='a4'){
+    if(outW>=outH){outW=Math.max(outW,outH);outH=outW/1.4142;}
+    else{outH=Math.max(outW,outH);outW=outH/1.4142;}
+  }else if(aspect==='1'){
+    outW=outH=Math.max(outW,outH)*0.9;
+  }else if(aspect==='3:4'){
+    outH=outW*4/3;
+  }else if(aspect==='ktp'){
+    if(outW>=outH){outW=Math.max(outW,outH);outH=outW*(53.98/85.6);}
+    else{outH=Math.max(outW,outH);outW=outH*(53.98/85.6);}
+  }
+  const sc=Math.min(1,MAX_DIM/Math.max(outW,outH));
+  return {
+    outW:Math.max(1,Math.round(outW*sc)),
+    outH:Math.max(1,Math.round(outH*sc))
+  };
+}
+
 async function applyCrop(){
   const page=state.pages[state.current]; if(!page) return;
   const q=orderQuadClockwise(cropState.quad);
   cropState.quad=q;
-  const avgW=(Math.hypot(q[1].x-q[0].x,q[1].y-q[0].y)+Math.hypot(q[2].x-q[3].x,q[2].y-q[3].y))/2;
-  const avgH=(Math.hypot(q[3].x-q[0].x,q[3].y-q[0].y)+Math.hypot(q[2].x-q[1].x,q[2].y-q[1].y))/2;
-  let outW,outH;
   const aEl=$('#crop-aspect .is-active');
   const aspect=aEl?aEl.dataset.aspect:'auto';
-  if(aspect==='auto'){outW=avgW;outH=avgH;}
-  else if(aspect==='a4'){if(avgW>=avgH){outW=Math.max(avgW,avgH);outH=outW/1.414;}else{outH=Math.max(avgW,avgH);outW=outH/1.414;}}
-  else if(aspect==='1'){outW=outH=Math.min(avgW,avgH);}
-  else if(aspect==='3:4'){outW=avgW;outH=outW*4/3;}
-  else if(aspect==='ktp'){
-    if(avgW>=avgH){outW=Math.max(avgW,avgH);outH=outW*(53.98/85.6);}
-    else{outH=Math.max(avgW,avgH);outW=outH*(53.98/85.6);}
-  }else {outW=avgW;outH=avgH;}
-  const sc=Math.min(1,MAX_DIM/Math.max(outW,outH));
-  outW=Math.max(1,Math.round(outW*sc)); outH=Math.max(1,Math.round(outH*sc));
+  const {outW,outH}=computeCropOutputSize(q,page.sourceCanvas,aspect);
 
   showLoading('Meluruskan…','Koreksi perspektif'); await tick();
   page.cropQuad=q.map(p=>({x:p.x,y:p.y}));
@@ -2759,14 +2859,55 @@ async function applyCrop(){
   startFilterFor(state.current);
 }
 
-/* ---------- filter ---------- */
-const filterState={params:{brightness:100,contrast:100,saturation:100,grayscale:0,sharpen:0,threshold:0},preset:'original',compare:false,rafId:null};
+async function applyAutoCropAndFilterAll(){
+  showLoading('Memproses semua halaman…','Deteksi sudut & hapus bayangan'); await tick();
+  try{
+    let count=0;
+    const aspect=$('#crop-aspect .is-active')?.dataset.aspect||'auto';
+    for(let i=state.current;i<state.pages.length;i++){
+      const pg=state.pages[i];
+      if(!pg||pg.isPdf) continue;
+      if(i>state.current&&pg.croppedCanvas) continue;
+      $('#loading-sub').textContent='Halaman '+(i+1)+' / '+state.pages.length;
+      await tick();
+      let q=(i===state.current&&cropState.quad)?orderQuadClockwise(cropState.quad):null;
+      if(!q){
+        const det=detectCardOrDoc(pg.sourceCanvas,{preferCard:!!pg.preferCard,hintQuad:pg.camQuadHint||null});
+        q=(det&&det.quad)?det.quad:(pg.camQuadHint||[{x:0,y:0},{x:pg.sourceCanvas.width,y:0},{x:pg.sourceCanvas.width,y:pg.sourceCanvas.height},{x:0,y:pg.sourceCanvas.height}]);
+      }
+      const useAsp=pg.preferCard?'ktp':aspect;
+      const {outW,outH}=computeCropOutputSize(q,pg.sourceCanvas,useAsp);
+      pg.cropQuad=q.map(p=>({x:p.x,y:p.y}));
+      pg.aspectMode=useAsp;
+      pg.croppedCanvas=warpPerspective(pg.sourceCanvas,q,outW,outH);
+      const p=presetToParams('magic');
+      const fc=document.createElement('canvas'); fc.width=outW; fc.height=outH;
+      const fctx=fc.getContext('2d'); fctx.drawImage(pg.croppedCanvas,0,0);
+      const id=fctx.getImageData(0,0,outW,outH);
+      applyFilterParams(id,p,'magic');
+      fctx.putImageData(id,0,0);
+      pg.filteredCanvas=fc;
+      pg.filterParams=Object.assign({},p,{preset:'magic'});
+      pg.annotations=[]; pg.thumbUrl='';
+      count++;
+    }
+    hideLoading();
+    scheduleSaveDraft();
+    goPages();
+    toast(count+' halaman dipotong & dirapikan otomatis','success');
+  }catch(err){hideLoading();console.error(err);toast('Gagal memproses semua halaman','error');}
+}
+
+/* ---------- filter & penghapusan bayangan dokumen ---------- */
+const filterState={params:{brightness:100,contrast:100,saturation:100,grayscale:0,sharpen:0,threshold:0,shadow:0},preset:'original',compare:false,rafId:null};
 function startFilterFor(i){
   const page=state.pages[i]; if(!page) return;
   state.current=i;
-  filterState.params=Object.assign({},page.filterParams);
+  filterState.params=Object.assign({brightness:100,contrast:100,saturation:100,grayscale:0,sharpen:0,threshold:0,shadow:0},page.filterParams);
   filterState.preset=page.filterParams.preset||'original';
   setStep(2,'filter');
+  const faa=$('#filter-apply-all');
+  if(faa) faa.classList.toggle('hidden',state.pages.length<2);
   setTimeout(()=>{
     renderPresetThumbs(); renderFilterPreview(); syncSliders();
     $$('.preset-btn').forEach(b=>b.classList.toggle('is-active',b.dataset.preset===filterState.preset));
@@ -2774,7 +2915,7 @@ function startFilterFor(i){
 }
 function syncSliders(){
   const p=filterState.params;
-  [['brightness',p.brightness],['contrast',p.contrast],['saturation',p.saturation],['sharpen',p.sharpen]].forEach(([k,v])=>{
+  [['shadow',p.shadow||0],['brightness',p.brightness],['contrast',p.contrast],['saturation',p.saturation],['sharpen',p.sharpen]].forEach(([k,v])=>{
     const el=document.getElementById('sl-'+k), out=document.getElementById('out-'+k);
     if(el){el.value=v;updateSliderFill(el);}
     if(out) out.textContent=v;
@@ -2819,24 +2960,118 @@ function renderPresetThumbs(){
   });
 }
 function presetToParams(name){
-  const base={brightness:100,contrast:100,saturation:100,grayscale:0,sharpen:0,threshold:0};
-  if(name==='auto') return Object.assign({},base,{brightness:102,contrast:118,saturation:110,sharpen:25});
-  if(name==='bw') return Object.assign({},base,{brightness:106,contrast:170,grayscale:100,sharpen:50,threshold:130});
-  if(name==='gray') return Object.assign({},base,{brightness:102,contrast:115,grayscale:100,sharpen:20});
-  if(name==='magic') return Object.assign({},base,{brightness:108,contrast:135,saturation:135,sharpen:35});
+  const base={brightness:100,contrast:100,saturation:100,grayscale:0,sharpen:0,threshold:0,shadow:0};
+  if(name==='auto') return Object.assign({},base,{brightness:102,contrast:116,saturation:108,sharpen:24,shadow:45});
+  if(name==='bw') return Object.assign({},base,{brightness:102,contrast:140,grayscale:100,sharpen:32,threshold:132,shadow:85});
+  if(name==='gray') return Object.assign({},base,{brightness:102,contrast:118,grayscale:100,sharpen:22,shadow:70});
+  if(name==='magic') return Object.assign({},base,{brightness:104,contrast:126,saturation:125,sharpen:30,shadow:85});
   return base;
 }
+
+function estimateIlluminationMap(d,w,h){
+  const sc=Math.min(1,160/Math.max(w,h));
+  const dw=Math.max(16,Math.round(w*sc)), dh=Math.max(16,Math.round(h*sc));
+  const total=dw*dh;
+  const lum=new Uint8Array(total);
+  const hist=new Int32Array(256);
+  const brightR=[], brightG=[], brightB=[];
+  for(let y=0;y<dh;y++){
+    const sy=Math.min(h-1,Math.floor(y/sc));
+    for(let x=0;x<dw;x++){
+      const sx=Math.min(w-1,Math.floor(x/sc));
+      const p=(sy*w+sx)*4;
+      const r=d[p], g=d[p+1], b=d[p+2];
+      const l=(r*77+g*150+b*29)>>8;
+      lum[y*dw+x]=l;
+      hist[l]++;
+    }
+  }
+  let acc=0, paperL=220;
+  const pTarget=Math.floor(total*0.88);
+  for(let v=0;v<256;v++){acc+=hist[v];if(acc>=pTarget){paperL=v;break;}}
+  paperL=Math.max(115,paperL);
+
+  for(let y=0;y<dh;y++){
+    const sy=Math.min(h-1,Math.floor(y/sc));
+    for(let x=0;x<dw;x++){
+      const sx=Math.min(w-1,Math.floor(x/sc));
+      const p=(sy*w+sx)*4;
+      const r=d[p], g=d[p+1], b=d[p+2];
+      const l=(r*77+g*150+b*29)>>8;
+      if(l>=paperL*0.88&&(Math.max(r,g,b)-Math.min(r,g,b))<45){
+        brightR.push(r); brightG.push(g); brightB.push(b);
+      }
+    }
+  }
+  let wbR=1, wbG=1, wbB=1;
+  if(brightR.length>=16){
+    brightR.sort((a,b)=>a-b); brightG.sort((a,b)=>a-b); brightB.sort((a,b)=>a-b);
+    const m=brightR.length>>1;
+    const avg=(brightR[m]+brightG[m]+brightB[m])/3;
+    if(avg>70){
+      wbR=Math.max(0.86,Math.min(1.30,avg/Math.max(40,brightR[m])));
+      wbG=Math.max(0.86,Math.min(1.30,avg/Math.max(40,brightG[m])));
+      wbB=Math.max(0.86,Math.min(1.30,avg/Math.max(40,brightB[m])));
+    }
+  }
+
+  const rad=Math.max(4,Math.round(Math.min(dw,dh)*0.052));
+  let bg=morphCloseGraySeparable(lum,dw,dh,rad);
+  for(let pass=0;pass<2;pass++){
+    const sm=new Uint8Array(total);
+    for(let y=0;y<dh;y++){
+      const y0=y>0?y-1:0, y2=y<dh-1?y+1:dh-1;
+      for(let x=0;x<dw;x++){
+        const x0=x>0?x-1:0, x2=x<dw-1?x+1:dw-1;
+        sm[y*dw+x]=((bg[y0*dw+x0]+bg[y0*dw+x]+bg[y0*dw+x2]+bg[y*dw+x0]+bg[y*dw+x]+bg[y*dw+x2]+bg[y2*dw+x0]+bg[y2*dw+x]+bg[y2*dw+x2])/9)|0;
+      }
+    }
+    bg=sm;
+  }
+  return {bg,dw,dh,paperL,wbR,wbG,wbB};
+}
+
 function applyFilterParams(id,params,preset){
-  const d=id.data;
+  const d=id.data, w=id.width, h=id.height;
   const b=params.brightness/100, c=params.contrast/100, s=params.saturation/100, g=params.grayscale/100;
+  const shadowAmt=Math.max(0,Math.min(100,params.shadow||0))/100;
+
+  // 1. Penghapusan bayangan lokal & normalisasi pencahayaan kertas
+  if(shadowAmt>0.01&&w>=16&&h>=16){
+    const map=estimateIlluminationMap(d,w,h);
+    const {bg,dw,dh,paperL,wbR,wbG,wbB}=map;
+    const targetWhite=Math.max(242,paperL);
+    const minRef=Math.max(45,paperL*0.34);
+    const sxRatio=(dw-1)/Math.max(1,w-1);
+    const syRatio=(dh-1)/Math.max(1,h-1);
+    const wbStr=shadowAmt*(preset==='magic'?0.85:0.45);
+    const rMul=1+(wbR-1)*wbStr, gMul=1+(wbG-1)*wbStr, bMul=1+(wbB-1)*wbStr;
+
+    for(let y=0;y<h;y++){
+      const fy=y*syRatio, y0=fy|0, y1=y0<dh-1?y0+1:dh-1, wy=fy-y0;
+      const rOff0=y0*dw, rOff1=y1*dw, pRow=y*w;
+      for(let x=0;x<w;x++){
+        const fx=x*sxRatio, x0=fx|0, x1=x0<dw-1?x0+1:dw-1, wx=fx-x0;
+        const bgL=(bg[rOff0+x0]*(1-wx)+bg[rOff0+x1]*wx)*(1-wy)+(bg[rOff1+x0]*(1-wx)+bg[rOff1+x1]*wx)*wy;
+        const rawGain=targetWhite/Math.max(minRef,bgL);
+        const gain=Math.min(2.45,1+shadowAmt*(rawGain-1));
+        const p=(pRow+x)*4;
+        d[p]=Math.min(255,d[p]*gain*rMul);
+        d[p+1]=Math.min(255,d[p+1]*gain*gMul);
+        d[p+2]=Math.min(255,d[p+2]*gain*bMul);
+      }
+    }
+  }
+
+  // 2. Peregangan kontras lembut pada preset Auto
   if(preset==='auto'){
     const hist=new Array(256).fill(0); let total=0;
     for(let i=0;i<d.length;i+=4){const l=(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])|0;hist[l]++;total++;}
     let lo=0,hi=255,acc=0;
     for(let i=0;i<256;i++){acc+=hist[i];if(acc>=total*0.01){lo=i;break;}}
     acc=0;
-    for(let i=255;i>=0;i--){acc+=hist[i];if(acc>=total*0.01){hi=i;break;}}
-    if(hi>lo){
+    for(let i=255;i>=0;i--){acc+=hist[i];if(acc>=total*0.015){hi=i;break;}}
+    if(hi>lo+10){
       const sc=255/(hi-lo);
       for(let i=0;i<d.length;i+=4){
         d[i]=Math.max(0,Math.min(255,(d[i]-lo)*sc));
@@ -2845,22 +3080,51 @@ function applyFilterParams(id,params,preset){
       }
     }
   }
-  for(let i=0;i<d.length;i+=4){
-    let r=d[i]*b, gr=d[i+1]*b, bl=d[i+2]*b;
-    r=(r-128)*c+128; gr=(gr-128)*c+128; bl=(bl-128)*c+128;
-    if(s!==1){const gr2=0.299*r+0.587*gr+0.114*bl; r=gr2+(r-gr2)*s; gr=gr2+(gr-gr2)*s; bl=gr2+(bl-gr2)*s;}
-    if(g>0){const gr2=0.299*r+0.587*gr+0.114*bl; r=r*(1-g)+gr2*g; gr=gr*(1-g)+gr2*g; bl=bl*(1-g)+gr2*g;}
-    d[i]=r; d[i+1]=gr; d[i+2]=bl;
-  }
-  if(params.threshold>0){
+
+  // 3. Mode B&W Adaptif Lokal (Sauvola/Bradley-style) atau Penyesuaian Warna
+  if(preset==='bw'||params.threshold>0){
+    const n=w*h, lum=new Uint8Array(n);
+    for(let i=0,p=0;i<n;i++,p+=4){
+      let l=(0.299*d[p]+0.587*d[p+1]+0.114*d[p+2])*b;
+      lum[i]=l<0?0:(l>255?255:l|0);
+    }
+    const sat=buildIntegral(lum,w,h);
+    const rad=Math.max(10,Math.round(Math.min(w,h)*0.032));
+    const baseThr=params.threshold||132;
+    const sens=Math.max(2,7+(150-baseThr)*0.14+(params.brightness-100)*0.15);
+    const band=Math.max(3,Math.round(14-(params.contrast-100)*0.07));
+    for(let y=0;y<h;y++){
+      const y0=y-rad, y1=y+rad+1, rOff=y*w;
+      for(let x=0;x<w;x++){
+        const idx=rOff+x;
+        const mean=queryIntegralMean(sat,w,h,x-rad,y0,x+rad+1,y1);
+        const cutoff=Math.max(mean-sens,78);
+        const vL=lum[idx];
+        let outV;
+        if(vL<=cutoff-band) outV=0;
+        else if(vL>=cutoff+band) outV=255;
+        else outV=Math.round(((vL-(cutoff-band))/(2*band))*255);
+        const p=idx*4;
+        d[p]=d[p+1]=d[p+2]=outV;
+      }
+    }
+  }else{
     for(let i=0;i<d.length;i+=4){
-      const gr=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
-      const v=gr>params.threshold?255:0;
-      d[i]=d[i+1]=d[i+2]=v;
+      let r=d[i]*b, gr=d[i+1]*b, bl=d[i+2]*b;
+      r=(r-128)*c+128; gr=(gr-128)*c+128; bl=(bl-128)*c+128;
+      if(s!==1){const gr2=0.299*r+0.587*gr+0.114*bl; r=gr2+(r-gr2)*s; gr=gr2+(gr-gr2)*s; bl=gr2+(bl-gr2)*s;}
+      if(g>0){const gr2=0.299*r+0.587*gr+0.114*bl; r=r*(1-g)+gr2*g; gr=gr*(1-g)+gr2*g; bl=bl*(1-g)+gr2*g;}
+      if(preset==='magic'){
+        if(r>236&&gr>236&&bl>236){r=gr=bl=255;}
+      }
+      d[i]=r<0?0:(r>255?255:r);
+      d[i+1]=gr<0?0:(gr>255?255:gr);
+      d[i+2]=bl<0?0:(bl>255?255:bl);
     }
   }
-  if(params.sharpen>0){
-    const w=id.width, h=id.height;
+
+  // 4. Penajaman tepi huruf (Unsharp Mask)
+  if(params.sharpen>0&&preset!=='bw'){
     const src=new Uint8ClampedArray(d);
     const k=params.sharpen/100;
     const center=1+4*k, side=-k;
@@ -2872,6 +3136,7 @@ function applyFilterParams(id,params,preset){
     }
   }
 }
+
 async function applyFilter(){
   const page=state.pages[state.current]; if(!page||!page.croppedCanvas) return;
   showLoading('Menerapkan filter…',''); await tick();
@@ -2888,6 +3153,41 @@ async function applyFilter(){
   scheduleSaveDraft();
   const next=state.pages.findIndex((p,i)=>i>state.current&&!p.croppedCanvas&&!p.isPdf);
   if(next>=0) startCropFor(next); else goPages();
+}
+
+async function applyFilterToAll(){
+  if(!state.pages.length) return;
+  showLoading('Menerapkan ke semua halaman…','Menghapus bayangan & merapikan'); await tick();
+  try{
+    const p=Object.assign({},filterState.params);
+    const pr=filterState.preset;
+    for(let i=0;i<state.pages.length;i++){
+      const pg=state.pages[i];
+      if(pg.isPdf) continue;
+      $('#loading-sub').textContent='Halaman '+(i+1)+' / '+state.pages.length;
+      await tick();
+      if(!pg.croppedCanvas){
+        const det=detectCardOrDoc(pg.sourceCanvas,{preferCard:!!pg.preferCard,hintQuad:pg.camQuadHint||null});
+        const q=(det&&det.quad)?det.quad:(pg.camQuadHint||[{x:0,y:0},{x:pg.sourceCanvas.width,y:0},{x:pg.sourceCanvas.width,y:pg.sourceCanvas.height},{x:0,y:pg.sourceCanvas.height}]);
+        const {outW,outH}=computeCropOutputSize(q,pg.sourceCanvas,pg.preferCard?'ktp':'auto');
+        pg.cropQuad=q.map(pt=>({x:pt.x,y:pt.y}));
+        pg.croppedCanvas=warpPerspective(pg.sourceCanvas,q,outW,outH);
+      }
+      const src=pg.croppedCanvas;
+      const c=document.createElement('canvas'); c.width=src.width; c.height=src.height;
+      const ctx=c.getContext('2d'); ctx.drawImage(src,0,0);
+      const id=ctx.getImageData(0,0,c.width,c.height);
+      applyFilterParams(id,p,pr);
+      ctx.putImageData(id,0,0);
+      pg.filteredCanvas=c;
+      pg.filterParams=Object.assign({},p,{preset:pr});
+      pg.thumbUrl='';
+    }
+    hideLoading();
+    scheduleSaveDraft();
+    goPages();
+    toast('Filter diterapkan ke semua halaman','success');
+  }catch(err){hideLoading();console.error(err);toast('Gagal menerapkan filter','error');}
 }
 
 /* ---------- pages ---------- */
@@ -2964,7 +3264,7 @@ function renderPages(){
     });
     grid.appendChild(card);
   });
-updatePagesChip();
+  updatePagesChip();
   updateExportRangeUI();
 }
 function handlePageAction(idx,act){
@@ -2984,7 +3284,7 @@ function handlePageAction(idx,act){
   }else if(act==='rotate-ccw'||act==='rotate-cw'){
     page.rotation=((page.rotation+(act==='rotate-cw'?90:-90))%360+360)%360;
     page.thumbUrl=''; renderPages();
-	scheduleSaveDraft();
+    scheduleSaveDraft();
   }else if(act==='view'){openLightbox(idx);}
   else if(act==='edit'){openEditor(idx);}
   else if(act==='crop'){startCropFor(idx);}
@@ -3015,7 +3315,7 @@ const ed={
   drawing:false, stroke:null,
   baseScale:1, zoom:1, panX:0, panY:0,
   panMode:false,
-pointers:new Map(), pinch:null, dragPan:null,
+  pointers:new Map(), pinch:null, dragPan:null,
   lastTapTime:0, lastTapX:0, lastTapY:0, selectedSigIdx:-1, sigDrag:null, redoStack:[]
 };
 let edSetup=false;
@@ -3075,7 +3375,7 @@ function updateHighlightOptionsUI(){
   if(out) out.textContent=ed.hlBrightness+'%';
   if(prev) prev.style.background=highlightColor(ed.color,ed.hlBrightness);
   const rr=$('#editor-redact-opts');
-if(rr) rr.classList.toggle('hidden',ed.tool!=='redact');
+  if(rr) rr.classList.toggle('hidden',ed.tool!=='redact');
 }
 function updateEditorPageBar(){
   const n=state.pages.length, i=ed.pageIdx;
@@ -3102,7 +3402,7 @@ function saveCurrentEditorPage(){
 }
 
 function openEditor(idx,preserveTool){
-  ed.selectedSigIdx=-1; ed.sigDrag=null;
+  ed.selectedSigIdx=-1; ed.sigDrag=null; ed.redoStack=[];
   const page=state.pages[idx]; if(!page) return;
   state.current=idx;
   ed.pageIdx=idx;
@@ -3111,7 +3411,7 @@ function openEditor(idx,preserveTool){
   ed.textLayer=page.isPdf?page.pdfTextLayer:null;
   if(!preserveTool){
     ed.tool='pen'; ed.color='#e11d48'; ed.size=4; ed.hlBrightness=45; ed.panMode=false;
-}
+  }
   ed.drawing=false; ed.stroke=null;
   ed.zoom=1; ed.panX=0; ed.panY=0;
   ed.pointers.clear(); ed.pinch=null; ed.dragPan=null;
@@ -3126,9 +3426,9 @@ function openEditor(idx,preserveTool){
   ed.canvas=$('#editor-canvas');
   ed.ctx=ed.canvas.getContext('2d');
 
-  $$('.edit-tool').forEach(b=>{const t=b.dataset.tool;if(t==='undo'||t==='clear')return;b.classList.toggle('is-active',t===ed.tool);});
+  $$('.edit-tool').forEach(b=>{const t=b.dataset.tool;if(t==='undo'||t==='redo'||t==='clear')return;b.classList.toggle('is-active',t===ed.tool);});
   $$('.color-swatch').forEach(s=>s.classList.toggle('is-active',s.dataset.color===ed.color));
-  $$('.size-btn').forEach(b=>b.classList.toggle('is-active',+b.dataset.size===ed.size));
+  $$('#editor-colors .size-btn[data-size]').forEach(b=>b.classList.toggle('is-active',+b.dataset.size===ed.size));
   updateHighlightOptionsUI();
   updateEditorPageBar();
 
@@ -3257,8 +3557,8 @@ function startTextEdit(index,el){
 function renderAnnotationList(ctx,list,ws){
   list.forEach(a=>{if(a.type==='textedit') drawAnnotation(ctx,a,ws);});
   list.forEach(a=>{if(a.type==='rect'||a.type==='highlight') drawAnnotation(ctx,a,ws);});
-list.forEach(a=>{if(a.type!=='textedit'&&a.type!=='rect'&&a.type!=='highlight'&&a.type!=='sig') drawAnnotation(ctx,a,ws);});
-list.forEach(a=>{if(a.type==='sig') drawAnnotation(ctx,a,ws);});
+  list.forEach(a=>{if(a.type!=='textedit'&&a.type!=='rect'&&a.type!=='highlight'&&a.type!=='sig') drawAnnotation(ctx,a,ws);});
+  list.forEach(a=>{if(a.type==='sig') drawAnnotation(ctx,a,ws);});
 }
 function getTextAnnBox(ctx,a,ws){
   const fs=Math.round(a.size*6*ws);
@@ -3338,15 +3638,15 @@ function drawAnnotation(ctx,a,ws){
     ctx.fillStyle='#fff';
     ctx.fillRect(boxX,boxY,boxW,boxH);
     ctx.fillStyle='#111827';
- ctx.textBaseline='alphabetic';
- ctx.fillText(a.text,a.x,baseY);
- ctx.restore();
-}else if(a.type==='sig'){
- const im=getSigImage(a.src);
- if(im&&im.complete&&im.naturalWidth){
-   ctx.save();ctx.drawImage(im,a.x,a.y,a.w,a.h);ctx.restore();
- }
-}
+    ctx.textBaseline='alphabetic';
+    ctx.fillText(a.text,a.x,baseY);
+    ctx.restore();
+  }else if(a.type==='sig'){
+    const im=getSigImage(a.src);
+    if(im&&im.complete&&im.naturalWidth){
+      ctx.save();ctx.drawImage(im,a.x,a.y,a.w,a.h);ctx.restore();
+    }
+  }
 }
 function findTextItemAt(x,y,items){
   if(!items) return null;
@@ -3427,9 +3727,8 @@ function onStageDown(e){
   }
 
   const p=srcCoords(e.clientX,e.clientY);
-
-const ws=Math.max(0.5,ed.baseCanvas.width/800), hr=Math.max(14,18*ws);
- const selObj=ed.selectedSigIdx>=0?ed.annotations[ed.selectedSigIdx]:null;
+  const ws=Math.max(0.5,ed.baseCanvas.width/800), hr=Math.max(14,18*ws);
+  const selObj=ed.selectedSigIdx>=0?ed.annotations[ed.selectedSigIdx]:null;
   if(selObj&&(selObj.type==='sig'||selObj.type==='text'||selObj.type==='rect')){
     const s=(selObj.type==='sig'||selObj.type==='rect')?selObj:getTextAnnBox(ed.ctx,selObj,ws);
     if(Math.hypot(p.x-(s.x+s.w),p.y-s.y)<=hr){
@@ -3473,10 +3772,10 @@ const ws=Math.max(0.5,ed.baseCanvas.width/800), hr=Math.max(14,18*ws);
   if(ed.tool==='sign'){openSignModal(p);return;}
   if(ed.tool==='stamp'){openStampModal(p);return;}
   if(ed.tool==='redact'){
-  ed.hlBox={x0:p.x,y0:p.y,x1:p.x,y1:p.y};
-  showHlCursorBox(p.x,p.y,8,8,'Tarik untuk menutup area');
-  return;
-}
+    ed.hlBox={x0:p.x,y0:p.y,x1:p.x,y1:p.y};
+    showHlCursorBox(p.x,p.y,8,8,'Tarik untuk menutup area');
+    return;
+  }
   if(ed.tool==='highlight'&&ed.hlMode!=='auto'){
     ed.hlBox={x0:p.x,y0:p.y,x1:p.x,y1:p.y};
     const thick=getHlDefaultThick();
@@ -3496,20 +3795,20 @@ const ws=Math.max(0.5,ed.baseCanvas.width/800), hr=Math.max(14,18*ws);
     return;
   }
   if(ed.tool==='highlight'&&ed.hlMode==='auto'&&ed.textLayer&&ed.textLayer.length){
-  const hit=findTextItemAt(p.x,p.y,ed.textLayer);
-  if(hit){
-    const line=getLineItems(hit,ed.textLayer);
-    const segs=buildLineHighlightRects(line,getHighlightPadMult());
-    if(segs.length){
-      pushEdState();
-      const col=highlightColor(ed.color,ed.hlBrightness);
-      segs.forEach(s=>ed.annotations.push({type:'rect',x:s.x,y:s.y,w:s.w,h:s.h,color:col,blend:'multiply'}));
-      redrawEditor();
-      toast('Baris teks distabilo','success');
-      return;
+    const hit=findTextItemAt(p.x,p.y,ed.textLayer);
+    if(hit){
+      const line=getLineItems(hit,ed.textLayer);
+      const segs=buildLineHighlightRects(line,getHighlightPadMult());
+      if(segs.length){
+        pushEdState();
+        const col=highlightColor(ed.color,ed.hlBrightness);
+        segs.forEach(s=>ed.annotations.push({type:'rect',x:s.x,y:s.y,w:s.w,h:s.h,color:col,blend:'multiply'}));
+        redrawEditor();
+        toast('Baris teks distabilo','success');
+        return;
+      }
     }
   }
-}
   ed.drawing=true;
   ed.stroke={
     type:ed.tool==='highlight'?'highlight':'pen',
@@ -3547,14 +3846,14 @@ function onStageMove(e){
     applyEdTransform();
     return;
   }
-if(ed.sigDrag){
+  if(ed.sigDrag){
     const p=srcCoords(e.clientX,e.clientY);
     const a=ed.annotations[ed.sigDrag.idx], o=ed.sigDrag.orig;
     if(a){
       if(ed.sigDrag.mode==='move'){a.x=o.x+(p.x-ed.sigDrag.sx);a.y=o.y+(p.y-ed.sigDrag.sy);}
       else if(a.type==='sig'){const nw=Math.max(32,o.w+(p.x-ed.sigDrag.sx));a.w=nw;a.h=nw*(o.h/Math.max(1,o.w));}
       else if(a.type==='text'){a.size=Math.max(1,Math.min(18,+(o.size+(p.x-ed.sigDrag.sx)/16).toFixed(2)));}
-	  else if(a.type==='rect'){
+      else if(a.type==='rect'){
         if(ed.sigDrag.mode==='resize'||ed.sigDrag.mode==='resize-r') a.w=Math.max(12,o.w+(p.x-ed.sigDrag.sx));
         if(ed.sigDrag.mode==='resize'||ed.sigDrag.mode==='resize-b') a.h=Math.max(12,o.h+(p.y-ed.sigDrag.sy));
       }
@@ -3562,23 +3861,23 @@ if(ed.sigDrag){
     }
     return;
   }
-if(ed.hlBox){
-  const p=srcCoords(e.clientX,e.clientY);
-  ed.hlBox.x1=p.x; ed.hlBox.y1=p.y;
-  if(ed.tool==='redact'){
-    const bx=Math.min(ed.hlBox.x0,p.x), by=Math.min(ed.hlBox.y0,p.y);
-    const bw=Math.max(4,Math.abs(p.x-ed.hlBox.x0)), bh=Math.max(4,Math.abs(p.y-ed.hlBox.y0));
-    ed.stroke={type:'rect',x:bx,y:by,w:bw,h:bh,color:ed.redactColor||'#0f172a'};
+  if(ed.hlBox){
+    const p=srcCoords(e.clientX,e.clientY);
+    ed.hlBox.x1=p.x; ed.hlBox.y1=p.y;
+    if(ed.tool==='redact'){
+      const bx=Math.min(ed.hlBox.x0,p.x), by=Math.min(ed.hlBox.y0,p.y);
+      const bw=Math.max(4,Math.abs(p.x-ed.hlBox.x0)), bh=Math.max(4,Math.abs(p.y-ed.hlBox.y0));
+      ed.stroke={type:'rect',x:bx,y:by,w:bw,h:bh,color:ed.redactColor||'#0f172a'};
+      redrawEditor();
+      return;
+    }
+    const thick=getHlDefaultThick();
+    const box=computeDynamicHlBox(ed.hlBox.x0,ed.hlBox.y0,p.x,p.y,ed.hlMode,thick);
+    ed.stroke={type:'rect',x:box.x,y:box.y,w:Math.max(4,box.w),h:Math.max(4,box.h),color:highlightColor(ed.color,ed.hlBrightness),blend:'multiply'};
+    showHlCursorBox(box.x,box.y,box.w,box.h,Math.round(box.w)+' × '+Math.round(box.h)+' px');
     redrawEditor();
     return;
   }
-  const thick=getHlDefaultThick();
-  const box=computeDynamicHlBox(ed.hlBox.x0,ed.hlBox.y0,p.x,p.y,ed.hlMode,thick);
-  ed.stroke={type:'rect',x:box.x,y:box.y,w:Math.max(4,box.w),h:Math.max(4,box.h),color:highlightColor(ed.color,ed.hlBrightness),blend:'multiply'};
-  showHlCursorBox(box.x,box.y,box.w,box.h,Math.round(box.w)+' × '+Math.round(box.h)+' px');
-  redrawEditor();
-  return;
-}
   if(ed.drawing&&ed.stroke){
     const p=srcCoords(e.clientX,e.clientY);
     ed.stroke.points.push(p);
@@ -3596,9 +3895,9 @@ function onStageUp(e){
   ed.pointers.delete(e.pointerId);
   if(ed.pointers.size<2) ed.pinch=null;
   if(ed.pointers.size===0) ed.dragPan=null;
-if(ed.sigDrag){clearHighlightGuide();}
+  if(ed.sigDrag){clearHighlightGuide();}
   ed.sigDrag=null;
-if(ed.hlBox){
+  if(ed.hlBox){
     if(ed.tool==='redact'){
       const bx=Math.min(ed.hlBox.x0,ed.hlBox.x1), by=Math.min(ed.hlBox.y0,ed.hlBox.y1);
       const bw=Math.abs(ed.hlBox.x1-ed.hlBox.x0), bh=Math.abs(ed.hlBox.y1-ed.hlBox.y0);
@@ -3628,15 +3927,15 @@ if(ed.hlBox){
     redrawEditor();
     return;
   }
- if(ed.drawing&&ed.stroke){
-  if(ed.stroke.points.length===1&&ed.stroke.type==='highlight'){
-    const pt=ed.stroke.points[0];
-    ed.stroke.points.push({x:pt.x+1,y:pt.y});
+  if(ed.drawing&&ed.stroke){
+    if(ed.stroke.points.length===1&&ed.stroke.type==='highlight'){
+      const pt=ed.stroke.points[0];
+      ed.stroke.points.push({x:pt.x+1,y:pt.y});
+    }
+    if(ed.stroke.points.length>1){pushEdState();ed.annotations.push(ed.stroke);}
+    ed.stroke=null; ed.drawing=false;
+    redrawEditor();
   }
-  if(ed.stroke.points.length>1){pushEdState();ed.annotations.push(ed.stroke);}
-  ed.stroke=null; ed.drawing=false;
-  redrawEditor();
-}
   if(e.pointerType==='touch'&&!ed.panMode){
     const now=Date.now();
     if(now-ed.lastTapTime<300&&Math.hypot(e.clientX-ed.lastTapX,e.clientY-ed.lastTapY)<30){
@@ -3742,33 +4041,33 @@ function setupEditor(){
       toast('Halaman dihapus');
     }
   });
-$('#ed-page-dup').addEventListener('click',()=>{
-  saveCurrentEditorPage();
-  const ni=duplicatePageAt(ed.pageIdx);
-  if(ni>=0){renderPages();openEditor(ni,true);toast('Halaman diduplikat','success');}
-});
-$('#ed-page-blank').addEventListener('click',()=>{
-  saveCurrentEditorPage();
-  const ni=addBlankPageAt(ed.pageIdx+1);
-  renderPages();openEditor(ni,true);toast('Halaman kosong ditambahkan','success');
-});
-$$('[data-redactcol]').forEach(btn=>btn.addEventListener('click',()=>{
-  ed.redactColor=btn.dataset.redactcol;
-  $$('[data-redactcol]').forEach(b=>b.classList.toggle('is-active',b===btn));
-  if(ed.selectedSigIdx>=0&&ed.annotations[ed.selectedSigIdx]&&ed.annotations[ed.selectedSigIdx].type==='rect'){
-    ed.annotations[ed.selectedSigIdx].color=ed.redactColor;
-    redrawEditor();
-  }
-}));
+  $('#ed-page-dup').addEventListener('click',()=>{
+    saveCurrentEditorPage();
+    const ni=duplicatePageAt(ed.pageIdx);
+    if(ni>=0){renderPages();openEditor(ni,true);toast('Halaman diduplikat','success');}
+  });
+  $('#ed-page-blank').addEventListener('click',()=>{
+    saveCurrentEditorPage();
+    const ni=addBlankPageAt(ed.pageIdx+1);
+    renderPages();openEditor(ni,true);toast('Halaman kosong ditambahkan','success');
+  });
+  $$('[data-redactcol]').forEach(btn=>btn.addEventListener('click',()=>{
+    ed.redactColor=btn.dataset.redactcol;
+    $$('[data-redactcol]').forEach(b=>b.classList.toggle('is-active',b===btn));
+    if(ed.selectedSigIdx>=0&&ed.annotations[ed.selectedSigIdx]&&ed.annotations[ed.selectedSigIdx].type==='rect'){
+      ed.annotations[ed.selectedSigIdx].color=ed.redactColor;
+      redrawEditor();
+    }
+  }));
   $$('.edit-tool').forEach(btn=>{
     btn.addEventListener('click',()=>{
       const t=btn.dataset.tool;
-if(t==='undo'){if(ed.annotations.length){ed.redoStack.push(ed.annotations.pop());ed.selectedSigIdx=-1;renderPdfTextLayer();redrawEditor();}return;}
-if(t==='redo'){if(ed.redoStack.length){ed.annotations.push(ed.redoStack.pop());ed.selectedSigIdx=-1;renderPdfTextLayer();redrawEditor();}return;}
-if(t==='clear'){if(ed.annotations.length){ed.redoStack.push(...ed.annotations.slice().reverse());}ed.selectedSigIdx=-1;ed.annotations=[];renderPdfTextLayer();redrawEditor();return;}
-ed.tool=t;
-if(t==='sign') openSignModal();
-if(t==='stamp') openStampModal();
+      if(t==='undo'){if(ed.annotations.length){ed.redoStack.push(ed.annotations.pop());ed.selectedSigIdx=-1;renderPdfTextLayer();redrawEditor();}return;}
+      if(t==='redo'){if(ed.redoStack.length){ed.annotations.push(ed.redoStack.pop());ed.selectedSigIdx=-1;renderPdfTextLayer();redrawEditor();}return;}
+      if(t==='clear'){if(ed.annotations.length){ed.redoStack.push(...ed.annotations.slice().reverse());}ed.selectedSigIdx=-1;ed.annotations=[];renderPdfTextLayer();redrawEditor();return;}
+      ed.tool=t;
+      if(t==='sign') openSignModal();
+      if(t==='stamp') openStampModal();
       ed.panMode=false;
       $$('.edit-tool').forEach(b=>{
         if(b.dataset.tool==='undo'||b.dataset.tool==='redo'||b.dataset.tool==='clear') return;
@@ -3780,7 +4079,7 @@ if(t==='stamp') openStampModal();
       clearHighlightGuide();
     });
   });
-$$('.color-swatch').forEach(sw=>{
+  $$('.color-swatch').forEach(sw=>{
     sw.addEventListener('click',()=>{
       ed.color=sw.dataset.color;
       $$('.color-swatch').forEach(s=>s.classList.toggle('is-active',s===sw));
@@ -3791,13 +4090,13 @@ $$('.color-swatch').forEach(sw=>{
       updateHighlightOptionsUI();
     });
   });
-  $$('.size-btn').forEach(btn=>{
+  $$('#editor-colors .size-btn[data-size]').forEach(btn=>{
     btn.addEventListener('click',()=>{
       ed.size=+btn.dataset.size;
-      $$('.size-btn').forEach(b=>b.classList.toggle('is-active',b===btn));
+      $$('#editor-colors .size-btn[data-size]').forEach(b=>b.classList.toggle('is-active',b===btn));
     });
   });
- $$('[data-hlmode]').forEach(btn=>btn.addEventListener('click',()=>{
+  $$('[data-hlmode]').forEach(btn=>btn.addEventListener('click',()=>{
     ed.hlMode=btn.dataset.hlmode;
     ed.selectedSigIdx=-1;
     updateHighlightOptionsUI();
@@ -3853,7 +4152,7 @@ const studio={
   workCanvas:null, origData:null, undoStack:[],
   origFileBytes:0, previewBg:'checker', tab:'bg',
   bgTool:'wand', tol:34, feather:1, brushSize:24, drawing:false, lastPt:null,
-replaceBg:'transparent', replaceColor:'#dc2626', replaceImg:null, replaceBgBlur:0, faceGuide:false,
+  replaceBg:'transparent', replaceColor:'#dc2626', replaceImg:null, replaceBgBlur:0, faceGuide:false,
   printPaper:'a4', printOrient:'portrait', printSize:'3x4', printCount:0,
   printGap:3, printCutLines:true, printAlign:'top', printPhotos:[], printZoom:100,
   compFormat:'image/webp', compTarget:'optimal', compKb:150, compBlob:null,
@@ -3889,7 +4188,7 @@ function loadCanvasIntoStudio(srcCanvas,origBytes){
   studio.workCanvas=wc;
   studio.origData=wc.getContext('2d').getImageData(0,0,w,h);
   studio.undoStack=[];
-studio.origFileBytes=origBytes||0;
+  studio.origFileBytes=origBytes||0;
   studio.compBlob=null;
   studio.replaceBg='transparent';
   studio.replaceImg=null;
@@ -3900,7 +4199,7 @@ studio.origFileBytes=origBytes||0;
   if(bro) bro.textContent='0 px';
   if(brw) brw.classList.add('hidden');
   $$('[data-rbg]').forEach(x=>x.classList.toggle('is-active',x.dataset.rbg==='transparent'));
-if(typeof renderPrintThumbsUI==='function') renderPrintThumbsUI();
+  if(typeof renderPrintThumbsUI==='function') renderPrintThumbsUI();
 
   $('#studio-empty').classList.add('hidden');
   $('#studio-canvas').classList.remove('hidden');
@@ -3941,11 +4240,11 @@ function getStudioFinalCanvas(){
     const dw=bg.width*sc, dh=bg.height*sc;
     ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
     const b=studio.replaceBgBlur||0;
-ctx.save();
-if(b>0&&'filter' in ctx){ctx.filter='blur('+b+'px)';}
-const pad=b*2;
-ctx.drawImage(bg,(w-dw)/2-pad,(h-dh)/2-pad,dw+pad*2,dh+pad*2);
-ctx.restore();
+    ctx.save();
+    if(b>0&&'filter' in ctx){ctx.filter='blur('+b+'px)';}
+    const pad=b*2;
+    ctx.drawImage(bg,(w-dw)/2-pad,(h-dh)/2-pad,dw+pad*2,dh+pad*2);
+    ctx.restore();
   }
   ctx.drawImage(studio.workCanvas,0,0);
   return out;
@@ -3963,7 +4262,7 @@ function renderStudioPreview(){
     c.width=sheet.width; c.height=sheet.height;
     ctx.clearRect(0,0,c.width,c.height);
     ctx.drawImage(sheet,0,0);
-}else{
+  }else{
     const finalC=getStudioFinalCanvas();
     c.width=finalC.width; c.height=finalC.height;
     ctx.clearRect(0,0,c.width,c.height);
@@ -4070,18 +4369,14 @@ function featherAlphaEdges(d,w,h,radius){
   }
   for(let i=0;i<n;i++) d[i*4+3]=dstA[i];
 }
-async function autoRemoveBackground(){
-  if(!studio.workCanvas){toast('Pilih foto terlebih dahulu','warning');return;}
-  showLoading('Menghapus background…','Deteksi tepi otomatis'); await tick();
-  pushStudioUndo();
-  const wc=studio.workCanvas, w=wc.width, h=wc.height;
+function removeBorderBgOnCanvas(wc,tol,feather){
+  const w=wc.width, h=wc.height;
   const ctx=wc.getContext('2d');
   const img=ctx.getImageData(0,0,w,h);
   const d=img.data;
   const bgColors=sampleBorderColors(d,w,h);
-  if(!bgColors.length){hideLoading();toast('Gambar sudah transparan');return;}
+  if(!bgColors.length) return false;
 
-  const tol=studio.tol;
   const softEnd=tol*1.32;
   const hardEnd=tol*0.72;
   const n=w*h;
@@ -4150,9 +4445,18 @@ async function autoRemoveBackground(){
       }
     }
   }
-  featherAlphaEdges(d,w,h,studio.feather);
+  featherAlphaEdges(d,w,h,feather);
   ctx.putImageData(img,0,0);
+  return true;
+}
+
+async function autoRemoveBackground(){
+  if(!studio.workCanvas){toast('Pilih foto terlebih dahulu','warning');return;}
+  showLoading('Menghapus background…','Deteksi tepi otomatis'); await tick();
+  pushStudioUndo();
+  const ok=removeBorderBgOnCanvas(studio.workCanvas,studio.tol,studio.feather);
   hideLoading();
+  if(!ok){toast('Gambar sudah transparan');return;}
   renderStudioPreview();
   toast('Background dihapus — pilih warna BG jika ingin mengganti','success');
 }
@@ -4244,7 +4548,7 @@ function studioCoords(clientX,clientY){
   };
 }
 
-/* --- Photo Print Sheet Template (Pas Foto & Multi-Ukuran) --- */
+/* --- Photo Print Sheet Template --- */
 function packMixTiles(usableW,usableH,gap){
   const isLarge=(usableW*usableH)>=24000;
   const plan=isLarge
@@ -4278,7 +4582,7 @@ function computePrintLayout(){
   const ph=studio.printOrient==='landscape'?paper.w:paper.h;
   const gap=studio.printGap;
 
-if(studio.printSize==='mix'){
+  if(studio.printSize==='mix'){
     const margin=pw<120?2.5:Math.min(6,Math.max(3,pw*0.03));
     const uw=pw-margin*2, uh=ph-margin*2;
     let tiles=packMixTiles(uw,uh,gap).map(t=>({x:margin+t.x,y:margin+t.y,w:t.w,h:t.h,lbl:t.lbl}));
@@ -4310,7 +4614,6 @@ if(studio.printSize==='mix'){
   }
   const limit=studio.printCount>0?Math.min(studio.printCount,best.total):best.total;
   const gridW=best.cols*best.tw+(best.cols-1)*gap;
-  const gridH=best.rows*best.th+(best.rows-1)*gap;
   const startX=(pw-gridW)/2;
   const startY=margin;
   const tiles=[];
@@ -4341,34 +4644,34 @@ function renderPrintSheetCanvas(dpi){
   ctx.fillRect(0,0,cw,ch);
 
   const photos=(studio.printPhotos&&studio.printPhotos.length)?studio.printPhotos:[getStudioFinalCanvas()].filter(Boolean);
-if(!photos.length) return out;
-const group=Math.max(1,Math.ceil(lay.tiles.length/photos.length));
-const alignFactor=studio.printAlign==='top'?0.16:(studio.printAlign==='bottom'?0.84:0.5);
-const z=Math.max(1,(studio.printZoom||100)/100);
-ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+  if(!photos.length) return out;
+  const group=Math.max(1,Math.ceil(lay.tiles.length/photos.length));
+  const alignFactor=studio.printAlign==='top'?0.16:(studio.printAlign==='bottom'?0.84:0.5);
+  const z=Math.max(1,(studio.printZoom||100)/100);
+  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
 
-lay.tiles.forEach((t,idx)=>{
-  const src=photos[Math.min(photos.length-1,Math.floor(idx/group))];
-  const sw=src.width, sh=src.height;
-  const tx=t.x*pxPerMm, ty=t.y*pxPerMm, tw=t.w*pxPerMm, th=t.h*pxPerMm;
-  ctx.save(); ctx.beginPath(); ctx.rect(tx,ty,tw,th); ctx.clip();
-  const tileAspect=tw/th, srcAspect=sw/sh;
-  let sx=0, sy=0, sWidth=sw, sHeight=sh;
-  if(studio.printSize==='ktp'){
-    const sc=Math.min(tw/sw,th/sh);
-    const dw=sw*sc, dh=sh*sc;
-    ctx.drawImage(src,0,0,sw,sh,tx+(tw-dw)/2,ty+(th-dh)/2,dw,dh);
-  }else{
-    if(srcAspect>tileAspect){sWidth=(sh*tileAspect)/z;sHeight=sh/z;sx=(sw-sWidth)*0.5;sy=(sh-sHeight)*alignFactor;}
-    else{sWidth=sw/z;sHeight=(sw/tileAspect)/z;sx=(sw-sWidth)*0.5;sy=(sh-sHeight)*alignFactor;}
-    ctx.drawImage(src,sx,sy,sWidth,sHeight,tx,ty,tw,th);
-  }
-  ctx.restore();
-  if(studio.printCutLines){
-    ctx.save();ctx.strokeStyle='rgba(100,116,139,0.65)';ctx.lineWidth=Math.max(1,pxPerMm*0.25);
-    ctx.setLineDash([Math.max(3,pxPerMm*1.5),Math.max(2,pxPerMm*1.2)]);ctx.strokeRect(tx,ty,tw,th);ctx.restore();
-  }
-});
+  lay.tiles.forEach((t,idx)=>{
+    const src=photos[Math.min(photos.length-1,Math.floor(idx/group))];
+    const sw=src.width, sh=src.height;
+    const tx=t.x*pxPerMm, ty=t.y*pxPerMm, tw=t.w*pxPerMm, th=t.h*pxPerMm;
+    ctx.save(); ctx.beginPath(); ctx.rect(tx,ty,tw,th); ctx.clip();
+    const tileAspect=tw/th, srcAspect=sw/sh;
+    let sx=0, sy=0, sWidth=sw, sHeight=sh;
+    if(studio.printSize==='ktp'){
+      const sc=Math.min(tw/sw,th/sh);
+      const dw=sw*sc, dh=sh*sc;
+      ctx.drawImage(src,0,0,sw,sh,tx+(tw-dw)/2,ty+(th-dh)/2,dw,dh);
+    }else{
+      if(srcAspect>tileAspect){sWidth=(sh*tileAspect)/z;sHeight=sh/z;sx=(sw-sWidth)*0.5;sy=(sh-sHeight)*alignFactor;}
+      else{sWidth=sw/z;sHeight=(sw/tileAspect)/z;sx=(sw-sWidth)*0.5;sy=(sh-sHeight)*alignFactor;}
+      ctx.drawImage(src,sx,sy,sWidth,sHeight,tx,ty,tw,th);
+    }
+    ctx.restore();
+    if(studio.printCutLines){
+      ctx.save();ctx.strokeStyle='rgba(100,116,139,0.65)';ctx.lineWidth=Math.max(1,pxPerMm*0.25);
+      ctx.setLineDash([Math.max(3,pxPerMm*1.5),Math.max(2,pxPerMm*1.2)]);ctx.strokeRect(tx,ty,tw,th);ctx.restore();
+    }
+  });
   return out;
 }
 function updatePrintCountUI(){
@@ -4379,7 +4682,7 @@ function updatePrintCountUI(){
   if(valEl) valEl.textContent=studio.printCount===0?'Auto ('+lay.maxTiles+')':String(studio.printCount);
 }
 
-/* --- Smart Photo Compression (Without Losing Quality) --- */
+/* --- Smart Photo Compression --- */
 function canvasToBlobAsync(canvas,mime,quality){
   return new Promise(res=>canvas.toBlob(b=>res(b),mime,quality));
 }
@@ -4647,7 +4950,7 @@ function setupStudio(){
     page.rotation=0;
     page.annotations=[];
     page.thumbUrl='';
-   closeStudio();
+    closeStudio();
     renderPages();
     scheduleSaveDraft();
     toast('Hasil diterapkan ke halaman '+(studio.pageIdx+1),'success');
@@ -4689,7 +4992,7 @@ function setupStudio(){
     toast('Foto dikembalikan ke asli');
   });
 
-$$('[data-rbg]').forEach(b=>b.addEventListener('click',()=>{
+  $$('[data-rbg]').forEach(b=>b.addEventListener('click',()=>{
     studio.replaceBg=b.dataset.rbg;
     $$('[data-rbg]').forEach(x=>x.classList.toggle('is-active',x===b));
     $('#st-rbg-blur-row').classList.toggle('hidden',studio.replaceBg!=='image');
@@ -4850,7 +5153,7 @@ $$('[data-rbg]').forEach(b=>b.addEventListener('click',()=>{
     state.pages.push(pg);
     state.current=state.pages.length-1;
     updatePagesChip();
-	scheduleSaveDraft();
+    scheduleSaveDraft();
     hideLoading();
     closeStudio();
     goPages();
@@ -4906,7 +5209,7 @@ $$('[data-rbg]').forEach(b=>b.addEventListener('click',()=>{
   $('#st-icon-dl-ico').addEventListener('click',()=>exportIconAs('ico'));
   $('#st-icon-dl-png').addEventListener('click',()=>exportIconAs('png'));
   $('#st-icon-dl-svg').addEventListener('click',()=>exportIconAs('svg'));
-$('#st-icon-dl-webp').addEventListener('click',()=>exportIconAs('webp'));
+  $('#st-icon-dl-webp').addEventListener('click',()=>exportIconAs('webp'));
 
   /* Panduan Wajah, Blur BG, Multi-Foto Print */
   const toggleGuide=()=>{
@@ -5280,7 +5583,7 @@ function cleanDocCanvas(src,toGray){
       const r=d[i], g=d[i+1], b=d[i+2];
       const mx=r>g?(r>b?r:b):(g>b?g:b);
       const mn=r<g?(r<b?r:b):(g<b?g:b);
-      if(mx-mn>=20) continue; // Pertahankan stabilo/stempel berwarna agar tidak hilang!
+      if(mx-mn>=20) continue;
       let l=0.299*r+0.587*g+0.114*b;
       if(l>228) l=255;
       else{
@@ -5510,10 +5813,11 @@ async function shareExport(){
   }catch(err){hideLoading();if(err&&err.name!=='AbortError') toast('Gagal berbagi','error');}
 }
 
-/* ---------- camera (bingkai scan adaptif otomatis + pelacak 4 sudut) ---------- */
+/* ---------- camera (bingkai scan adaptif + multi-scan + tap-to-focus) ---------- */
 const cam={
   stream:null,facing:'environment',grid:true,torch:false,
-  ktpMode:false,autoShutter:false,autoTriggered:false,
+  ktpMode:false,multiScan:false,multiCount:0,multiFirstIdx:-1,
+  autoShutter:false,autoTriggered:false,
   active:false,trackTimer:null,animId:null,
   smoothedQuad:null,frameQuad:null,prevQuad:null,
   locked:false,stableFrames:0,missCount:0,detectedPaper:null,
@@ -5718,7 +6022,6 @@ function runCamTracker(){
         let dAvg=0;
         for(let i=0;i<4;i++) dAvg+=Math.hypot(ord[i].x-cam.smoothedQuad[i].x,ord[i].y-cam.smoothedQuad[i].y);
         dAvg/=4;
-        // Adaptif: respons cepat saat gerak besar, halus saat hampir terkunci
         const a=dAvg>Math.max(v.videoWidth,v.videoHeight)*0.08?0.55:0.35;
         cam.smoothedQuad=cam.smoothedQuad.map((p,i)=>({
           x:p.x*(1-a)+ord[i].x*a,
@@ -5741,7 +6044,7 @@ function runCamTracker(){
       else cam.stableFrames=Math.max(0,cam.stableFrames-1);
 
       $('#cam-dot').classList.toggle('cam-dot-locked',cam.locked);
-      if(cam.autoShutter&&cam.locked&&cam.stableFrames>=2){
+      if(cam.autoShutter&&cam.locked&&cam.stableFrames>=2&&!cam.autoTriggered){
         $('#cam-status-text').textContent='Terkunci — menjepret otomatis…';
       }else{
         $('#cam-status-text').textContent=cam.locked
@@ -5752,7 +6055,7 @@ function runCamTracker(){
       if(cam.autoShutter&&cam.locked&&cam.stableFrames>=5&&!cam.autoTriggered){
         cam.autoTriggered=true;
         capturePhoto();
-        return;
+        if(!cam.active) return;
       }
     }else{
       cam.missCount++;
@@ -5772,20 +6075,79 @@ function runCamTracker(){
   if(cam.active) cam.trackTimer=setTimeout(runCamTracker,110);
 }
 
+function updateMultiCamUI(){
+  const mb=$('#btn-camera-multi');
+  if(mb) mb.classList.toggle('is-active',cam.multiScan);
+  const db=$('#btn-camera-done');
+  if(db){
+    db.classList.toggle('hidden',cam.multiCount<=0);
+    const sp=db.querySelector('span');
+    if(sp) sp.textContent='Selesai ('+cam.multiCount+')';
+  }
+}
+
+function triggerCamFlash(){
+  const fl=$('#camera-flash'); if(!fl) return;
+  fl.classList.add('is-on');
+  setTimeout(()=>fl.classList.remove('is-on'),120);
+}
+
+async function triggerTapFocus(clientX,clientY){
+  const ring=$('#camera-focus-ring');
+  if(ring){
+    ring.style.left=clientX+'px';
+    ring.style.top=clientY+'px';
+    ring.classList.remove('is-show');
+    void ring.offsetWidth;
+    ring.classList.add('is-show');
+    clearTimeout(ring._t);
+    ring._t=setTimeout(()=>ring.classList.remove('is-show'),900);
+  }
+  const track=cam.stream&&cam.stream.getVideoTracks()[0];
+  if(!track||!track.getCapabilities||!track.applyConstraints) return;
+  try{
+    const caps=track.getCapabilities();
+    const adv={};
+    if(caps.focusMode){
+      if(caps.focusMode.includes('single-shot')) adv.focusMode='single-shot';
+      else if(caps.focusMode.includes('continuous')) adv.focusMode='continuous';
+    }
+    if(caps.pointsOfInterest){
+      const w=window.innerWidth||1, h=window.innerHeight||1;
+      adv.pointsOfInterest=[{x:Math.max(0,Math.min(1,clientX/w)),y:Math.max(0,Math.min(1,clientY/h))}];
+    }
+    if(Object.keys(adv).length) await track.applyConstraints({advanced:[adv]});
+  }catch(e){}
+}
+
 async function openCamera(ktpMode){
   if(typeof ktpMode==='boolean') cam.ktpMode=ktpMode;
   $('#camera-modal').classList.remove('hidden');
   cam.torch=false; cam.smoothedQuad=null; cam.frameQuad=null; cam.prevQuad=null;
   cam.locked=false; cam.stableFrames=0; cam.autoTriggered=false; cam.detectedPaper=null;
+  cam.multiCount=0; cam.multiFirstIdx=-1;
   $('#btn-camera-torch').classList.remove('is-active');
   $('#btn-camera-grid').classList.toggle('is-active',cam.grid);
   $('#btn-camera-ktp').classList.toggle('is-active',cam.ktpMode);
+  updateMultiCamUI();
   const ab=$('#btn-cam-autoshutter');
   if(ab){ab.classList.toggle('is-active',cam.autoShutter);ab.setAttribute('aria-pressed',String(cam.autoShutter));}
   const video=$('#camera-video');
   try{
-    cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:cam.facing,width:{ideal:1920},height:{ideal:1080}},audio:false});
+    cam.stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:cam.facing,width:{ideal:2560},height:{ideal:1920}},
+      audio:false
+    });
     video.srcObject=cam.stream; await video.play();
+    const track=cam.stream.getVideoTracks()[0];
+    if(track&&track.getCapabilities&&track.applyConstraints){
+      try{
+        const caps=track.getCapabilities();
+        if(caps.focusMode&&caps.focusMode.includes('continuous')){
+          await track.applyConstraints({advanced:[{focusMode:'continuous'}]});
+        }
+      }catch(e){}
+    }
     cam.active=true;
     $('#camera-fallback').classList.add('hidden');
     $('#cam-dot').classList.remove('is-searching');
@@ -5812,6 +6174,7 @@ function closeCamera(){
 async function capturePhoto(){
   state.nextPreferCard=false;
   const v=$('#camera-video'); if(!v.videoWidth){toast('Kamera belum siap','warning');return;}
+  if(navigator.vibrate) try{navigator.vibrate(25);}catch(e){}
   const c=document.createElement('canvas');
   const sc=Math.min(1,MAX_DIM/Math.max(v.videoWidth,v.videoHeight));
   c.width=Math.round(v.videoWidth*sc); c.height=Math.round(v.videoHeight*sc);
@@ -5823,6 +6186,21 @@ async function capturePhoto(){
   if(detHint) pg.camQuadHint=detHint;
   state.pages.push(pg);
   updatePagesChip();
+  scheduleSaveDraft();
+
+  if(cam.multiScan){
+    if(cam.multiFirstIdx<0) cam.multiFirstIdx=state.pages.length-1;
+    cam.multiCount++;
+    triggerCamFlash();
+    updateMultiCamUI();
+    toast('Halaman '+state.pages.length+' ditangkap ('+cam.multiCount+' multi-scan)','success');
+    setTimeout(()=>{
+      cam.autoTriggered=false;
+      cam.stableFrames=0;
+    },1600);
+    return;
+  }
+
   closeCamera();
   startCropFor(state.pages.length-1);
 }
@@ -6070,17 +6448,9 @@ function setupBatchAndExtras(){
         await tick();
         const f=batch.items[i].file; origSum+=f.size;
         const img=await loadImage(f);
-        let c=imageToCanvas(img,MAX_DIM);
+        const c=imageToCanvas(img,MAX_DIM);
         if(batch.rmbg){
-          studio.workCanvas=c;
-          const ctx=c.getContext('2d'), im=ctx.getImageData(0,0,c.width,c.height), d=im.data;
-          const bgC=sampleBorderColors(d,c.width,c.height);
-          if(bgC.length){
-            for(let p=0;p<d.length;p+=4){
-              if(minBgDist(d[p],d[p+1],d[p+2],bgC).dist<=studio.tol*0.85) d[p+3]=0;
-            }
-            ctx.putImageData(im,0,0);
-          }
+          removeBorderBgOnCanvas(c,studio.tol,studio.feather);
         }
         const res=await compressPhotoToTarget(c,batch.format,'optimal',200);
         const bytes=new Uint8Array(await res.blob.arrayBuffer());
@@ -6095,10 +6465,11 @@ function setupBatchAndExtras(){
     }catch(err){hideLoading();console.error(err);toast('Gagal memproses batch ZIP','error');}
   });
 }
+
 /* ---------- init ---------- */
 function init(){
   initTheme();
-$$('#pdf-pagesize button').forEach(b=>b.addEventListener('click',()=>{
+  $$('#pdf-pagesize button').forEach(b=>b.addEventListener('click',()=>{
     state.pdfPageSize=b.dataset.ps;
     $$('#pdf-pagesize button').forEach(x=>x.classList.toggle('is-active',x===b));
   }));
@@ -6110,16 +6481,17 @@ $$('#pdf-pagesize button').forEach(b=>b.addEventListener('click',()=>{
     toast('Halaman kosong A4 ditambahkan','success');
   });
   const bas=$('#btn-cam-autoshutter');
-if(bas) bas.addEventListener('click',()=>{
-  cam.autoShutter=!cam.autoShutter;
-  cam.autoTriggered=false;
-  cam.stableFrames=0;
-  bas.classList.toggle('is-active',cam.autoShutter);
-  bas.setAttribute('aria-pressed',String(cam.autoShutter));
-  const ch=$('#camera-hint');
-  if(ch) ch.textContent=cam.autoShutter?'Tahan stabil — foto diambil otomatis saat bingkai terkunci':'Ketuk untuk mengambil foto';
-  toast(cam.autoShutter?'Auto-Jepret aktif':'Auto-Jepret dimatikan');
-});
+  if(bas) bas.addEventListener('click',()=>{
+    cam.autoShutter=!cam.autoShutter;
+    cam.autoTriggered=false;
+    cam.stableFrames=0;
+    bas.classList.toggle('is-active',cam.autoShutter);
+    bas.setAttribute('aria-pressed',String(cam.autoShutter));
+    const ch=$('#camera-hint');
+    if(ch) ch.textContent=cam.autoShutter?'Tahan stabil — foto diambil otomatis saat bingkai terkunci':'Ketuk layar untuk fokus · ketuk tombol untuk ambil foto';
+    toast(cam.autoShutter?'Auto-Jepret aktif':'Auto-Jepret dimatikan');
+  });
+
   $$('.step-pill').forEach(p=>p.addEventListener('click',()=>{
     const n=+p.dataset.goto;
     if(n===1) setStep(1,'input');
@@ -6141,7 +6513,6 @@ if(bas) bas.addEventListener('click',()=>{
   const pe=$('#pages-edit'); if(pe) pe.addEventListener('click',openEditorCurrent);
 
   const ac=$('#act-camera'); if(ac) ac.addEventListener('click',()=>openCamera(false));
-
   const af=$('#act-files'); if(af) af.addEventListener('click',()=>$('#file-input').click());
   const ast=$('#act-studio');
   if(ast) ast.addEventListener('click',()=>openStudio(state.pages.length&&state.current>=0?state.current:-1));
@@ -6166,12 +6537,13 @@ if(bas) bas.addEventListener('click',()=>{
     const page=state.pages[state.current];
     if(page&&(page.croppedCanvas||page.isPdf)) goPages(); else setStep(1,'input');
   });
-const cn=$('#crop-next'); if(cn) cn.addEventListener('click',applyCrop);
+  const cn=$('#crop-next'); if(cn) cn.addEventListener('click',applyCrop);
+  const caa=$('#crop-auto-all'); if(caa) caa.addEventListener('click',applyAutoCropAndFilterAll);
   const ca=$('#crop-auto');
   if(ca) ca.addEventListener('click',()=>{
     const page=state.pages[state.current]; if(!page) return;
     const isKtp=($('#crop-aspect .is-active')?.dataset.aspect==='ktp')||cropState.preferCard;
-    const auto=autoDetectQuad(page.sourceCanvas,{preferCard:isKtp});
+    const auto=autoDetectQuad(page.sourceCanvas,{preferCard:isKtp,hintQuad:page.camQuadHint||null});
     if(auto){cropState.quad=auto;renderCrop();toast(isKtp?'4 sudut KTP/SIM terdeteksi':'Sudut terdeteksi','success');}
     else toast('Sudut tidak terdeteksi — geser manual','warning');
   });
@@ -6181,7 +6553,7 @@ const cn=$('#crop-next'); if(cn) cn.addEventListener('click',applyCrop);
     cropState.preferCard=true;
     page.preferCard=true;
     setCropAspectUI('ktp');
-    const auto=autoDetectQuad(page.sourceCanvas,{preferCard:true});
+    const auto=autoDetectQuad(page.sourceCanvas,{preferCard:true,hintQuad:page.camQuadHint||null});
     if(auto){cropState.quad=auto;renderCrop();toast('4 sudut KTP/SIM terdeteksi otomatis','success');}
     else toast('KTP/SIM kurang kontras — geser 4 sudut manual','warning');
   });
@@ -6202,14 +6574,14 @@ const cn=$('#crop-next'); if(cn) cn.addEventListener('click',applyCrop);
     page.sourceCanvas=rot; cropState.img=rot;
     renderCrop();
   });
-$$('#crop-aspect button').forEach(b=>b.addEventListener('click',()=>{
+  $$('#crop-aspect button').forEach(b=>b.addEventListener('click',()=>{
     $$('#crop-aspect button').forEach(x=>x.classList.toggle('is-active',x===b));
     const page=state.pages[state.current];
     if(b.dataset.aspect==='ktp'){
       cropState.preferCard=true;
       if(page){
         page.preferCard=true;
-        const auto=autoDetectQuad(page.sourceCanvas,{preferCard:true});
+        const auto=autoDetectQuad(page.sourceCanvas,{preferCard:true,hintQuad:page.camQuadHint||null});
         if(auto){cropState.quad=auto;renderCrop();toast('Sudut disesuaikan ke KTP/SIM','success');}
       }
     }else{
@@ -6224,7 +6596,7 @@ $$('#crop-aspect button').forEach(b=>b.addEventListener('click',()=>{
     $$('.preset-btn').forEach(b=>b.classList.toggle('is-active',b===btn));
     syncSliders(); renderFilterPreview();
   }));
-  const sliderMap={'sl-brightness':'brightness','sl-contrast':'contrast','sl-saturation':'saturation','sl-sharpen':'sharpen'};
+  const sliderMap={'sl-shadow':'shadow','sl-brightness':'brightness','sl-contrast':'contrast','sl-saturation':'saturation','sl-sharpen':'sharpen'};
   Object.keys(sliderMap).forEach(id=>{
     const el=document.getElementById(id); if(!el) return;
     const key=sliderMap[id];
@@ -6232,14 +6604,13 @@ $$('#crop-aspect button').forEach(b=>b.addEventListener('click',()=>{
       filterState.params[key]=+el.value;
       const out=document.getElementById('out-'+key); if(out) out.textContent=el.value;
       updateSliderFill(el);
-      filterState.preset='original';
-      $$('.preset-btn').forEach(b=>b.classList.toggle('is-active',b.dataset.preset==='original'));
       scheduleFilterPreview();
     });
     updateSliderFill(el);
   });
   const fb=$('#filter-back'); if(fb) fb.addEventListener('click',()=>startCropFor(state.current));
   const fa=$('#filter-apply'); if(fa) fa.addEventListener('click',applyFilter);
+  const faa=$('#filter-apply-all'); if(faa) faa.addEventListener('click',applyFilterToAll);
   const fr=$('#filter-reset');
   if(fr) fr.addEventListener('click',()=>{
     filterState.params=presetToParams('original'); filterState.preset='original';
@@ -6257,7 +6628,7 @@ $$('#crop-aspect button').forEach(b=>b.addEventListener('click',()=>{
   }
 
   const dn=$('#doc-name');
-  if(dn) dn.addEventListener('input',e=>{state.docName=e.target.value||'SmartScan';});
+  if(dn) dn.addEventListener('input',e=>{state.docName=e.target.value||'SmartScan';scheduleSaveDraft();});
   $$('#export-format button').forEach(b=>b.addEventListener('click',()=>{
     state.exportFormat=b.dataset.format;
     $$('#export-format button').forEach(x=>x.classList.toggle('is-active',x===b));
@@ -6300,17 +6671,19 @@ $$('#crop-aspect button').forEach(b=>b.addEventListener('click',()=>{
   if(be) be.addEventListener('click',()=>{if(state.exportFormat==='jpg') exportJpg(); else exportPdf();});
   const bs=$('#btn-share'); if(bs) bs.addEventListener('click',shareExport);
   const bip=$('#btn-insert-pdf'); if(bip) bip.addEventListener('click',()=>openInsertModal());
-  const bam=$('#btn-add-more'); if(bam) bam.addEventListener('click',()=>$('#file-input').click()); const bac=$('#btn-add-camera'); if(bac) bac.addEventListener('click',()=>openCamera(false));
+  const bam=$('#btn-add-more'); if(bam) bam.addEventListener('click',()=>$('#file-input').click());
+  const bac=$('#btn-add-camera'); if(bac) bac.addEventListener('click',()=>openCamera(false));
   const bea=$('#btn-empty-add'); if(bea) bea.addEventListener('click',()=>$('#file-input').click());
   const bca=$('#btn-clear-all');
   if(bca) bca.addEventListener('click',()=>{
     if(!state.pages.length) return;
     if(!confirm('Hapus semua halaman?')) return;
     state.pages=[]; state.current=-1;
-    renderPages(); setStep(1,'input'); toast('Semua halaman dihapus');
+    renderPages(); setStep(1,'input'); saveDraftNow();
+    toast('Semua halaman dihapus');
   });
   const bn=$('#btn-new-doc');
-if(bn) bn.addEventListener('click',async()=>{
+  if(bn) bn.addEventListener('click',async()=>{
     if(state.pages.length) await saveDraftNow();
     setActiveProjectId('proj_'+uid());
     state.pages=[]; state.current=-1; state.docName='SmartScan';
@@ -6321,7 +6694,7 @@ if(bn) bn.addEventListener('click',async()=>{
     toast('Proyek baru siap (proyek lama tersimpan)');
   });
 
-setupEditor();
+  setupEditor();
   setupStudio();
   setupSignatureModal();
   setupStampModal();
@@ -6338,7 +6711,24 @@ setupEditor();
   $('#exp-date-stamp').addEventListener('click',()=>{
     $('#exp-date-stamp').classList.toggle('is-active'); scheduleSaveDraft();
   });
- $('#btn-camera-grid').addEventListener('click',()=>{
+
+  $('#btn-camera-multi').addEventListener('click',()=>{
+    cam.multiScan=!cam.multiScan;
+    updateMultiCamUI();
+    toast(cam.multiScan?'Mode Multi-Scan aktif — ambil banyak halaman sekaligus':'Mode Scan Tunggal aktif');
+  });
+  $('#btn-camera-done').addEventListener('click',()=>{
+    const startIdx=(cam.multiFirstIdx>=0&&cam.multiFirstIdx<state.pages.length)?cam.multiFirstIdx:Math.max(0,state.pages.length-1);
+    closeCamera();
+    if(state.pages.length) startCropFor(startIdx);
+  });
+  $('#camera-modal').addEventListener('click',e=>{
+    if(!cam.active) return;
+    if(e.target.closest('.camera-top,.camera-bottom,.camera-fallback')) return;
+    triggerTapFocus(e.clientX,e.clientY);
+  });
+
+  $('#btn-camera-grid').addEventListener('click',()=>{
     cam.grid=!cam.grid;
     $('#btn-camera-grid').classList.toggle('is-active',cam.grid);
     drawCamOverlay();
@@ -6348,7 +6738,7 @@ setupEditor();
     $('#btn-camera-ktp').classList.toggle('is-active',cam.ktpMode);
     cam.smoothedQuad=null; cam.locked=false;
     drawCamOverlay();
-    toast(cam.ktpMode?'Mode deteksi KTP/SIM aktif':'Mode dokumen umum aktif','info');
+    toast(cam.ktpMode?'Mode deteksi KTP/SIM aktif':'Mode dokumen umum aktif');
   });
   $('#btn-camera-torch').addEventListener('click',async()=>{
     const track=cam.stream&&cam.stream.getVideoTracks()[0];
@@ -6384,8 +6774,6 @@ setupEditor();
       scheduleSaveDraft();
     });
   }
-  if(dn) dn.addEventListener('input',()=>scheduleSaveDraft());
- if(bca) bca.addEventListener('click',()=>saveDraftNow());
 
   const mc=$('#move-close'); if(mc) mc.addEventListener('click',closeMoveModal);
   const mca=$('#move-cancel'); if(mca) mca.addEventListener('click',closeMoveModal);
@@ -6403,7 +6791,7 @@ setupEditor();
   const icf=$('#insert-choose-file'); if(icf) icf.addEventListener('click',()=>$('#pdf-insert-input').click());
 
   const sh=$('#btn-shutter'); if(sh) sh.addEventListener('click',capturePhoto);
-const cc=$('#btn-camera-close'); if(cc) cc.addEventListener('click',()=>{state.nextPreferCard=false;closeCamera();});
+  const cc=$('#btn-camera-close'); if(cc) cc.addEventListener('click',()=>{state.nextPreferCard=false;closeCamera();});
   const cf=$('#btn-camera-flip');
   if(cf) cf.addEventListener('click',async()=>{
     cam.facing=cam.facing==='environment'?'user':'environment';
@@ -6420,7 +6808,7 @@ const cc=$('#btn-camera-close'); if(cc) cc.addEventListener('click',()=>{state.n
   const lb=$('#lightbox');
   if(lb) lb.addEventListener('click',e=>{if(e.target===lb) lb.classList.add('hidden');});
 
-document.addEventListener('keydown',e=>{
+  document.addEventListener('keydown',e=>{
     if(!$('#editor-modal').classList.contains('hidden')&&!e.target.closest('input,textarea')){
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey){
         e.preventDefault();
@@ -6438,7 +6826,7 @@ document.addEventListener('keydown',e=>{
         return;
       }
     }
-if(e.key!=='Escape') return;
+    if(e.key!=='Escape') return;
     if(!$('#ocr-modal').classList.contains('hidden')) closeOcrModal();
     else if(!$('#stamp-modal').classList.contains('hidden')) closeStampModal();
     else if(!$('#sign-modal').classList.contains('hidden')) closeSignModal();
@@ -6463,7 +6851,7 @@ if(e.key!=='Escape') return;
     },180);
   });
 
-setStep(1,'input');
+  setStep(1,'input');
   updatePagesChip();
   updateCompressUI();
   restoreDraftIfAny();
@@ -6480,4 +6868,3 @@ else boot();
 </script>
 </body>
 </html>
-  
