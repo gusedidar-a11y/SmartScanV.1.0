@@ -845,8 +845,8 @@ html.dark .pdf-badge{color:#c4b5fd}
       <button type="button" class="size-btn" data-hlmode="vert" title="Stabilo vertikal lurus">Vertikal</button>
       <button type="button" class="size-btn" data-hlmode="box" title="Kotak stabilo dinamis">Kotak</button>
       <span class="opt-label">Kecerahan</span>
-      <input type="range" id="hl-brightness" min="20" max="90" value="70" style="width:110px;flex:0 0 auto">
-      <output id="out-hl-brightness" class="opt-val">70%</output>
+      <input type="range" id="hl-brightness" min="20" max="90" value="45" style="width:110px;flex:0 0 auto">
+<output id="out-hl-brightness" class="opt-val">45%</output>
       <span class="hl-preview" id="hl-color-preview" title="Hasil warna stabilo"></span>
     </div>
 	<div class="editor-options hidden" id="editor-redact-opts">
@@ -1519,8 +1519,8 @@ function createPage(sourceCanvas,opts){
 }
 function pageFinalCanvas(page){
   let c=page.filteredCanvas||page.croppedCanvas||page.sourceCanvas;
-  if(page.rotation) c=rotateCanvas(c,page.rotation);
   if(page.annotations&&page.annotations.length) c=drawAnnotations(c,page.annotations);
+  if(page.rotation) c=rotateCanvas(c,page.rotation);
   return c;
 }
 function updatePagesChip(){
@@ -1783,6 +1783,10 @@ async function extractPdfPages(file){
     const vp=page.getViewport({scale});
     const canvas=document.createElement('canvas');
     canvas.width=Math.round(vp.width); canvas.height=Math.round(vp.height);
+    const pctx=canvas.getContext('2d');
+    pctx.fillStyle='#ffffff';
+    pctx.fillRect(0,0,canvas.width,canvas.height);
+    await page.render({canvasContext:pctx,viewport:vp}).promise;
     await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
     let textLayer=null;
     try{
@@ -2753,7 +2757,7 @@ function openLightbox(idx){
 const ed={
   pageIdx:-1, baseCanvas:null, canvas:null, ctx:null,
   annotations:[], textLayer:null,
-  tool:'pen', color:'#e11d48', size:4, hlBrightness:70, hlMode:'auto', hlBox:null,redactColor:'#0f172a',
+  tool:'pen', color:'#e11d48', size:4, hlBrightness:45, hlMode:'auto', hlBox:null, redactColor:'#0f172a',
   drawing:false, stroke:null,
   baseScale:1, zoom:1, panX:0, panY:0,
   panMode:false,
@@ -2852,8 +2856,8 @@ function openEditor(idx,preserveTool){
   ed.annotations=page.annotations.map(a=>JSON.parse(JSON.stringify(a)));
   ed.textLayer=page.isPdf?page.pdfTextLayer:null;
   if(!preserveTool){
-    ed.tool='pen'; ed.color='#e11d48'; ed.size=4; ed.hlBrightness=70; ed.panMode=false;
-  }
+    ed.tool='pen'; ed.color='#e11d48'; ed.size=4; ed.hlBrightness=45; ed.panMode=false;
+}
   ed.drawing=false; ed.stroke=null;
   ed.zoom=1; ed.panX=0; ed.panY=0;
   ed.pointers.clear(); ed.pinch=null; ed.dragPan=null;
@@ -3237,6 +3241,21 @@ const ws=Math.max(0.5,ed.baseCanvas.width/800), hr=Math.max(14,18*ws);
     }
     return;
   }
+  if(ed.tool==='highlight'&&ed.hlMode==='auto'&&ed.textLayer&&ed.textLayer.length){
+  const hit=findTextItemAt(p.x,p.y,ed.textLayer);
+  if(hit){
+    const line=getLineItems(hit,ed.textLayer);
+    const segs=buildLineHighlightRects(line,getHighlightPadMult());
+    if(segs.length){
+      pushEdState();
+      const col=highlightColor(ed.color,ed.hlBrightness);
+      segs.forEach(s=>ed.annotations.push({type:'rect',x:s.x,y:s.y,w:s.w,h:s.h,color:col,blend:'multiply'}));
+      redrawEditor();
+      toast('Baris teks distabilo','success');
+      return;
+    }
+  }
+}
   ed.drawing=true;
   ed.stroke={
     type:ed.tool==='highlight'?'highlight':'pen',
@@ -3355,11 +3374,15 @@ if(ed.hlBox){
     redrawEditor();
     return;
   }
-  if(ed.drawing&&ed.stroke){
-    if(ed.stroke.points.length>1) ed.annotations.push(ed.stroke);
-    ed.stroke=null; ed.drawing=false;
-    redrawEditor();
+ if(ed.drawing&&ed.stroke){
+  if(ed.stroke.points.length===1&&ed.stroke.type==='highlight'){
+    const pt=ed.stroke.points[0];
+    ed.stroke.points.push({x:pt.x+1,y:pt.y});
   }
+  if(ed.stroke.points.length>1){pushEdState();ed.annotations.push(ed.stroke);}
+  ed.stroke=null; ed.drawing=false;
+  redrawEditor();
+}
   if(e.pointerType==='touch'&&!ed.panMode){
     const now=Date.now();
     if(now-ed.lastTapTime<300&&Math.hypot(e.clientX-ed.lastTapX,e.clientY-ed.lastTapY)<30){
@@ -3546,6 +3569,11 @@ $$('.color-swatch').forEach(sw=>{
     toast('Perubahan disimpan','success');
   });
   $('#editor-close').addEventListener('click',()=>{
+    const page=state.pages[ed.pageIdx];
+    const changed=page&&(JSON.stringify(page.annotations||[])!==JSON.stringify(ed.annotations));
+    if(changed&&confirm('Simpan perubahan stabilo/anotasi sebelum menutup?')){
+      saveCurrentEditorPage();
+    }
     closeEditor();
     renderPages();
   });
@@ -4995,7 +5023,11 @@ function cleanDocCanvas(src,toGray){
   const d=img.data;
   if(toGray){
     for(let i=0;i<d.length;i+=4){
-      let l=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+      const r=d[i], g=d[i+1], b=d[i+2];
+      const mx=r>g?(r>b?r:b):(g>b?g:b);
+      const mn=r<g?(r<b?r:b):(g<b?g:b);
+      if(mx-mn>=20) continue; // Pertahankan stabilo/stempel berwarna agar tidak hilang!
+      let l=0.299*r+0.587*g+0.114*b;
       if(l>228) l=255;
       else{
         l=(l-128)*1.16+128;
@@ -5012,7 +5044,7 @@ function cleanDocCanvas(src,toGray){
       const lum=0.299*r+0.587*g+0.114*b;
       if(mx-mn<16&&lum>234){
         d[i]=d[i+1]=d[i+2]=255;
-      }else if(lum<120){
+      }else if(lum<120&&mx-mn<24){
         d[i]=r*0.90; d[i+1]=g*0.90; d[i+2]=b*0.90;
       }
     }
@@ -5022,13 +5054,8 @@ function cleanDocCanvas(src,toGray){
   for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++){
     const i=(y*w+x)*4;
     if(orig[i]===255&&orig[i+1]===255&&orig[i+2]===255) continue;
-    if(toGray){
-      const v=center*orig[i]+side*(orig[i-4]+orig[i+4]+orig[i-w*4]+orig[i+w*4]);
-      d[i]=d[i+1]=d[i+2]=v;
-    }else{
-      for(let ch=0;ch<3;ch++){
-        d[i+ch]=center*orig[i+ch]+side*(orig[i-4+ch]+orig[i+4+ch]+orig[i-w*4+ch]+orig[i+w*4+ch]);
-      }
+    for(let ch=0;ch<3;ch++){
+      d[i+ch]=center*orig[i+ch]+side*(orig[i-4+ch]+orig[i+4+ch]+orig[i-w*4+ch]+orig[i+w*4+ch]);
     }
   }
   ctx.putImageData(img,0,0);
